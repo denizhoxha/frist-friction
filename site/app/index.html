@@ -5,110 +5,68 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>first friction — the friction between AI hype and what actually works</title>
 <meta name="description" content="Grounded AI signals. Every claim cites a fetched source. No receipts, no claim.">
+<link rel="stylesheet" href="../design/brand.css">
 <style>
-  :root{
-    --bg:#0b0b0d; --bg2:#131316; --card:#17171b; --line:#26262c;
-    --ink:#f2f0ec; --muted:#a3a09a; --spark:#ff5c1a; --spark2:#ffb347;
-    --serif:"Iowan Old Style",Georgia,serif;
-    --sans:inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-    --mono:"SF Mono",ui-monospace,Menlo,monospace;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;font-size:17px;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:1040px;margin:0 auto;padding:0 28px}
-
-  /* nav */
-  nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}
-  .brand{font-family:var(--mono);font-size:15px;font-weight:700;letter-spacing:.02em}
-  .brand .dot{color:var(--spark)}
-  nav .links{display:flex;gap:26px;font-size:14px}
-  nav a{color:var(--muted);text-decoration:none}
-  nav a:hover{color:var(--ink)}
-
-  /* hero */
+  /* page-level layout only; brand lives in ../design/brand.css */
   .hero{padding:96px 0 72px;position:relative;overflow:hidden}
   .hero::before{content:"";position:absolute;top:-140px;right:-120px;width:480px;height:480px;
     background:radial-gradient(circle,rgba(255,92,26,.22),transparent 65%);pointer-events:none}
-  .kicker{font-family:var(--mono);font-size:13px;color:var(--spark);letter-spacing:.14em;text-transform:uppercase;margin-bottom:22px}
-  h1{font-family:var(--serif);font-size:clamp(40px,6vw,68px);line-height:1.04;letter-spacing:-.02em;max-width:13em;font-weight:600}
+  h1{font-family:var(--serif);font-size:clamp(40px,6vw,68px);line-height:1.04;letter-spacing:-.02em;max-width:13em;font-weight:600;margin-top:22px}
   h1 em{font-style:italic;color:var(--spark2)}
   .sub{margin-top:24px;font-size:20px;color:var(--muted);max-width:34em}
   .cta{display:flex;gap:12px;margin-top:40px;flex-wrap:wrap}
   .cta input{flex:1;min-width:240px;max-width:360px;padding:14px 16px;font-size:16px;font-family:var(--sans);
     border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
   .cta input:focus-visible{outline:2px solid var(--spark);outline-offset:2px}
-  .btn{padding:14px 26px;font-size:16px;font-weight:600;border:0;border-radius:10px;cursor:pointer;
-    background:linear-gradient(135deg,var(--spark),#ff7a3c);color:#fff}
-  .btn:hover{filter:brightness(1.1)}
-  .btn:focus-visible{outline:2px solid var(--spark2);outline-offset:2px}
   .micro{margin-top:14px;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
-
-  /* receipt strip */
-  .receipt{margin:56px 0 0;border:1px solid var(--line);border-radius:14px;background:var(--bg2);overflow:hidden}
+  .receipt{margin:56px 0 0;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg2);overflow:hidden}
   .receipt-head{display:flex;justify-content:space-between;padding:12px 20px;border-bottom:1px dashed var(--line);
     font-family:var(--mono);font-size:12px;color:var(--muted)}
   .receipt-body{padding:20px;font-family:var(--mono);font-size:13.5px;line-height:2}
-  .receipt-body .claim{color:var(--ink)}
   .receipt-body .src{color:var(--spark2);text-decoration:none;border-bottom:1px dotted var(--spark)}
-  .receipt-body .ok{color:#4ade80}
-
-  /* sections */
+  .receipt-body .ok{color:var(--ok)}
   section{padding:80px 0;border-top:1px solid var(--line)}
   .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:36px;flex-wrap:wrap;gap:12px}
   h2{font-family:var(--serif);font-size:32px;letter-spacing:-.01em;font-weight:600}
-  .sec-head a{font-family:var(--mono);font-size:13px;color:var(--spark);text-decoration:none}
-
-  /* signal cards */
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
   @media (max-width:760px){.grid{grid-template-columns:1fr}}
-  .card{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:26px;position:relative;transition:border-color .15s}
+  .card{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:var(--radius);
+    background:var(--card);padding:26px;position:relative;transition:border-color .15s}
   .card:hover{border-color:var(--spark)}
   .card:hover h3{color:var(--spark2)}
-  .card:hover{border-color:#3a3a42}
-  .tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
-    color:var(--spark);border:1px solid rgba(255,92,26,.4);border-radius:999px;padding:3px 10px;margin-bottom:16px}
-  .card h3{font-family:var(--serif);font-size:22px;line-height:1.25;margin-bottom:10px;font-weight:600}
+  .card .tag{margin-bottom:16px}
+  .card h3{font-family:var(--serif);font-size:22px;line-height:1.25;margin:14px 0 10px;font-weight:600}
   .card p{color:var(--muted);font-size:15.5px}
-  .card .cite{display:block;margin-top:16px;font-family:var(--mono);font-size:12px;color:var(--spark2);text-decoration:none;word-break:break-all}
+  .card .cite{display:block;margin-top:16px;font-family:var(--mono);font-size:12px;color:var(--spark2);word-break:break-all}
   .card.locked{opacity:.75}
   .card.locked .tag{color:var(--muted);border-color:var(--line)}
   .lock{position:absolute;top:22px;right:22px;font-size:18px}
-
-  /* tiers */
   .tiers{display:grid;grid-template-columns:1fr 1fr;gap:18px}
   @media (max-width:760px){.tiers{grid-template-columns:1fr}}
-  .tier{border:1px solid var(--line);border-radius:16px;padding:32px;background:var(--card)}
+  .tier{border:1px solid var(--line);border-radius:var(--radius-lg);padding:32px;background:var(--card)}
   .tier.paid{border-color:var(--spark);background:linear-gradient(180deg,rgba(255,92,26,.07),var(--card))}
   .tier h3{font-size:15px;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
   .tier .price{font-family:var(--serif);font-size:40px;margin-bottom:4px}
   .tier .per{font-size:14px;color:var(--muted);margin-bottom:22px}
   .tier ul{list-style:none}
-  .tier li{padding:7px 0 7px 26px;position:relative;font-size:15.5px;color:var(--ink)}
+  .tier li{padding:7px 0 7px 26px;position:relative;font-size:15.5px}
   .tier li::before{content:"→";position:absolute;left:0;color:var(--spark)}
   .tier .btn{margin-top:24px;width:100%}
-  .tier .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
-
-  /* rule */
   .rule{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:center}
   @media (max-width:760px){.rule{grid-template-columns:1fr}}
   .rule p{color:var(--muted);font-size:17px;margin-top:16px}
   .rule blockquote{border-left:3px solid var(--spark);padding:8px 0 8px 22px;font-family:var(--serif);
-    font-size:22px;font-style:italic;line-height:1.4;color:var(--ink)}
-
-  footer{padding:48px 0 72px;border-top:1px solid var(--line);font-family:var(--mono);font-size:12.5px;color:var(--muted)}
-  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
-  footer a{color:var(--muted)}
+    font-size:22px;font-style:italic;line-height:1.4}
 </style>
 </head>
 <body>
 
 <div class="wrap">
   <nav aria-label="Main">
-    <div class="brand">first<span class="dot">·</span>friction</div>
+    <a class="brand" href="index.html">first<span class="dot">·</span>friction</a>
     <div class="links">
       <a href="#signals">Signals</a>
-      <a href="#correlations">Correlations</a>
+      <a href="archive.html">Archive</a>
       <a href="#rule">The rule</a>
       <a href="#plans">Plans</a>
     </div>
@@ -119,10 +77,12 @@
   <div class="wrap">
     <div class="kicker">AI signals with receipts</div>
     <h1>The friction between AI hype and <em>what actually works.</em></h1>
-    <p class="sub">A weekly letter that reads everything so you don't have to — and shows its work. Every claim cites a source we fetched. No receipts, no claim.</p>
-    <form class="cta" aria-label="Subscribe to Signals">
+    <p class="sub">A letter that reads everything so you don't have to — and shows its work. Every claim cites a source we fetched. No receipts, no claim.</p>
+
+    <!-- Buttondown embed (issue #4): replace action with your Buttondown form URL -->
+    <form class="cta" action="https://buttondown.com/api/emails/embed-subscribe/firstfriction" method="post" aria-label="Subscribe to Signals">
       <label for="email" style="position:absolute;left:-9999px">Email address</label>
-      <input id="email" type="email" placeholder="you@example.com" required>
+      <input id="email" type="email" name="email" placeholder="you@example.com" required>
       <button class="btn" type="submit">Get Signals free</button>
     </form>
     <p class="micro">free · 2–3×/week · unsubscribe anytime</p>
@@ -130,9 +90,9 @@
     <div class="receipt" role="img" aria-label="Example of a grounded claim with its source">
       <div class="receipt-head"><span>RECEIPT · issue #1</span><span class="ok">✓ verified</span></div>
       <div class="receipt-body">
-        <div><span class="claim">"recall-eval asks whether an agent's memory can find the answer later"</span></div>
+        <div>"recall-eval asks whether an agent's memory can find the answer later"</div>
         <div>→ <a class="src" href="https://huggingface.co/blog/recall-eval">huggingface.co/blog/recall-eval</a> <span class="ok">fetched 2026-12-23 ✓</span></div>
-        <div><span class="claim">"OpenAI signed Salesforce, AWS and Chile in one week"</span></div>
+        <div>"OpenAI signed Salesforce, AWS and Chile in one week"</div>
         <div>→ <a class="src" href="https://openai.com/index/expanding-our-salesforce-partnership">openai.com/index/expanding-our-salesforce-partnership</a> <span class="ok">fetched 2026-12-23 ✓</span></div>
       </div>
     </div>
@@ -143,30 +103,30 @@
   <div class="wrap">
     <div class="sec-head">
       <h2>Latest signals</h2>
-      <a href="#archive">full archive →</a>
+      <a href="archive.html" style="font-family:var(--mono);font-size:13px;color:var(--spark);text-decoration:none">full archive →</a>
     </div>
     <div class="grid">
-      <a class="card" href="drafts/001-signals.html">
-        <span class="tag">agents</span>
+      <a class="card" href="issues/001-agents-reliability.html">
+        <span class="badge tag">agents</span>
         <h3>Agents are hitting the reliability wall</h3>
         <p>Four independent teams shipped agent-memory and verification work this quarter — everyone is discovering the same failure mode: agents that claim success they cannot prove.</p>
         <span class="cite">4 sources · huggingface.co →</span>
       </a>
-      <a class="card" href="drafts/002-correlations.html">
-        <span class="tag">business</span>
+      <a class="card" href="issues/002-distribution-race.html">
+        <span class="badge tag">business</span>
         <h3>Distribution deals are the new model race</h3>
         <p>Salesforce, AWS re:Invent, AWS Marketplace, Chile — four announcements in one week. Weights were never the moat; workflows are.</p>
         <span class="cite">4 sources · openai.com →</span>
       </a>
       <a class="card locked" href="#plans">
         <span class="lock" aria-hidden="true">🔒</span>
-        <span class="tag">correlations · paid</span>
+        <span class="badge tag">correlations · paid</span>
         <h3>The efficiency wave: small models, real numbers</h3>
         <p>LFM2.5 on-device, 12 MB text-to-speech models, compact vision-language models. What "small" actually means in benchmarks.</p>
         <span class="cite">unlock with Correlations →</span>
       </a>
-      <a class="card" href="#archive">
-        <span class="tag">policy</span>
+      <a class="card" href="archive.html">
+        <span class="badge tag">policy</span>
         <h3>Safety cases go mainstream</h3>
         <p>OpenAI published an update on its approach to safety cases while governments across three continents moved on deployment rules this month.</p>
         <span class="cite">3 sources →</span>
@@ -188,7 +148,7 @@
           <li>What happened, with receipts</li>
           <li>Full archive of past issues</li>
         </ul>
-        <a class="btn ghost" href="#email" style="display:block;text-align:center;text-decoration:none">Subscribe free</a>
+        <a class="btn ghost" href="#email" onclick="document.getElementById('email').focus();return false">Subscribe free</a>
       </div>
       <div class="tier paid">
         <h3>Correlations</h3>
@@ -200,7 +160,7 @@
           <li>The gap report: what newsletters push vs. what the data shows</li>
           <li>Searchable archive of every issue</li>
         </ul>
-        <a class="btn" href="#email" style="display:block;text-align:center;text-decoration:none">Start free trial</a>
+        <a class="btn" href="#email" onclick="document.getElementById('email').focus();return false">Start free trial</a>
       </div>
     </div>
   </div>
@@ -220,7 +180,7 @@
 <footer>
   <div class="wrap">
     <span>firstfriction.com · grounded sources only</span>
-    <span><a href="#archive">archive</a> · <a href="#rule">about</a> · <a href="#top">rss</a></span>
+    <span><a href="archive.html">archive</a> · <a href="#rule">about</a> · <a href="#">rss</a></span>
   </div>
 </footer>
 

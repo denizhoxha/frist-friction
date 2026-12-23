@@ -1,0 +1,58 @@
+/* first friction — brand & style tokens (single source of truth)
+   Change the look here; the application (site/app/) consumes these. */
+
+:root{
+  /* palette */
+  --bg:#0b0b0d; --bg2:#131316; --card:#17171b; --line:#26262c;
+  --ink:#f2f0ec; --muted:#a3a09a;
+  --spark:#ff5c1a; --spark2:#ffb347; --ok:#4ade80;
+
+  /* type */
+  --serif:"Iowan Old Style",Georgia,serif;
+  --sans:inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,monospace;
+
+  /* metrics */
+  --radius:14px; --radius-lg:16px;
+  --measure:720px;      /* reading column */
+  --wrap:1040px;        /* page width */
+}
+
+/* base */
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;font-size:17px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 28px}
+a{color:var(--spark2)}
+
+/* brand primitives */
+.kicker{font-family:var(--mono);font-size:13px;color:var(--spark);letter-spacing:.14em;text-transform:uppercase}
+.badge{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--spark);border:1px solid rgba(255,92,26,.4);border-radius:999px;padding:3px 10px}
+.btn{display:inline-block;padding:14px 26px;font-size:16px;font-weight:600;border:0;border-radius:10px;cursor:pointer;
+  background:linear-gradient(135deg,var(--spark),#ff7a3c);color:#fff;text-decoration:none;text-align:center}
+.btn:hover{filter:brightness(1.1)}
+.btn:focus-visible{outline:2px solid var(--spark2);outline-offset:2px}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+
+/* nav */
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}
+.brand{font-family:var(--mono);font-size:15px;font-weight:700;letter-spacing:.02em;color:var(--ink);text-decoration:none}
+.brand .dot{color:var(--spark)}
+nav .links{display:flex;gap:26px;font-size:14px}
+nav a{color:var(--muted);text-decoration:none}
+nav a:hover{color:var(--ink)}
+
+/* footer */
+footer{padding:48px 0 72px;border-top:1px solid var(--line);font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer a{color:var(--muted)}
+
+/* issue body typography (used by generated issue pages) */
+.issue{max-width:var(--measure);margin:0 auto;padding:56px 24px}
+.issue h1{font-family:var(--serif);font-size:36px;line-height:1.15;letter-spacing:-.01em;margin:18px 0 8px}
+.issue h2{font-family:var(--serif);font-size:24px;margin-top:36px}
+.issue p{margin:16px 0;color:#d8d5cf}
+.issue blockquote{border-left:3px solid var(--spark);margin:20px 0;padding:6px 0 6px 20px;color:var(--spark2);font-style:italic}
+.issue hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.issue .meta{font-family:var(--mono);font-size:12px;color:var(--muted)}

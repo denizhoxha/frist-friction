@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signals #1 — first friction</title>
+<meta name="description" content="Signals #1">
+<link rel="stylesheet" href="../../design/brand.css">
+</head>
+<body>
+<div class="wrap">
+  <nav aria-label="Main">
+    <a class="brand" href="../index.html">first<span class="dot">·</span>friction</a>
+    <div class="links"><a href="../index.html#signals">Signals</a><a href="../archive.html">Archive</a><a href="../index.html#rule">The rule</a><a href="../index.html#plans">Plans</a></div>
+  </nav>
+</div>
+<article class="issue">
+<h1>Signals #1 — Agents are hitting the reliability wall</h1>
+<blockquote><em>firstfriction.com — AI signals with receipts. Every claim cites a fetched source.</em></blockquote>
+<p>Four posts landed on Hugging Face within the past quarter (<a href="https://huggingface.co/blog/recall-eval">1</a>, <a href="https://huggingface.co/blog/microsoft/thinkingbox">2</a>), and they circle the same failure: agents that claim success they cannot prove.</p>
+<p><strong>Memory that can be tested.</strong> Hugging Face introduced recall-eval, a benchmark that asks whether an agent&#x27;s memory can actually find the answer later — with six transcript sets in three languages and questions that don&#x27;t give away the answer (<a href="https://huggingface.co/blog/recall-eval">huggingface.co/blog/recall-eval</a>, fetched 2026-12-23).</p>
+<p><strong>Success claims that don&#x27;t survive contact with the database.</strong> Microsoft&#x27;s ThinkingBox post is titled &quot;The Agent Said It Was Done. The Database Disagreed.&quot; Its framing: a tool call is not an outcome, and one success is not reliability (<a href="https://huggingface.co/blog/microsoft/thinkingbox">huggingface.co/blog/microsoft/thinkingbox</a>, fetched 2026-12-23).</p>
+<p><strong>Evaluation as discipline, not afterthought.</strong> A separate HF guide walks through building and maintaining agentic evaluations — including &quot;bitter lessons&quot; about benchmarks that are wrong, contamination vs. saturation, and why public review is essential for correcting them (<a href="https://huggingface.co/blog/agentic-evals">huggingface.co/blog/agentic-evals</a>, fetched 2026-12-23).</p>
+<p><strong>Making agents cheaper to run, not just smarter.</strong> HF released Qwen4 harness adapters: a single LoRA adapter for efficient agentic coding at every reasoning level (<a href="https://huggingface.co/blog/qwen4-harness-adapters">huggingface.co/blog/qwen4-harness-adapters</a>, fetched 2026-12-23).</p>
+<blockquote><strong>Our take (opinion, not reported fact):</strong> the interesting signal isn&#x27;t any one post — it&#x27;s that eval, verification, and cost-control all arrived within weeks of each other. That&#x27;s what a field looks like when it moves from demos to production.</blockquote>
+<hr>
+<h2>Sources</h2>
+<p>1. Can Your Agent&#x27;s Memory Find the Answer? Introducing recall-eval — https://huggingface.co/blog/recall-eval (fetched 2026-12-23)</p>
+<p>2. The Agent Said It Was Done. The Database Disagreed. — https://huggingface.co/blog/microsoft/thinkingbox (fetched 2026-12-23)</p>
+<p>3. How to build and maintain an agentic evaluation — https://huggingface.co/blog/agentic-evals (fetched 2026-12-23)</p>
+<p>4. The finest Qwen4 harness adapters — https://huggingface.co/blog/qwen4-harness-adapters (fetched 2026-12-23)</p>
+</article>
+<footer>
+  <div class="wrap">
+    <span>firstfriction.com · grounded sources only</span>
+    <span><a href="../archive.html">archive</a> · <a href="../index.html">home</a></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archive — first friction</title>
+<link rel="stylesheet" href="../design/brand.css">
+<style>
+  .head{padding:64px 0 40px}
+  h1{font-family:var(--serif);font-size:40px;margin-top:16px}
+  .list{border-top:1px solid var(--line)}
+  .row{display:grid;grid-template-columns:110px 1fr 130px;gap:20px;padding:22px 0;border-bottom:1px solid var(--line);align-items:baseline}
+  @media (max-width:640px){.row{grid-template-columns:1fr;gap:6px}}
+  .row .date{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+  .row h2{font-family:var(--serif);font-size:21px;font-weight:600}
+  .row h2 a{color:var(--ink);text-decoration:none}
+  .row h2 a:hover{color:var(--spark2)}
+  .row p{color:var(--muted);font-size:14.5px;margin-top:4px}
+  .row .tier{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:right}
+  .row .tier.paid{color:var(--spark)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav aria-label="Main">
+    <a class="brand" href="index.html">first<span class="dot">·</span>friction</a>
+    <div class="links"><a href="index.html#signals">Signals</a><a href="archive.html">Archive</a><a href="index.html#rule">The rule</a><a href="index.html#plans">Plans</a></div>
+  </nav>
+</div>
+
+<div class="wrap head">
+  <div class="kicker">archive</div>
+  <h1>Every issue, with receipts.</h1>
+</div>
+
+<div class="wrap">
+  <div class="list">
+    <div class="row">
+      <span class="date">2026-12-23</span>
+      <div>
+        <h2><a href="issues/001-agents-reliability.html">Agents are hitting the reliability wall</a></h2>
+        <p>Four independent teams, one failure mode: agents that claim success they cannot prove.</p>
+      </div>
+      <span class="tier">signals · free</span>
+    </div>
+    <div class="row">
+      <span class="date">2026-12-23</span>
+      <div>
+        <h2><a href="issues/002-distribution-race.html">Distribution deals are the new model race</a></h2>
+        <p>Salesforce, AWS, Chile — one week, one strategy. Weights were never the moat.</p>
+      </div>
+      <span class="tier paid">correlations · paid</span>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>firstfriction.com · grounded sources only</span>
+    <span><a href="index.html">home</a> · <a href="#">rss</a></span>
+  </div>
+</footer>
+</body>
+</html>
