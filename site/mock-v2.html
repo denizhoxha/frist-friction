@@ -62,13 +62,15 @@
   /* signal cards */
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
   @media (max-width:760px){.grid{grid-template-columns:1fr}}
-  .card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:26px;position:relative;transition:border-color .15s}
+  .card{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:26px;position:relative;transition:border-color .15s}
+  .card:hover{border-color:var(--spark)}
+  .card:hover h3{color:var(--spark2)}
   .card:hover{border-color:#3a3a42}
   .tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
     color:var(--spark);border:1px solid rgba(255,92,26,.4);border-radius:999px;padding:3px 10px;margin-bottom:16px}
   .card h3{font-family:var(--serif);font-size:22px;line-height:1.25;margin-bottom:10px;font-weight:600}
   .card p{color:var(--muted);font-size:15.5px}
-  .card .cite{margin-top:16px;font-family:var(--mono);font-size:12px;color:var(--spark2);text-decoration:none;word-break:break-all}
+  .card .cite{display:block;margin-top:16px;font-family:var(--mono);font-size:12px;color:var(--spark2);text-decoration:none;word-break:break-all}
   .card.locked{opacity:.75}
   .card.locked .tag{color:var(--muted);border-color:var(--line)}
   .lock{position:absolute;top:22px;right:22px;font-size:18px}
@@ -144,31 +146,31 @@
       <a href="#archive">full archive →</a>
     </div>
     <div class="grid">
-      <article class="card">
+      <a class="card" href="drafts/001-signals.html">
         <span class="tag">agents</span>
         <h3>Agents are hitting the reliability wall</h3>
         <p>Four independent teams shipped agent-memory and verification work this quarter — everyone is discovering the same failure mode: agents that claim success they cannot prove.</p>
-        <a class="cite" href="https://huggingface.co/blog/recall-eval">4 sources · huggingface.co →</a>
-      </article>
-      <article class="card">
+        <span class="cite">4 sources · huggingface.co →</span>
+      </a>
+      <a class="card" href="drafts/002-correlations.html">
         <span class="tag">business</span>
         <h3>Distribution deals are the new model race</h3>
         <p>Salesforce, AWS re:Invent, AWS Marketplace, Chile — four announcements in one week. Weights were never the moat; workflows are.</p>
-        <a class="cite" href="https://openai.com/index/openai-aws-reinvent-2026">4 sources · openai.com →</a>
-      </article>
-      <article class="card locked">
+        <span class="cite">4 sources · openai.com →</span>
+      </a>
+      <a class="card locked" href="#plans">
         <span class="lock" aria-hidden="true">🔒</span>
         <span class="tag">correlations · paid</span>
         <h3>The efficiency wave: small models, real numbers</h3>
         <p>LFM2.5 on-device, 12 MB text-to-speech models, compact vision-language models. What "small" actually means in benchmarks.</p>
-        <a class="cite" href="#plans">unlock with Correlations →</a>
-      </article>
-      <article class="card">
+        <span class="cite">unlock with Correlations →</span>
+      </a>
+      <a class="card" href="#archive">
         <span class="tag">policy</span>
         <h3>Safety cases go mainstream</h3>
         <p>OpenAI published an update on its approach to safety cases while governments across three continents moved on deployment rules this month.</p>
-        <a class="cite" href="#archive">3 sources →</a>
-      </article>
+        <span class="cite">3 sources →</span>
+      </a>
     </div>
   </div>
 </section>
