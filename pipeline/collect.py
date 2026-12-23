@@ -24,6 +24,44 @@ FEEDS = {
     "VentureBeat AI": "https://venturebeat.com/category/ai/feed/",
 }
 
+# Email source (issue #10): only allowlisted public newsletter senders.
+# Privacy rule: nothing outside this allowlist is ever read or published.
+EMAIL_ALLOWLIST = (
+    "opentools.ai", "aibreakfast", "alphasignal", "evolvingai",
+    "pragmaticengineer", "humai.blog", "there'sanai", "tAAFT",
+    "mail.beehiiv.com", "newsletter@", "briefing@",
+)
+
+def fetch_email_items(hours_back=48, max_items=40):
+    """Pull recent newsletter subjects from allowlisted senders via gws CLI."""
+    import subprocess, shlex
+    items = []
+    try:
+        out = subprocess.run(
+            ["gws", "gmail", "+triage", "--max", str(max_items),
+             "--query", f"newer_than:{hours_back // 24}d (newsletter OR digest OR AI)",
+             "--format", "json"],
+            capture_output=True, text=True, timeout=60,
+            env={**__import__("os").environ, "HOME": "/Users/bluebirddoodle"},
+        )
+        data = json.loads(out.stdout)
+    except Exception as e:
+        print(f"[warn] email source: {e}")
+        return items
+    for m in data.get("messages", []):
+        sender = m.get("from", "")
+        if not any(a.lower() in sender.lower() for a in EMAIL_ALLOWLIST):
+            continue
+        items.append({
+            "title": m.get("subject", ""),
+            "link": f"gws:message-id:{m.get('id', '')}",
+            "summary": f"Newsletter email from {sender} — read via gws for grounding.",
+            "published": m.get("date", ""),
+            "source": "email",
+        })
+    return items
+
+
 # correlation clusters -> used to group items into themes
 THEMES = {
     "agents": ["agent", "agentic", "tool use", "multi-agent", "autonomous", "workflow"],
@@ -87,6 +125,14 @@ def main():
                 new_items.append(it)
         except Exception as e:
             print(f"[warn] {source}: {e}")
+
+    for it in fetch_email_items():
+        key = hashlib.sha1((it["title"] + it["link"]).encode()).hexdigest()
+        if key in seen or not it["title"]:
+            continue
+        seen.add(key)
+        it["themes"] = themes_of(it)
+        new_items.append(it)
 
     # keep only the last 7 days of candidates for the digest
     out = {"generated_at": datetime.datetime.utcnow().isoformat() + "Z",
