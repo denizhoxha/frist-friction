@@ -23,6 +23,10 @@ site/                   # the public site (landing + archive + subscribe)
 4. **Publish** — push to the site + send via your newsletter provider
    (Buttondown/Kit recommended for subscription + payments)
 
+## Environment quirk (IMPORTANT)
+
+In Unsloth Studio sessions, `HOME` points at the project directory, which hides the keyring `gh` login. **Always prefix git/gh commands with `HOME=/Users/bluebirddoodle`** (or export it) before pushing. See `local-docs/notes-gh-home-quirk.md`.
+
 ## Principles
 
 - Public feeds only — no scraping behind social logins (ToS safety)
