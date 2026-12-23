@@ -48,11 +48,11 @@ footer{padding:48px 0 72px;border-top:1px solid var(--line);font-family:var(--mo
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 footer a{color:var(--muted)}
 
-/* issue body typography (used by generated issue pages) */
-.issue{max-width:var(--measure);margin:0 auto;padding:56px 24px}
-.issue h1{font-family:var(--serif);font-size:36px;line-height:1.15;letter-spacing:-.01em;margin:18px 0 8px}
-.issue h2{font-family:var(--serif);font-size:24px;margin-top:36px}
-.issue p{margin:16px 0;color:#d8d5cf}
-.issue blockquote{border-left:3px solid var(--spark);margin:20px 0;padding:6px 0 6px 20px;color:var(--spark2);font-style:italic}
-.issue hr{border:0;border-top:1px solid var(--line);margin:32px 0}
-.issue .meta{font-family:var(--mono);font-size:12px;color:var(--muted)}
+/* dispatch body typography (used by generated dispatch pages) */
+.dispatch{max-width:var(--measure);margin:0 auto;padding:56px 24px}
+.dispatch h1{font-family:var(--serif);font-size:36px;line-height:1.15;letter-spacing:-.01em;margin:18px 0 8px}
+.dispatch h2{font-family:var(--serif);font-size:24px;margin-top:36px}
+.dispatch p{margin:16px 0;color:#d8d5cf}
+.dispatch blockquote{border-left:3px solid var(--spark);margin:20px 0;padding:6px 0 6px 20px;color:var(--spark2);font-style:italic}
+.dispatch hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.dispatch .meta{font-family:var(--mono);font-size:12px;color:var(--muted)}

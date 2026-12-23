@@ -1,12 +1,12 @@
 ---
-issue: Correlations #1
+dispatch: Correlations #001
 tier: paid
 status: draft
 theme: business
 sources_file: data/fetched-sources.json
 ---
 
-# Correlations #1 — Distribution deals are the new model race
+# Dispatch #001 — Correlations: Distribution deals are the new model race
 
 > *Paid issue. Every claim cites a fetched source; our interpretation is labeled as such.*
 

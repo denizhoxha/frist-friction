@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""render_site.py — build issue pages from reviewed markdown drafts.
+"""render_site.py — build dispatch pages from reviewed markdown drafts.
 
 Reads content/review/*.md (grounding-gated drafts), renders each to
-site/app/issues/NNN-slug.html using the shared brand stylesheet
+site/app/dispatches/NNN-slug.html using the shared brand stylesheet
 (site/design/brand.css). Run after verify_draft.py passes.
 
 Usage: python3 pipeline/render_site.py
@@ -11,7 +11,7 @@ import pathlib, re, html as H
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REVIEW = ROOT / "content" / "review"
-OUT = ROOT / "site" / "app" / "issues"
+OUT = ROOT / "site" / "app" / "dispatches"
 
 PAGE = """<!doctype html>
 <html lang="en">
@@ -29,7 +29,7 @@ PAGE = """<!doctype html>
     <div class="links"><a href="../index.html#signals">Signals</a><a href="../archive.html">Archive</a><a href="../index.html#rule">The rule</a><a href="../index.html#plans">Plans</a></div>
   </nav>
 </div>
-<article class="issue">
+<article class="dispatch">
 {body}
 </article>
 <footer>
@@ -74,11 +74,12 @@ def render(md_path):
         elif ln.strip():
             out.append(f"<p>{inline(ln)}</p>")
 
-    title = meta.get("issue", md_path.stem)
+    title = meta.get("dispatch", md_path.stem)
     body = "\n".join(out)
-    # paid issues get a lock banner until payments exist
-    if meta.get("tier") == "paid":
-        body = ('<p><span class="badge">paid · preview</span></p>\n' + body)
+    # dispatch header: number badge (+ paid preview banner until payments exist)
+    num = md_path.stem.split("-")[0]
+    tier_badge = "correlations · paid preview" if meta.get("tier") == "paid" else "signals · free"
+    body = f'<p><span class="badge">dispatch #{num.zfill(3)} · {tier_badge}</span></p>\n' + body
     page = PAGE.format(title=H.escape(title), desc=H.escape(title), body=body)
     out_path = OUT / (md_path.stem.split("-", 1)[0] + "-" +
                       md_path.stem.split("-", 2)[-1] + ".html")

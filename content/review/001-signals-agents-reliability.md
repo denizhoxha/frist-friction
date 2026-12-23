@@ -1,12 +1,12 @@
 ---
-issue: Signals #1
+dispatch: Signals #001
 tier: free
 status: draft
 theme: agents
 sources_file: data/fetched-sources.json
 ---
 
-# Signals #1 — Agents are hitting the reliability wall
+# Dispatch #001 — Signals: Agents are hitting the reliability wall
 
 > *firstfriction.com — AI signals with receipts. Every claim cites a fetched source.*
 
