@@ -61,6 +61,11 @@ Working style follows pi coding-agent conventions: concise, direct, no fluff.
 
 ### Content flow — two channels, two rules
 
+Signal priority: **(1)** RSS feeds + allowlisted newsletters, **(2)** X/LinkedIn
+social-inbox leads, **(3)** Instapaper (static reading list — delta-only via
+data/instapaper-snapshot.json; only bookmarks newer than the last processed id
+are harvested).
+
 ```
 data/candidates.json -> content/drafts/ -> [verify gate]
    pass -> content/published/ -> dispatches/*.html  (SITE: automatic, every 2h)
