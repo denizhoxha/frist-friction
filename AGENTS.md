@@ -19,6 +19,8 @@ Working style follows pi coding-agent conventions: concise, direct, no fluff.
    A human approves. Nothing goes live without Deniz.
 4. **Public sources only.** No social logins, no scraping behind auth.
    Email source is allowlisted public newsletters only (never private mail).
+   Social signals (X, LinkedIn) enter via `social-inbox/*-leads.txt` — Deniz
+   pastes public post links; the pipeline never logs into X/LinkedIn.
 5. **Boring, durable plumbing.** Prefer the simplest thing that runs unattended
    on this always-on machine. One language (Python), thin shell wrappers,
    launchd for scheduling. No framework sprawl.
@@ -31,13 +33,13 @@ Working style follows pi coding-agent conventions: concise, direct, no fluff.
 
 | File | Role |
 |---|---|
-| `collect.py` | Harvest public RSS/arXiv + allowlisted Gmail newsletters; dedupe; theme-cluster -> `data/candidates.json` |
+| `collect.py` | Harvest public RSS/arXiv + allowlisted Gmail newsletters + Instapaper bookmarks + social-inbox leads; dedupe; theme-cluster -> `data/candidates.json` |
 | `draft.py` | Pick strongest theme, fetch sources, write grounded draft to `content/drafts/` |
 | `verify_draft.py` | Grounding gate: fail any paragraph without a citation (URL or gws id) |
 | `render_site.py` | Render reviewed drafts to `dispatches/*.html` using `design/brand.css` |
 | `serve.py` | Static server with security headers (HSTS, CSP, frame-block) on :3080 |
 | `publish.py` | Push an approved dispatch to Buttondown as a draft (key from keychain; re-runs the gate first) |
-| `cycle.sh` | Orchestrator: collect -> draft -> verify -> queue -> render. The 2h unit. |
+| `cycle.sh` | Orchestrator: collect -> draft -> verify -> publish to SITE. The 2h unit. |
 
 ### Delivery
 
@@ -57,14 +59,18 @@ Working style follows pi coding-agent conventions: concise, direct, no fluff.
 | `com.firstfriction.collect` | `~/Library/LaunchAgents/com.firstfriction.collect.plist` | every 2h, runs `cycle.sh` |
 | `com.firstfriction.serve` | `~/Library/LaunchAgents/com.firstfriction.serve.plist` | KeepAlive, runs `serve.py` |
 
-### Content flow
+### Content flow — two channels, two rules
 
 ```
 data/candidates.json -> content/drafts/ -> [verify gate]
-   pass -> content/review/ -> dispatches/*.html (staged)
+   pass -> content/published/ -> dispatches/*.html  (SITE: automatic, every 2h)
    fail -> content/quarantine/
- Deniz approves -> publish
 ```
+
+- **Site** publishes automatically each cycle; the grounding gate is the only
+  barrier. No per-dispatch approval for the site.
+- **Newsletters** are a separate channel: Buttondown drafts via `publish.py`
+  (default, no send); sending is always Deniz's manual action.
 
 ---
 
@@ -78,8 +84,8 @@ mechanically; failing drafts are quarantined, never reviewed or published.
 
 1. Collect: `cycle.sh` (or `python3 pipeline/collect.py`)
 2. Draft + gate: `draft.py` then `verify_draft.py`
-3. Review: Deniz approves from `content/review/`; nothing publishes without sign-off
-4. Publish: render + send via the delivery provider
+3. Site: passing drafts land in `content/published/` and render automatically
+4. Newsletter: Deniz picks from `content/published/` and sends via Buttondown
 
 ## Environment
 
