@@ -29,6 +29,9 @@ class SecureHandler(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):
         for k, v in SECURITY_HEADERS.items():
             self.send_header(k, v)
+        # don't let the Cloudflare edge pin stale copies of this site's files
+        if self.path.split('?')[0].endswith(('.html', '.css')):
+            self.send_header('Cache-Control', 'no-cache, must-revalidate')
         super().end_headers()
 
 def main():
