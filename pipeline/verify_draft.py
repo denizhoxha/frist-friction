@@ -8,6 +8,7 @@ import re, sys, pathlib
 
 URL_RE = re.compile(r"https?://[^\s)>]+")
 CITE_RE = re.compile(r"\[\d+\]")
+GWS_RE = re.compile(r"gws:message-id:[0-9a-f]+")
 
 def main():
     if len(sys.argv) != 2:
@@ -29,10 +30,11 @@ def main():
             if len(para) < 80:
                 continue  # one-liners (pull quotes) exempt
             has_url = bool(URL_RE.search(para))
+            has_gws = bool(GWS_RE.search(para))  # allowlisted email item read via gws
             has_cite = bool(CITE_RE.search(para)) and sources
-            if not sources and not has_url:
+            if not sources and not has_url and not has_gws:
                 problems.append(para[:90])  # whole draft has no sources at all
-            elif not (has_url or has_cite):
+            elif not (has_url or has_cite or has_gws):
                 problems.append(para[:90])
 
     if problems:

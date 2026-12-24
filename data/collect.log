@@ -7,3 +7,75 @@
 /Applications/Xcode.app/Contents/Developer/usr/bin/python3: can't open file '/Users/bluebirddoodle/Documents/workspace/first-friction/first-friction/pipeline/collect.py': [Errno 1] Operation not permitted
 /Applications/Xcode.app/Contents/Developer/usr/bin/python3: can't open file '/Users/bluebirddoodle/Documents/workspace/first-friction/first-friction/pipeline/collect.py': [Errno 1] Operation not permitted
 /Applications/Xcode.app/Contents/Developer/usr/bin/python3: can't open file '/Users/bluebirddoodle/Documents/workspace/first-friction/first-friction/pipeline/collect.py': [Errno 1] Operation not permitted
+/bin/bash: /Users/bluebirddoodle/Documents/workspace/first-friction/first-friction/pipeline/collect.sh: Operation not permitted
+[warn] VentureBeat AI: HTTP Error 429: Too Many Requests
+collected 560 new items
+
+== agents (183) ==
+  - A Sonnet for Another Machine
+  - Production Engineering Benchmark (PEB): Grading AI Agents on Live Production Systems
+  - Rethinking Abstraction in AI
+  - SHARP: Structured Hierarchical Agentic Reasoning for Corporate Bond Pricing
+  - Glass-Box Your Compaction: Explaining and Controlling AgentWorking Memory with Graph Edits
+  - Where Does the Error Live? A Three-Level Framework for Evaluating Multi-Agent Workflows in Production
+  - Small Language Models as Autonomous Operational Agents
+  - Beyond Markup: Interactivity-Aware DOM Filtering for LLM-Based Web Agents
+  - Social Lens: Simulating and Benchmarking the Social Behavior of Language Models in Social Deduction Games
+  - Are Multiple AI Agents Smarter than One? Benchmarking Multi-Agent Systems in Theoretical Physics and Mathematics
+
+== business (14) ==
+  - When Should LLM Reasoning Consult Another Model? Uncertainty-Guided Cross-Source Response Acquisition
+  - ERP-JEPA: A Latent World Model for Planning in Enterprise Software
+  - A Convex Analytic Theory for Nonstationary Constrained Markov Decision Processes with Borel Spaces
+  - When Does Symbolic Structure Help Retrieval from Meeting Archives? Comparing Evidence Gathering and Precedent Search
+  - Biomimetic Dual-modality Tactile Simulation Bridging Cross-Sensor Tactile Perception
+  - Resilient Human-AI Systems: A Mathematical Framework for Shared Fallback, Resource Allocation, and Correlated Failures
+  - What Does Skill Lift Actually Measure? A Source-Code-Level Audit and Noise-Aware Reanalysis of SkillsBench
+  - STEM: Active Abductive Reasoning for Long-Horizon Sparse State Evolution via Spatio-Temporal Episodic Memory
+  - Resource bottlenecks shape when human and machine teams specialize
+  - Algorithmic Unverifiability of Safety for Fixed and Recursively Self-Improving Systems
+
+== models (376) ==
+  - (Why) Are AI Models Dishonest?
+  - Production Engineering Benchmark (PEB): Grading AI Agents on Live Production Systems
+  - The Narrative Supply Chain: Scoping Behavioral Safety Evidence Across LLM Training, Distillation, and Deployment Handoffs
+  - MathStack-DE: A Natural-Language and Symbolic Mathematics Corpus with Executable Grading
+  - Rethinking Abstraction in AI
+  - From Olympiads to Word Problems: Exposing Reasoning Gaps in Large Language Models
+  - Coordinate-Free Hidden-State Diagnostics Measure In-Context Meaning Override
+  - Reveal Policies in Diffusion Language Models
+  - SHARP: Structured Hierarchical Agentic Reasoning for Corporate Bond Pricing
+  - Small Language Models as Autonomous Operational Agents
+
+== policy (63) ==
+  - The Narrative Supply Chain: Scoping Behavioral Safety Evidence Across LLM Training, Distillation, and Deployment Handoffs
+  - Reveal Policies in Diffusion Language Models
+  - Social Lens: Simulating and Benchmarking the Social Behavior of Language Models in Social Deduction Games
+  - Vivid Memories: Fine-Grained Trajectory Memory For On-Policy Agent Self-Distillation
+  - Capabilities of Gemini 4 in Medicine
+  - AdaMem: Adaptive Memory Selection and Ordering for LLM Agents via Reinforcement Learning
+  - Model and Harness: Execution Repairs and Policy Adaptation in Pac-M
+  - Trust Region Q-Adjoint Matching on Product Manifolds for Genarative Reinforcement Learning
+  - Select Before You Act: Pre-Commitment Guidance for Agentic On-Policy Distillation
+  - Which Clauses Reduce Cheating? Decomposing an Anti-Scheming Specification on Impossible Coding Tasks
+
+== research (551) ==
+  - (Why) Are AI Models Dishonest?
+  - Production Engineering Benchmark (PEB): Grading AI Agents on Live Production Systems
+  - The Narrative Supply Chain: Scoping Behavioral Safety Evidence Across LLM Training, Distillation, and Deployment Handoffs
+  - MathStack-DE: A Natural-Language and Symbolic Mathematics Corpus with Executable Grading
+  - Rethinking Abstraction in AI
+  - From Olympiads to Word Problems: Exposing Reasoning Gaps in Large Language Models
+  - Coordinate-Free Hidden-State Diagnostics Measure In-Context Meaning Override
+  - Reveal Policies in Diffusion Language Models
+  - SHARP: Structured Hierarchical Agentic Reasoning for Corporate Bond Pricing
+  - From Open-World Ontologies to Runtime Assurance Contracts: An Event-Sourced Knowledge Graph Architecture
+
+== uncategorized (7) ==
+  - Datasette Edit (Datasette Advent Day 23)
+  - AI is giving people an extreme case of future shock
+  - 🎄 The Christmas Eve Edition
+  - Kimi K3.2 Flash: 1M context, video input, 88% cheaper output
+  - 🧠 Sam Altman Wants Limits on Superhuman AI
+  - Frohe Weihnachten 🎄 – Sale bis zu 50 %
+  - 🔮 Big AI Hires Witches & Psychics
