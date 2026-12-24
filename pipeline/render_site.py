@@ -2,7 +2,7 @@
 """render_site.py — build dispatch pages from reviewed markdown drafts.
 
 Reads content/review/*.md (grounding-gated drafts), renders each to
-site/app/dispatches/NNN-slug.html using the shared brand stylesheet
+dispatches/NNN-slug.html using the shared brand stylesheet
 (site/design/brand.css). Run after verify_draft.py passes.
 
 Usage: python3 pipeline/render_site.py
@@ -11,7 +11,7 @@ import pathlib, re, html as H
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REVIEW = ROOT / "content" / "review"
-OUT = ROOT / "site" / "app" / "dispatches"
+OUT = ROOT / "dispatches"
 
 PAGE = """<!doctype html>
 <html lang="en">
@@ -20,7 +20,7 @@ PAGE = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} — first friction</title>
 <meta name="description" content="{desc}">
-<link rel="stylesheet" href="../../design/brand.css">
+<link rel="stylesheet" href="../design/brand.css">
 </head>
 <body>
 <div class="wrap">
