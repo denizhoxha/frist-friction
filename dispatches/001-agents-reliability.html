@@ -5,15 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>friction 001 — first friction</title>
 <meta name="description" content="friction 001">
-<link rel="stylesheet" href="../design/brand.css">
+<link rel="stylesheet" href="../design/brand.css?v=3">
 </head>
 <body>
+<!-- Shared site chrome. Single source of truth: design/partials/nav.html
+     Rendered into pages by pipeline/render_site.py (../ is replaced
+     with "../" for dispatch pages, "" for root pages). Do not hand-edit
+     the copies in generated pages — edit the partial and re-run render. -->
 <div class="wrap">
   <nav aria-label="Main">
     <a class="brand" href="../index.html">first<span class="dot">·</span>friction</a>
-    <div class="links"><a href="../index.html#signals">Signals</a><a href="../archive.html">Archive</a><a href="../index.html#rule">The rule</a><a href="../index.html#plans">Plans</a></div>
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-links"><span></span><span></span><span></span></button>
+    <div class="links" id="site-links">
+      <a href="../index.html#signals">Signals</a>
+      <a href="../archive.html">Archive</a>
+      <a href="../index.html#rule">The rule</a>
+      <a href="../index.html#plans">Plans</a>
+    </div>
   </nav>
 </div>
+<script>
+(function(){var n=document.querySelector('nav'),b=n&&n.querySelector('.menu-btn');if(!b)return;
+function close(){n.classList.remove('nav-open');b.setAttribute('aria-expanded','false')}
+b.addEventListener('click',function(){var o=n.classList.toggle('nav-open');b.setAttribute('aria-expanded',o)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+n.querySelectorAll('.links a').forEach(function(a){a.addEventListener('click',close)});
+})();
+</script>
 <article class="dispatch">
 <p><span class="badge">friction №001 · signals</span></p>
 <h1>Agents are hitting the reliability wall</h1>
@@ -33,8 +51,8 @@
 </article>
 <footer>
   <div class="wrap">
-    <span>firstfriction.com · grounded sources only</span>
-    <span><a href="../archive.html">archive</a> · <a href="../index.html">home</a></span>
+    <span>firstfriction.com · grounded sources only · curated by <a href="https://github.com/denizhoxha">Deniz Hoxha</a></span>
+    <span><a href="../index.html">home</a> · <a href="../archive.html">archive</a></span>
   </div>
 </footer>
 </body>

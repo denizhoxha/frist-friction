@@ -14,6 +14,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 REVIEW = ROOT / "content" / "published"
 OUT = ROOT / "dispatches"
 
+# Shared chrome components — single source of truth lives in
+# design/partials/nav.html and design/partials/footer.html. Edit those files,
+# not this one. {{PREFIX}} is "" for root pages and "../" for dispatch pages.
+PARTIALS = ROOT / "design" / "partials"
+
+def _partial(name):
+    return (PARTIALS / name).read_text().replace("{{PREFIX}}", "")
+
+NAV = _partial("nav.html")
+FOOTER = _partial("footer.html")
+
 PAGE = """<!doctype html>
 <html lang="en">
 <head>
@@ -21,24 +32,14 @@ PAGE = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} — first friction</title>
 <meta name="description" content="{desc}">
-<link rel="stylesheet" href="../design/brand.css">
+<link rel="stylesheet" href="../design/brand.css?v=3">
 </head>
 <body>
-<div class="wrap">
-  <nav aria-label="Main">
-    <a class="brand" href="../index.html">first<span class="dot">·</span>friction</a>
-    <div class="links"><a href="../index.html#signals">Signals</a><a href="../archive.html">Archive</a><a href="../index.html#rule">The rule</a><a href="../index.html#plans">Plans</a></div>
-  </nav>
-</div>
+{nav}
 <article class="dispatch">
 {body}
 </article>
-<footer>
-  <div class="wrap">
-    <span>firstfriction.com · grounded sources only</span>
-    <span><a href="../archive.html">archive</a> · <a href="../index.html">home</a></span>
-  </div>
-</footer>
+{footer}
 </body>
 </html>
 """
@@ -81,7 +82,10 @@ def render(md_path):
     num = md_path.stem.split("-")[0]
     tier_badge = "correlations" if meta.get("tier") == "paid" else "signals"
     body = f'<p><span class="badge">friction \u2116{num.zfill(3)} · {tier_badge}</span></p>\n' + body
-    page = PAGE.format(title=H.escape(title), desc=H.escape(title), body=body)
+    page = (PAGE.replace("{title}", H.escape(title)).replace("{desc}", H.escape(title))
+                .replace("{body}", body)
+                .replace("{nav}", NAV.replace("{{PREFIX}}", "../"))
+                .replace("{footer}", FOOTER.replace("{{PREFIX}}", "../")))
     out_path = OUT / (md_path.stem.split("-", 1)[0] + "-" +
                       md_path.stem.split("-", 2)[-1] + ".html")
     out_path.write_text(page)
@@ -167,6 +171,31 @@ def regenerate_lists(published):
             print("regenerated archive.html")
 
 
+def check_chrome():
+    """Fail if any page's nav/footer drifted from design/partials/. Catches
+    hand-edits and stale generated pages before they ship."""
+    import sys
+    nav_t = (PARTIALS / "nav.html").read_text()
+    foot_t = (PARTIALS / "footer.html").read_text()
+    pages = [ROOT / "index.html", ROOT / "archive.html"] + sorted(OUT.glob("*.html"))
+    bad = []
+    for p in pages:
+        if not p.exists():
+            continue
+        s = p.read_text()
+        prefix = "" if p.parent == ROOT else "../"
+        for label, tmpl in (("nav", nav_t), ("footer", foot_t)):
+            want = tmpl.replace("{{PREFIX}}", prefix)
+            if want not in s:
+                bad.append(f"{p.relative_to(ROOT)}: {label} differs from partial")
+    if bad:
+        print("CHROME DRIFT:")
+        for b in bad:
+            print(" ", b)
+        sys.exit(1)
+    print(f"chrome ok: {len(pages)} pages match design/partials/")
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     published = sorted(REVIEW.glob("*.md"))
@@ -174,6 +203,11 @@ def main():
         p = render(md)
         print("rendered", p.relative_to(ROOT))
     regenerate_lists(published)
+    check_chrome()
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if "--check" in sys.argv:
+        check_chrome()
+    else:
+        main()

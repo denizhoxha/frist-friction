@@ -61,15 +61,19 @@
 </head>
 <body>
 
+<!-- Shared site chrome. Single source of truth: design/partials/nav.html
+     Rendered into pages by pipeline/render_site.py ( is replaced
+     with "../" for dispatch pages, "" for root pages). Do not hand-edit
+     the copies in generated pages — edit the partial and re-run render. -->
 <div class="wrap">
   <nav aria-label="Main">
     <a class="brand" href="index.html">first<span class="dot">·</span>friction</a>
     <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-links"><span></span><span></span><span></span></button>
     <div class="links" id="site-links">
-      <a href="#signals">Signals</a>
+      <a href="index.html#signals">Signals</a>
       <a href="archive.html">Archive</a>
-      <a href="#rule">The rule</a>
-      <a href="#plans">Plans</a>
+      <a href="index.html#rule">The rule</a>
+      <a href="index.html#plans">Plans</a>
     </div>
   </nav>
 </div>
@@ -182,7 +186,7 @@ n.querySelectorAll('.links a').forEach(function(a){a.addEventListener('click',cl
 <footer>
   <div class="wrap">
     <span>firstfriction.com · grounded sources only · curated by <a href="https://github.com/denizhoxha">Deniz Hoxha</a></span>
-    <span><a href="archive.html">archive</a> · <a href="#rule">about</a> · <a href="#">rss</a></span>
+    <span><a href="index.html">home</a> · <a href="archive.html">archive</a></span>
   </div>
 </footer>
 
