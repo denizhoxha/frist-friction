@@ -64,9 +64,8 @@
 <div class="wrap">
   <nav aria-label="Main">
     <a class="brand" href="index.html">first<span class="dot">·</span>friction</a>
-    <input class="nav-toggle" type="checkbox" id="nav-toggle" aria-label="Toggle navigation menu">
-    <label class="burger" for="nav-toggle" aria-hidden="true"><span></span><span></span><span></span></label>
-    <div class="links">
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-links"><span></span><span></span><span></span></button>
+    <div class="links" id="site-links">
       <a href="#signals">Signals</a>
       <a href="archive.html">Archive</a>
       <a href="#rule">The rule</a>
@@ -74,6 +73,14 @@
     </div>
   </nav>
 </div>
+<script>
+(function(){var n=document.querySelector('nav'),b=n&&n.querySelector('.menu-btn');if(!b)return;
+function close(){n.classList.remove('nav-open');b.setAttribute('aria-expanded','false')}
+b.addEventListener('click',function(){var o=n.classList.toggle('nav-open');b.setAttribute('aria-expanded',o)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+n.querySelectorAll('.links a').forEach(function(a){a.addEventListener('click',close)});
+})();
+</script>
 
 <header class="hero">
   <div class="wrap">
