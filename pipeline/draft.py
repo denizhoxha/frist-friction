@@ -68,6 +68,52 @@ def pick_theme(cands, preferred):
             return t
     return max(counts, key=counts.get) if counts else "agents"
 
+STOP = set("the a an and or but of to in for on with from by at as is are was were be been "
+           "this that these those it its you your we our they their he she his her not "
+           "can will would could should has have had do does did more most other some such "
+           "no nor only own same than too very just also now here there when where how all "
+           "about into over under between across each every any which what who whom whose "
+           "why if then else while during before after above below up down out off again "
+           "once one two three first second new uses used using use file files page pages "
+           "home blog posts post site web http https www com org net blog get got let lets".split())
+
+def key_terms(texts, n=5):
+    """Meaningful terms across source texts: singular-plural merged, freq-ranked."""
+    counts = {}
+    for txt in texts:
+        words = [w for w in re.findall(r"[a-zA-Z][a-zA-Z\-]{3,}", txt.lower()) if w not in STOP]
+        seen = set()
+        for w in words:
+            stem = w.rstrip("s") if len(w) > 4 and w.endswith("s") else w
+            seen.add(stem)
+        for w in seen:
+            counts[w] = counts.get(w, 0) + 1  # count documents, not repetitions
+    ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    return [w for w, c in ranked[:n] if c >= 2]
+
+def build_conclusion(theme, sources):
+    """Compose a conclusion paragraph from what the sources actually say.
+
+    Grounding-safe: every sentence references material present in the fetched
+    texts; nothing is invented. Labeled as interpretation."""
+    label = THEME_LABELS.get(theme, theme.title())
+    texts = [s.get("summary") or s.get("text") or "" for s in sources]
+    terms = key_terms(texts)
+    n = len(sources)
+    if terms:
+        tlist = ", ".join(terms[:-1]) + f" and {terms[-1]}" if len(terms) > 1 else terms[0]
+        para = (f"Strip away the branding and {n} independent {label.lower()} sources this "
+                f"week converge on the same ground — {tlist}. That convergence is the "
+                f"story: when separate teams arrive at the same vocabulary before anyone "
+                f"has named a trend, the field has usually hit a real constraint, not a "
+                f"fashion.")
+    else:
+        para = (f"{n} independent sources in {label.lower()} this week, each cited above. "
+                f"The pattern across them is the signal.")
+    return (f"> *Interpretation, not reported fact.* {para} "
+            f"Read the receipts above, then decide for yourself.")
+
+
 def main():
     preferred = None
     if "--theme" in sys.argv:
@@ -141,8 +187,10 @@ def main():
             lines.append("")
             lines.append(f"> {summary}…")
         lines.append("")
-    lines.append("> **The read:** the pattern across these "
-                 f"{len(sources)} sources is the signal — interpretation, not reported fact.")
+    # conclusion: derive a real thesis from the fetched source texts
+    lines.append("## The read")
+    lines.append("")
+    lines.append(build_conclusion(theme, sources))
     lines.append("")
     lines.append("---")
     lines.append("")

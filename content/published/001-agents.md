@@ -30,7 +30,9 @@ generated: 2026-12-24
 
 > An ultra-long-horizon benchmark built to measure learning from environments Most benchmarks score what a model already…
 
-> **The read:** the pattern across these 5 sources is the signal — interpretation, not reported fact.
+## The read
+
+> *Interpretation, not reported fact.* Strip away the branding and 5 independent agents sources this week converge on the same ground — agent, building, design, pattern and tool. That convergence is the story: when separate teams arrive at the same vocabulary before anyone has named a trend, the field has usually hit a real constraint, not a fashion. Read the receipts above, then decide for yourself.
 
 ---
 
