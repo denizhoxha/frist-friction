@@ -36,6 +36,7 @@ Working style follows pi coding-agent conventions: concise, direct, no fluff.
 | `verify_draft.py` | Grounding gate: fail any paragraph without a citation (URL or gws id) |
 | `render_site.py` | Render reviewed drafts to `dispatches/*.html` using `design/brand.css` |
 | `serve.py` | Static server with security headers (HSTS, CSP, frame-block) on :3080 |
+| `publish.py` | Push an approved dispatch to Buttondown as a draft (key from keychain; re-runs the gate first) |
 | `cycle.sh` | Orchestrator: collect -> draft -> verify -> queue -> render. The 2h unit. |
 
 ### Delivery
@@ -43,7 +44,11 @@ Working style follows pi coding-agent conventions: concise, direct, no fluff.
 - Site: static files at repo root (`index.html`, `archive.html`, `dispatches/`,
   `design/brand.css`). Served by `serve.py` through the gitrealm Cloudflare tunnel.
 - Subscriptions: Buttondown embed form (`first-friction` list).
-- Sending: **not yet wired** (see Open work).
+- Sending: `publish.py` creates Buttondown drafts from approved dispatches.
+  Buttondown newsletter id `news_4vj9mmdgab89tan8ewgn1cb36x`, slug `first-friction`.
+  API key stored in macOS keychain (`firstfriction-api-key`), never in the repo.
+  `publish.py` re-runs the grounding gate and refuses uncited drafts; it creates
+  a draft by default, sends only with `--send`.
 
 ### Scheduling (launchd, this machine)
 
@@ -97,10 +102,9 @@ via the symlink target elsewhere.
 
 ## Open work
 
-- Wire email delivery (Buttondown API or self-hosted Listmonk) — issue #12
-- Confirm/create Buttondown list `first-friction` + API key
 - Payments via Lemon Squeezy — issue #6
 - Approve first dispatches — issue #5
+- (done) email delivery wired via Buttondown API — see Delivery above
 
 ## User override
 
