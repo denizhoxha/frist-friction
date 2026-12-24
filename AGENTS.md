@@ -1,37 +1,106 @@
-# first-friction — working agreement
+# first-friction — working agreement & product index
 
-Working style follows the pi coding agent conventions (concise, direct, no fluff).
+This file is the single source of truth. It indexes the product principles and
+the running system. Read it first; it tells you what exists, what each piece
+does, and the rules that govern changes.
+
+Working style follows pi coding-agent conventions: concise, direct, no fluff.
+
+---
+
+## Product principles (the moat — never compromise these)
+
+1. **Grounding is the product.** Every published claim traces to a source we
+   fetched. No URL, no claim. Opinions are blockquoted and labeled. A draft
+   that cannot show its receipts never publishes.
+2. **Correlation over aggregation.** We do not resurface news; we connect
+   disconnected signals into a thesis. That editorial layer is the value.
+3. **Human sign-off before publish.** Automation collects, drafts, and gates.
+   A human approves. Nothing goes live without Deniz.
+4. **Public sources only.** No social logins, no scraping behind auth.
+   Email source is allowlisted public newsletters only (never private mail).
+5. **Boring, durable plumbing.** Prefer the simplest thing that runs unattended
+   on this always-on machine. One language (Python), thin shell wrappers,
+   launchd for scheduling. No framework sprawl.
+
+---
+
+## System index (what exists and what it does)
+
+### Pipeline (`pipeline/`) — one language: Python
+
+| File | Role |
+|---|---|
+| `collect.py` | Harvest public RSS/arXiv + allowlisted Gmail newsletters; dedupe; theme-cluster -> `data/candidates.json` |
+| `draft.py` | Pick strongest theme, fetch sources, write grounded draft to `content/drafts/` |
+| `verify_draft.py` | Grounding gate: fail any paragraph without a citation (URL or gws id) |
+| `render_site.py` | Render reviewed drafts to `dispatches/*.html` using `design/brand.css` |
+| `serve.py` | Static server with security headers (HSTS, CSP, frame-block) on :3080 |
+| `cycle.sh` | Orchestrator: collect -> draft -> verify -> queue -> render. The 2h unit. |
+
+### Delivery
+
+- Site: static files at repo root (`index.html`, `archive.html`, `dispatches/`,
+  `design/brand.css`). Served by `serve.py` through the gitrealm Cloudflare tunnel.
+- Subscriptions: Buttondown embed form (`first-friction` list).
+- Sending: **not yet wired** (see Open work).
+
+### Scheduling (launchd, this machine)
+
+| Job | plist | Cadence |
+|---|---|---|
+| `com.firstfriction.collect` | `~/Library/LaunchAgents/com.firstfriction.collect.plist` | every 2h, runs `cycle.sh` |
+| `com.firstfriction.serve` | `~/Library/LaunchAgents/com.firstfriction.serve.plist` | KeepAlive, runs `serve.py` |
+
+### Content flow
+
+```
+data/candidates.json -> content/drafts/ -> [verify gate]
+   pass -> content/review/ -> dispatches/*.html (staged)
+   fail -> content/quarantine/
+ Deniz approves -> publish
+```
+
+---
 
 ## Grounding rule (hard gate)
 
-Every published claim must trace to a fetched source URL recorded in the draft.
-No URL, no claim. Drafts without citations are rejected before review.
+Every published claim must trace to a fetched source URL (or an allowlisted
+gws message-id) recorded in the draft. `verify_draft.py` enforces it
+mechanically; failing drafts are quarantined, never reviewed or published.
 
 ## Workflow
 
-1. Collect: `python3 pipeline/collect.py` (public feeds only, no social logins)
-2. Ground: drafts in `content/drafts/` cite items from `data/candidates.json`
-3. Review: user approves; nothing publishes without sign-off
-4. Publish: site + newsletter provider
+1. Collect: `cycle.sh` (or `python3 pipeline/collect.py`)
+2. Draft + gate: `draft.py` then `verify_draft.py`
+3. Review: Deniz approves from `content/review/`; nothing publishes without sign-off
+4. Publish: render + send via the delivery provider
 
 ## Environment
 
 In Unsloth Studio sessions `HOME` points at the project dir and hides the keyring
-gh login. Prefix git/gh commands with `HOME=/Users/bluebirddoodle`. Details:
-`local-docs/notes-gh-home-quirk.md`.
+gh login. Prefix git/gh commands with `HOME=/Users/bluebirddoodle`.
+Details: `local-docs/notes-gh-home-quirk.md`.
 
 ## Git
 
 - Commit only files changed in this session; stage explicit paths, never `git add -A`.
 - Message format: `{feat,fix,docs}: <concise message>`.
 - Never commit unless the user asks.
+- `data/`, logs, and `content/quarantine/` are gitignored — never commit runtime data.
 
 ## Skills
 
-Canonical copies live in `skills/<name>/SKILL.md` (skill-creator anatomy:
-frontmatter name+description, short body, detail in references).
-Symlinked into `~/.codex/skills/` for agent discovery. Keep them consistent:
-edit in the repo, not via the symlink target elsewhere.
+Canonical copies live in `skills/<name>/SKILL.md` (skill-creator anatomy).
+Symlinked into `~/.codex/skills/` for agent discovery. Edit in the repo, not
+via the symlink target elsewhere.
+
+## Open work
+
+- Wire email delivery (Buttondown API or self-hosted Listmonk) — issue #12
+- Confirm/create Buttondown list `first-friction` + API key
+- Payments via Lemon Squeezy — issue #6
+- Approve first dispatches — issue #5
 
 ## User override
 
