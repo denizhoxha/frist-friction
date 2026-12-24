@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>friction 003 — first friction</title>
+<meta name="description" content="friction 003">
+<link rel="stylesheet" href="../design/brand.css?v=4">
+</head>
+<body>
+<!-- Shared site chrome. Single source of truth: design/partials/nav.html
+     Rendered into pages by pipeline/render_site.py ({{PREFIX}} is replaced
+     with "../" for dispatch pages, "" for root pages). Do not hand-edit
+     the copies in generated pages — edit the partial and re-run render. -->
+<div class="wrap">
+  <nav aria-label="Main">
+    <a class="brand" href="../index.html">first<span class="dot">·</span>friction</a>
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-links"><span></span><span></span><span></span></button>
+    <div class="links" id="site-links">
+      <a href="../index.html#signals">Signals</a>
+      <a href="../archive.html">Archive</a>
+      <a href="../index.html#rule">The rule</a>
+      <a href="../index.html#plans">Plans</a>
+    </div>
+  </nav>
+</div>
+<script>
+(function(){var n=document.querySelector('nav'),b=n&&n.querySelector('.menu-btn');if(!b)return;
+function close(){n.classList.remove('nav-open');b.setAttribute('aria-expanded','false')}
+b.addEventListener('click',function(){var o=n.classList.toggle('nav-open');b.setAttribute('aria-expanded',o)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+n.querySelectorAll('.links a').forEach(function(a){a.addEventListener('click',close)});
+})();
+</script>
+
+<article class="dispatch">
+<p><span class="badge">friction №003 · signals</span></p>
+<h1>The closed-model squeeze: open weights out, frontier gates up</h1>
+<blockquote><em>5 signals, one theme, every claim with its receipt.</em></blockquote>
+<p><strong>Z.ai opened GLM-5.4, its first Loop Transformer flagship.</strong> The 754B-parameter model ships open weights on Hugging Face, with a 1M-token context window and pricing at $1.40/$4.40 per million tokens on OpenRouter — open-weight models now compete on context length and price, not just capability (<a href="https://z.ai/blog/glm-5.4" rel="noopener" target="_blank">z.ai/blog/glm-5.4</a>, <a href="https://huggingface.co/zai-org/GLM-5.4" rel="noopener" target="_blank">huggingface.co/zai-org/GLM-5.4</a>).</p>
+<p><strong>Moonshot shipped Kimi K3.2 Flash at $0.30 per million input tokens.</strong> Around 12% of what K3.1 Pro costs on output, with 1M context and native video input — the budget tier is now a product category of its own (<a href="https://www.kimi.com/en" rel="noopener" target="_blank">kimi.com</a>).</p>
+<p><strong>OpenAI&#x27;s GPT-6.3 Astra keeps API pricing flat while claiming faster serving</strong> — the frontier stays subscription-gated even as the open tier gets cheaper underneath it (<a href="https://openai.com/index/introducing-gpt-6-3-astra/" rel="noopener" target="_blank">openai.com/index/introducing-gpt-6-3-astra</a>).</p>
+<p><strong>Mistral expanded into audio with the Voxtral 3.1 family</strong> — release notes published December 21, adding audio understanding to an already open-leaning portfolio (<a href="https://docs.mistral.ai/resources/release-notes/2026-12-21-voxtral-3-1-audio-family" rel="noopener" target="_blank">docs.mistral.ai</a>, <a href="https://mistral.ai/news/mistral-discovery/" rel="noopener" target="_blank">mistral.ai/news/mistral-discovery</a>).</p>
+<p><strong>Epoch AI measured the gap: open models now trail frontier systems on the Epoch AI Capability Index by a measurable margin</strong> — the data-insight quantifies exactly what the open tier is and isn&#x27;t catching up to (<a href="https://epoch.ai/data-insights/laptop-open-models-eci-gap" rel="noopener" target="_blank">epoch.ai/data-insights/laptop-open-models-eci-gap</a>).</p>
+<blockquote><strong>The read:</strong> two forces moved this week in opposite directions. Open-weight labs cut prices and opened weights at flagship scale (GLM-5.4, Kimi Flash), while the frontier labs doubled down on gating (Astra stays subscription-first). Epoch&#x27;s index says the capability gap is real and measurable — so the open tier isn&#x27;t catching up on intelligence, it&#x27;s winning on cost and access. The next phase of the model race is priced in dollars per token, not benchmarks.</blockquote>
+<hr>
+</article>
+<footer>
+  <div class="wrap">
+    <span>firstfriction.com · grounded sources only · curated by <a href="https://github.com/denizhoxha">Deniz Hoxha</a></span>
+    <span><a href="../index.html">home</a> · <a href="../archive.html">archive</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
