@@ -30,7 +30,7 @@ The Chile partnership is a government deal: responsible AI adoption in public ad
 
 ## Sources
 
-1. OpenAI and Salesforce expand partnership — https://openai.com/index/expanding-our-salesforce-partnership (fetched 2026-12-23)
-2. OpenAI and AWS expand partnership at re:Invent — https://openai.com/index/openai-aws-reinvent-2026 (fetched 2026-12-23)
-3. ChatGPT Enterprise now available in AWS Marketplace — https://openai.com/index/chatgpt-enterprise-aws-marketplace (fetched 2026-12-23)
-4. Introducing OpenAI for Chile — https://openai.com/index/introducing-openai-for-chile (fetched 2026-12-23)
+1. OpenAI and Salesforce expand partnership — https://openai.com/index/expanding-our-salesforce-partnership
+2. OpenAI and AWS expand partnership at re:Invent — https://openai.com/index/openai-aws-reinvent-2026
+3. ChatGPT Enterprise now available in AWS Marketplace — https://openai.com/index/chatgpt-enterprise-aws-marketplace
+4. Introducing OpenAI for Chile — https://openai.com/index/introducing-openai-for-chile
