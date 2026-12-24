@@ -77,10 +77,10 @@ def render(md_path):
 
     title = meta.get("dispatch", md_path.stem)
     body = "\n".join(out)
-    # dispatch header: number badge (+ paid preview banner until payments exist)
+    # dispatch header: friction-series badge
     num = md_path.stem.split("-")[0]
-    tier_badge = "correlations" if meta.get("tier") == "paid" else "signals · free"
-    body = f'<p><span class="badge">dispatch #{num.zfill(3)} · {tier_badge}</span></p>\n' + body
+    tier_badge = "correlations" if meta.get("tier") == "paid" else "signals"
+    body = f'<p><span class="badge">friction \u2116{num.zfill(3)} · {tier_badge}</span></p>\n' + body
     page = PAGE.format(title=H.escape(title), desc=H.escape(title), body=body)
     out_path = OUT / (md_path.stem.split("-", 1)[0] + "-" +
                       md_path.stem.split("-", 2)[-1] + ".html")

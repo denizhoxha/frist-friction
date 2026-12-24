@@ -1,12 +1,12 @@
 ---
-dispatch: Signals #001
+dispatch: friction 001
 tier: free
 status: draft
 theme: agents
 generated: 2026-12-24
 ---
 
-# Dispatch #001 — Signals: Agents: the week in signals
+# Agents: the week in signals
 
 > *Auto-drafted from 4 fetched sources on 2026-12-24. Every claim cites its source; the take is labeled as opinion. Awaiting human review.*
 
