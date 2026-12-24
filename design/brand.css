@@ -43,20 +43,24 @@ nav .links{display:flex;gap:26px;font-size:14px}
 nav a{color:var(--muted);text-decoration:none}
 nav a:hover{color:var(--ink)}
 
-/* mobile nav: collapse links into a hamburger menu below 720px */
-.nav-toggle{position:absolute;opacity:0;pointer-events:none}
-.burger{display:none;flex-direction:column;gap:5px;padding:10px;margin:-10px;cursor:pointer}
-.burger span{display:block;width:22px;height:2px;background:var(--ink);transition:transform .2s,opacity .2s}
+/* mobile nav: collapse links into a hamburger toggle below 720px.
+   The <button> carries aria-expanded/aria-controls; a small script toggles
+   nav-open on the <nav>. No-JS fallback keeps links visible but wrapped. */
+nav .menu-btn{display:none;background:none;border:0;padding:10px;margin:-10px;cursor:pointer;position:relative}
+nav .menu-btn span{position:absolute;left:10px;width:22px;height:2px;background:var(--ink);transition:transform .2s,opacity .2s}
+nav .menu-btn span:nth-child(1){top:14px}
+nav .menu-btn span:nth-child(2){top:21px}
+nav .menu-btn span:nth-child(3){top:28px}
+nav .menu-btn:focus-visible{outline:2px solid var(--spark);outline-offset:2px;border-radius:4px}
 @media (max-width:720px){
-  nav{flex-wrap:wrap}
-  .burger{display:flex;margin-left:auto}
-  nav .links{display:none;width:100%;flex-direction:column;gap:0;margin-top:16px}
+  nav{flex-wrap:wrap;row-gap:0}
+  nav .menu-btn{display:block;margin-left:auto}
+  nav .links{display:none;width:100%;flex-direction:column;gap:0}
   nav .links a{padding:13px 2px;border-top:1px solid var(--line);white-space:nowrap}
-  .nav-toggle:checked ~ .links{display:flex}
-  .nav-toggle:focus-visible ~ .burger{outline:2px solid var(--spark);outline-offset:4px;border-radius:4px}
-  .nav-toggle:checked ~ .burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
-  .nav-toggle:checked ~ .burger span:nth-child(2){opacity:0}
-  .nav-toggle:checked ~ .burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  nav.nav-open .links{display:flex}
+  nav.nav-open .menu-btn span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  nav.nav-open .menu-btn span:nth-child(2){opacity:0}
+  nav.nav-open .menu-btn span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 }
 
 /* footer */
