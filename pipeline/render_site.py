@@ -78,7 +78,7 @@ def render(md_path):
     body = "\n".join(out)
     # dispatch header: number badge (+ paid preview banner until payments exist)
     num = md_path.stem.split("-")[0]
-    tier_badge = "correlations · paid preview" if meta.get("tier") == "paid" else "signals · free"
+    tier_badge = "correlations" if meta.get("tier") == "paid" else "signals · free"
     body = f'<p><span class="badge">dispatch #{num.zfill(3)} · {tier_badge}</span></p>\n' + body
     page = PAGE.format(title=H.escape(title), desc=H.escape(title), body=body)
     out_path = OUT / (md_path.stem.split("-", 1)[0] + "-" +
