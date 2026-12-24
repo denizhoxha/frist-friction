@@ -5,22 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>friction 001 — first friction</title>
 <meta name="description" content="friction 001">
-<link rel="stylesheet" href="../design/brand.css?v=3">
+<link rel="stylesheet" href="../design/brand.css?v=4">
 </head>
 <body>
 <!-- Shared site chrome. Single source of truth: design/partials/nav.html
-     Rendered into pages by pipeline/render_site.py (../ is replaced
+     Rendered into pages by pipeline/render_site.py ( is replaced
      with "../" for dispatch pages, "" for root pages). Do not hand-edit
      the copies in generated pages — edit the partial and re-run render. -->
 <div class="wrap">
   <nav aria-label="Main">
-    <a class="brand" href="../index.html">first<span class="dot">·</span>friction</a>
+    <a class="brand" href="index.html">first<span class="dot">·</span>friction</a>
     <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-links"><span></span><span></span><span></span></button>
     <div class="links" id="site-links">
-      <a href="../index.html#signals">Signals</a>
-      <a href="../archive.html">Archive</a>
-      <a href="../index.html#rule">The rule</a>
-      <a href="../index.html#plans">Plans</a>
+      <a href="index.html#signals">Signals</a>
+      <a href="archive.html">Archive</a>
+      <a href="index.html#rule">The rule</a>
+      <a href="index.html#plans">Plans</a>
     </div>
   </nav>
 </div>
@@ -32,6 +32,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
 n.querySelectorAll('.links a').forEach(function(a){a.addEventListener('click',close)});
 })();
 </script>
+
 <article class="dispatch">
 <p><span class="badge">friction №001 · signals</span></p>
 <h1>Agents are hitting the reliability wall</h1>
@@ -41,7 +42,7 @@ n.querySelectorAll('.links a').forEach(function(a){a.addEventListener('click',cl
 <p><strong>Success claims that don&#x27;t survive contact with the database.</strong> Microsoft&#x27;s ThinkingBox post is titled &quot;The Agent Said It Was Done. The Database Disagreed.&quot; Its framing: a tool call is not an outcome, and one success is not reliability (<a href="https://huggingface.co/blog/microsoft/thinkingbox">huggingface.co/blog/microsoft/thinkingbox</a>, fetched 2026-12-23).</p>
 <p><strong>Evaluation as discipline, not afterthought.</strong> A separate HF guide walks through building and maintaining agentic evaluations — including &quot;bitter lessons&quot; about benchmarks that are wrong, contamination vs. saturation, and why public review is essential for correcting them (<a href="https://huggingface.co/blog/agentic-evals">huggingface.co/blog/agentic-evals</a>, fetched 2026-12-23).</p>
 <p><strong>Making agents cheaper to run, not just smarter.</strong> HF released Qwen4 harness adapters: a single LoRA adapter for efficient agentic coding at every reasoning level (<a href="https://huggingface.co/blog/qwen4-harness-adapters">huggingface.co/blog/qwen4-harness-adapters</a>, fetched 2026-12-23).</p>
-<blockquote><strong>Our take (opinion, not reported fact):</strong> the interesting signal isn&#x27;t any one post — it&#x27;s that eval, verification, and cost-control all arrived within weeks of each other. That&#x27;s what a field looks like when it moves from demos to production.</blockquote>
+<blockquote><strong>The read:</strong> the interesting signal isn&#x27;t any one post — it&#x27;s that eval, verification, and cost-control all arrived within weeks of each other. That&#x27;s what a field looks like when it moves from demos to production.</blockquote>
 <hr>
 <h2>Sources</h2>
 <p>1. Can Your Agent&#x27;s Memory Find the Answer? Introducing recall-eval — https://huggingface.co/blog/recall-eval (fetched 2026-12-23)</p>
@@ -52,8 +53,9 @@ n.querySelectorAll('.links a').forEach(function(a){a.addEventListener('click',cl
 <footer>
   <div class="wrap">
     <span>firstfriction.com · grounded sources only · curated by <a href="https://github.com/denizhoxha">Deniz Hoxha</a></span>
-    <span><a href="../index.html">home</a> · <a href="../archive.html">archive</a></span>
+    <span><a href="index.html">home</a> · <a href="archive.html">archive</a></span>
   </div>
 </footer>
+
 </body>
 </html>

@@ -8,7 +8,7 @@ generated: 2026-12-24
 
 # Agents: the week in signals
 
-> *Auto-drafted from 4 fetched sources on 2026-12-24. Every claim cites its source; the take is labeled as opinion. Awaiting human review.*
+> *4 signals, one theme, every claim with its receipt.*
 
 **12 open-source reverse-engineering tools worth knowing—and the MCP bridges connecting them to AI agents** — instapaper. Source: [https://www.reddit.com/r/SATNA_PROJECT/s/hGog2w76ZZ](https://www.reddit.com/r/SATNA_PROJECT/s/hGog2w76ZZ) (fetched 2026-12-24).
 
@@ -26,7 +26,7 @@ generated: 2026-12-24
 
 > EdgeBench | Scaling Laws of Environment Learning EdgeBench Paper GitHub Dataset Eval Platform EN / 中文 EdgeBench Unveiling scaling laws of learning from real-world environments. ByteDance Seed July 2, 2026 Paper GitHub Dataset Share Contents Benchmark taxonomy Why environment learning Agent learning…
 
-> **Our take (opinion, not reported fact):** the pattern across these 4 sources is the signal. Verify before publishing.
+> **The read:** the pattern across these 4 sources is the signal — interpretation, not reported fact.
 
 ---
 

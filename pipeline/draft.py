@@ -98,16 +98,16 @@ def main():
 
     lines = [
         "---",
-        f"dispatch: Signals #{num:03d}",
+        f"dispatch: friction {num:03d}",
         "tier: free",
         "status: draft",
         f"theme: {theme}",
         f"generated: {today}",
         "---",
         "",
-        f"# Dispatch #{num:03d} — Signals: {title}",
+        f"# {title}",
         "",
-        f"> *Auto-drafted from {len(sources)} fetched sources on {today}. Every claim cites its source; the take is labeled as opinion. Awaiting human review.*",
+        f"> *{len(sources)} signals, one theme, every claim with its receipt.*",
         "",
     ]
     for i, s in enumerate(sources, 1):
@@ -122,8 +122,8 @@ def main():
             summary = s["text"][:300].rsplit(" ", 1)[0]
             lines.append(f"> {summary}…")
             lines.append("")
-    lines.append("> **Our take (opinion, not reported fact):** the pattern across these "
-                 f"{len(sources)} sources is the signal. Verify before publishing.")
+    lines.append("> **The read:** the pattern across these "
+                 f"{len(sources)} sources is the signal — interpretation, not reported fact.")
     lines.append("")
     lines.append("---")
     lines.append("")

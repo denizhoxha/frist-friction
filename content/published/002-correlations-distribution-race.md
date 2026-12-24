@@ -22,7 +22,7 @@ The AWS side is about procurement gravity: the Marketplace listing lets organiza
 
 The Chile partnership is a government deal: responsible AI adoption in public administration, civil-servant training, and local startup support, building on Chile's National AI Policy ([openai.com/index/introducing-openai-for-chile](https://openai.com/index/introducing-openai-for-chile)).
 
-## Our take (opinion, not reported fact)
+## The read
 
 > Read together, these are not four stories. They are one strategy: put the model where the work already happens — CRM, cloud bill, government office — and let switching costs do the marketing. The benchmark race gets the headlines; the distribution race decides who gets paid. If this read is right, the metric to watch next quarter is not eval scores but marketplace listings and public-sector contracts.
 
