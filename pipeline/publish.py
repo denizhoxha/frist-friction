@@ -17,13 +17,13 @@ import json, re, sys, pathlib, subprocess, urllib.request
 
 NEWSLETTER_ID = "news_4vj9mmdgab89tan8ewgn1cb36x"
 API = "https://api.buttondown.com/v1/emails"
-KEYCHAIN = ("security", "find-generic-password", "-a", "buttondown",
-            "-s", "firstfriction-api-key", "-w")
+import sys as _sys
+_sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import keychain as _kc
 
 
 def get_key():
-    return subprocess.run(KEYCHAIN, capture_output=True, text=True,
-                          env={"HOME": "/Users/bluebirddoodle"}).stdout.strip()
+    return _kc.get("firstfriction-api-key")
 
 
 def load_dispatch(path):

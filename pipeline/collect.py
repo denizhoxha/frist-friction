@@ -144,17 +144,13 @@ def fetch_social_inbox_items(max_age_days=7, max_items=25):
 # API v2. Token lives in the macOS keychain (firstfriction-instapaper-token),
 # never in the repo. Only his own saved bookmarks are read — public by his
 # definition, no scraping.
-INSTAPAPER_KEYCHAIN = ("security", "find-generic-password", "-a", "buttondown",
-                       "-s", "firstfriction-instapaper-token", "-w")
+import sys as _sys
+_sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import keychain as _kc
 
 def fetch_instapaper_items(max_items=30):
     """Pull Deniz's unarchived Instapaper bookmarks as candidate signals."""
-    import subprocess
-    try:
-        token = subprocess.run(INSTAPAPER_KEYCHAIN, capture_output=True, text=True,
-                               env={**__import__("os").environ, "HOME": "/Users/bluebirddoodle"}).stdout.strip()
-    except Exception:
-        token = ""
+    token = _kc.get("firstfriction-instapaper-token")
     if not token:
         return []
     items = []
