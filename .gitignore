@@ -1,0 +1,6 @@
+# runtime data & logs — never commit harvested signals or logs to the public repo
+data/
+content/quarantine/
+__pycache__/
+*.pyc
+.DS_Store
