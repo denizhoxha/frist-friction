@@ -148,8 +148,14 @@ import sys as _sys
 _sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import keychain as _kc
 
+IPT_SNAPSHOT = DATA / "instapaper-snapshot.json"
+
 def fetch_instapaper_items(max_items=30):
-    """Pull Deniz's unarchived Instapaper bookmarks as candidate signals."""
+    """Pull Deniz's Instapaper bookmarks — priority 3 (mostly static).
+
+    The list rarely changes, so after the first full pull we only surface
+    bookmarks NEWER than the highest id already processed (delta mode).
+    Full re-harvest happens only if the snapshot is missing."""
     token = _kc.get("firstfriction-instapaper-token")
     if not token:
         return []
@@ -161,6 +167,7 @@ def fetch_instapaper_items(max_items=30):
         with urllib.request.urlopen(req, timeout=30) as r:
             data = json.loads(r.read())
         bms = data.get("bookmarks", []) if isinstance(data, dict) else data
+        raw_bookmarks = bms
         for b in bms:
             url = b.get("url", "")
             title = b.get("title", "") or url
@@ -172,6 +179,20 @@ def fetch_instapaper_items(max_items=30):
     except Exception as e:
         print(f"[warn] instapaper source: {e}")
         return []
+    # delta mode: only items newer than the last processed id
+    last_id = 0
+    if IPT_SNAPSHOT.exists():
+        try:
+            last_id = json.loads(IPT_SNAPSHOT.read_text()).get("last_id", 0)
+        except Exception:
+            pass
+    ids = [b_id for b_id in (b.get("id", 0) for b in raw_bookmarks) if b_id]
+    if IPT_SNAPSHOT.exists() and ids:
+        items = [it for it, b in zip(items, raw_bookmarks)
+                 if b.get("id", 0) > last_id]
+    if ids:
+        IPT_SNAPSHOT.write_text(json.dumps(
+            {"last_id": max(ids), "count": len(ids)}))
     return items[:max_items]
 
 
@@ -247,6 +268,7 @@ def main():
         it["themes"] = themes_of(it)
         new_items.append(it)
 
+    # priority order: feeds/email (1) -> social inbox (2) -> instapaper (3, delta-only)
     for it in fetch_x_items() + fetch_social_inbox_items() + fetch_instapaper_items():
         key = hashlib.sha1((it["title"] + it["link"]).encode()).hexdigest()
         if key in seen or not it["title"]:
