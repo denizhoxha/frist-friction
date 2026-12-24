@@ -49,8 +49,6 @@ def load_dispatch(path):
 def create_email(subject, body, send=False):
     key = get_key()
     payload = {"subject": subject, "body": body}
-    if send:
-        payload["status"] = "scheduled"
     req = urllib.request.Request(
         API,
         data=json.dumps(payload).encode(),
@@ -59,7 +57,19 @@ def create_email(subject, body, send=False):
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(r.read())
+        result = json.loads(r.read())
+    if send and result.get("id"):
+        # immediate send: POST /emails/{id}/publish with empty body
+        pub = urllib.request.Request(
+            f"{API}/{result['id']}/publish",
+            data=b"{}",
+            headers={"Authorization": f"Token {key}",
+                     "Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(pub, timeout=60) as r:
+            result = json.loads(r.read())
+    return result
 
 
 def main():
