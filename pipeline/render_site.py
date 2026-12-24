@@ -21,9 +21,11 @@ PARTIALS = ROOT / "design" / "partials"
 
 def _partial(name, prefix=""):
     s = (PARTIALS / name).read_text()
-    # only substitute the token inside markup, never inside the header comment
-    head, sep, body = s.partition("-->")
-    return head + sep + body.replace("{{PREFIX}}", prefix)
+    # substitute the token in markup only; leave any header comment untouched
+    if "-->" in s:
+        head, sep, body = s.partition("-->")
+        return head + sep + body.replace("{{PREFIX}}", prefix)
+    return s.replace("{{PREFIX}}", prefix)
 
 NAV = _partial("nav.html")
 FOOTER = _partial("footer.html")
@@ -49,7 +51,12 @@ PAGE = """<!doctype html>
 
 def inline(s):
     s = H.escape(s)
-    s = re.sub(r"\[([^\]]+)\]\((https?://[^\s)]+)\)", r'<a href="\2">\1</a>', s)
+    # links first, before other markup can mangle the brackets
+    s = re.sub(r"\[([^\]]+)\]\((https?://[^\s)]+)\)",
+               r'<a href="\2" rel="noopener" target="_blank">\1</a>', s)
+    # bare URLs -> clickable (skip when already inside an href attribute)
+    s = re.sub(r"(?<=[^\x22\x27=>\w])(https?://[^\s<]+)",
+               r'<a href="\1" rel="noopener" target="_blank">\1</a>', s)
     s = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", s)
     s = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", s)
     s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
@@ -68,6 +75,8 @@ def render(md_path):
 
     out = []
     for ln in text.split("\n"):
+        if ln.strip() == "## Sources":
+            break  # receipts live inline; the trailing list is the audit trail, not reader copy
         if ln.startswith("> "):
             out.append(f"<blockquote>{inline(ln[2:])}</blockquote>")
         elif ln.startswith("## "):
