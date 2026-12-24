@@ -19,8 +19,11 @@ OUT = ROOT / "dispatches"
 # not this one. {{PREFIX}} is "" for root pages and "../" for dispatch pages.
 PARTIALS = ROOT / "design" / "partials"
 
-def _partial(name):
-    return (PARTIALS / name).read_text().replace("{{PREFIX}}", "")
+def _partial(name, prefix=""):
+    s = (PARTIALS / name).read_text()
+    # only substitute the token inside markup, never inside the header comment
+    head, sep, body = s.partition("-->")
+    return head + sep + body.replace("{{PREFIX}}", prefix)
 
 NAV = _partial("nav.html")
 FOOTER = _partial("footer.html")
@@ -32,7 +35,7 @@ PAGE = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} — first friction</title>
 <meta name="description" content="{desc}">
-<link rel="stylesheet" href="../design/brand.css?v=3">
+<link rel="stylesheet" href="../design/brand.css?v=4">
 </head>
 <body>
 {nav}
@@ -84,8 +87,8 @@ def render(md_path):
     body = f'<p><span class="badge">friction \u2116{num.zfill(3)} · {tier_badge}</span></p>\n' + body
     page = (PAGE.replace("{title}", H.escape(title)).replace("{desc}", H.escape(title))
                 .replace("{body}", body)
-                .replace("{nav}", NAV.replace("{{PREFIX}}", "../"))
-                .replace("{footer}", FOOTER.replace("{{PREFIX}}", "../")))
+                .replace("{nav}", _partial("nav.html", "../"))
+                .replace("{footer}", _partial("footer.html", "../")))
     out_path = OUT / (md_path.stem.split("-", 1)[0] + "-" +
                       md_path.stem.split("-", 2)[-1] + ".html")
     out_path.write_text(page)
@@ -185,7 +188,10 @@ def check_chrome():
         s = p.read_text()
         prefix = "" if p.parent == ROOT else "../"
         for label, tmpl in (("nav", nav_t), ("footer", foot_t)):
-            want = tmpl.replace("{{PREFIX}}", prefix)
+            # compare only the markup after the header comment; the comment's
+            # {{PREFIX}} mention must not be substituted in generated pages
+            body = tmpl.partition("-->")[2]
+            want = body.replace("{{PREFIX}}", prefix)
             if want not in s:
                 bad.append(f"{p.relative_to(ROOT)}: {label} differs from partial")
     if bad:

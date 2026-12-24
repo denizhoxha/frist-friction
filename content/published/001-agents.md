@@ -8,31 +8,36 @@ generated: 2026-12-24
 
 # Agents: the week in signals
 
-> *4 signals, one theme, every claim with its receipt.*
+> *5 signals, one theme, every claim with its receipt.*
 
-**12 open-source reverse-engineering tools worth knowing—and the MCP bridges connecting them to AI agents** — instapaper. Source: [https://www.reddit.com/r/SATNA_PROJECT/s/hGog2w76ZZ](https://www.reddit.com/r/SATNA_PROJECT/s/hGog2w76ZZ) (fetched 2026-12-24).
+**12 open-source reverse-engineering tools worth knowing—and the MCP bridges connecting them to AI agents** — [source](https://www.reddit.com/r/SATNA_PROJECT/s/hGog2w76ZZ).
 
-> Reddit…
+> The interesting development in reverse engineering isn’t just that powerful tools are freely…
 
-**AI Agent Code Patterns: 15 Reusable Python Templates (2026)** — instapaper. Source: [https://aiagentskit.com/blog/ai-agent-code-patterns/](https://aiagentskit.com/blog/ai-agent-code-patterns/) (fetched 2026-12-24).
+**AI Agent Code Patterns: 15 Reusable Python Templates (2026)** — [source](https://aiagentskit.com/blog/ai-agent-code-patterns/).
 
-> AI Agent Code Patterns: 15 Reusable Python Templates (2027) Skip to main content AI Agents Kit AIK Home Blog Tools Plans AI Agents Tutorials Topics Build & Frameworks AI Agents Autonomous architectures & loops MCP Protocols Model Context Protocol servers & clients Prompt Engineering Meta-prompting…
+> Building autonomous software requires reliable, reusable design patterns that isolate reasoning logic from external tool…
 
-**Disarray** — instapaper. Source: [https://disarray.ai/](https://disarray.ai/) (fetched 2026-12-24).
+**Agentic Patterns: design patterns for building AI agents** — [source](https://agentic-patterns.com/).
 
-> Disarray Home Product About Us Featured Stay Updated Home Product About Us Featured Stay Updated Menu Disarray builds AI research agents for long-horizon autonomy over heterogeneous data Disarray tackles two key challenges in AI research agents: Generating stronger hypotheses for efficient…
+> Agent design patterns An open catalogue of 203 patterns for building AI…
 
-**EdgeBench | Scaling Laws of Environment Learning** — instapaper. Source: [https://edge-bench.org/](https://edge-bench.org/) (fetched 2026-12-24).
+**Disarray** — [source](https://disarray.ai/).
 
-> EdgeBench | Scaling Laws of Environment Learning EdgeBench Paper GitHub Dataset Eval Platform EN / 中文 EdgeBench Unveiling scaling laws of learning from real-world environments. ByteDance Seed July 2, 2026 Paper GitHub Dataset Share Contents Benchmark taxonomy Why environment learning Agent learning…
+> Disarray tackles two key challenges in AI research agents: Generating stronger hypotheses for efficient experimentation, and Avoiding the failure modes that derail long-running agent…
 
-> **The read:** the pattern across these 4 sources is the signal — interpretation, not reported fact.
+**EdgeBench | Scaling Laws of Environment Learning** — [source](https://edge-bench.org/).
+
+> An ultra-long-horizon benchmark built to measure learning from environments Most benchmarks score what a model already…
+
+> **The read:** the pattern across these 5 sources is the signal — interpretation, not reported fact.
 
 ---
 
 ## Sources
 
-1. 12 open-source reverse-engineering tools worth knowing—and the MCP bridges connecting them to AI agents — https://www.reddit.com/r/SATNA_PROJECT/s/hGog2w76ZZ (fetched 2026-12-24)
-2. AI Agent Code Patterns: 15 Reusable Python Templates (2026) — https://aiagentskit.com/blog/ai-agent-code-patterns/ (fetched 2026-12-24)
-3. Disarray — https://disarray.ai/ (fetched 2026-12-24)
-4. EdgeBench | Scaling Laws of Environment Learning — https://edge-bench.org/ (fetched 2026-12-24)
+1. 12 open-source reverse-engineering tools worth knowing—and the MCP bridges connecting them to AI agents — https://www.reddit.com/r/SATNA_PROJECT/s/hGog2w76ZZ
+2. AI Agent Code Patterns: 15 Reusable Python Templates (2026) — https://aiagentskit.com/blog/ai-agent-code-patterns/
+3. Agentic Patterns: design patterns for building AI agents — https://agentic-patterns.com/
+4. Disarray — https://disarray.ai/
+5. EdgeBench | Scaling Laws of Environment Learning — https://edge-bench.org/

@@ -25,12 +25,35 @@ THEME_LABELS = {
     "research": "Research",
 }
 
+JUNK = re.compile(
+    r"skip to (main )?content|subscribe now|sign (in|up)|log ?in|share this|"
+    r"cookie (policy|settings)|all rights reserved|privacy policy|unsubscribe|"
+    r"view in browser|read more|table of contents", re.I)
+
+def clean_text(raw):
+    """Strip nav/UI junk so quoted text reads like prose, not a scraped page."""
+    s = html.unescape(re.sub(r"\s+", " ", raw)).strip()
+    # cut at the first junk phrase if it appears in the opening stretch
+    m = JUNK.search(s[:400])
+    if m and m.start() > 0:
+        s = s[:m.start()].strip()
+    return s
+
+def first_meaningful(raw, limit=220):
+    """First real sentence of cleaned text — for reader-facing summaries."""
+    s = clean_text(raw)
+    for sent in re.split(r"(?<=[.!?])\s+", s):
+        sent = sent.strip()
+        if len(sent) > 40 and not JUNK.search(sent):
+            return sent[:limit].rsplit(" ", 1)[0]
+    return s[:limit].rsplit(" ", 1)[0] if s else ""
+
 def fetch_text(url, timeout=25):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (first-friction draft)"})
     body = urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8", "ignore")
     text = re.sub(r"<script[\s\S]*?</script>|<style[\s\S]*?</style>", " ", body)
     text = re.sub(r"<[^>]+>", " ", text)
-    return html.unescape(re.sub(r"\s+", " ", text)).strip()
+    return clean_text(text)
 
 def pick_theme(cands, preferred):
     if preferred:
@@ -111,17 +134,13 @@ def main():
         "",
     ]
     for i, s in enumerate(sources, 1):
-        if s["link"].startswith("http"):
-            lines.append(f"**{s['title']}** — {s['source']}. "
-                         f"Source: [{s['link']}]({s['link']}) (fetched {today}).")
-        else:
-            lines.append(f"**{s['title']}** — {s['source']} newsletter (allowlisted sender, "
-                         f"read via gws {today}) [{s['link']}]({s['link']}).")
-        lines.append("")
-        if s["text"]:
-            summary = s["text"][:300].rsplit(" ", 1)[0]
-            lines.append(f"> {summary}…")
+        cite = f"[source]({s['link']})"
+        lines.append(f"**{s['title']}** — {cite}.")
+        summary = first_meaningful(s.get("summary") or s.get("text") or "")
+        if summary:
             lines.append("")
+            lines.append(f"> {summary}…")
+        lines.append("")
     lines.append("> **The read:** the pattern across these "
                  f"{len(sources)} sources is the signal — interpretation, not reported fact.")
     lines.append("")
@@ -130,7 +149,7 @@ def main():
     lines.append("## Sources")
     lines.append("")
     for i, s in enumerate(sources, 1):
-        lines.append(f"{i}. {s['title']} — {s['link']} (fetched {today})")
+        lines.append(f"{i}. {s['title']} — {s['link']}")
     lines.append("")
 
     out = DRAFTS / f"{num:03d}-{slug}.md"
