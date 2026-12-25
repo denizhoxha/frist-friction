@@ -37,7 +37,7 @@ Working style follows pi coding-agent conventions: concise, direct, no fluff.
 | `research.py` | The story gate, orchestrated through the Unsloth API: **scout** (dedup pool vs ledger) -> **deep research** (cherry-pick 6-10, validate vs primary sources, correlate) -> **correlator** (NEW/CONTINUE/NONE) -> `data/research-latest.json` |
 | `unsloth_client.py` | Thin client for the local Unsloth Studio API (:8888): personas fetched by name, threads bound to the First Friction project, chat completions + research-run lifecycle. Key from keychain (`firstfriction-unsloth-key`) |
 | `ledger_update.py` | Record freshly drafted stories in `data/story-ledger.json` — the dedup memory scout/correlator read |
-| `draft.py` | Writer path: `first-friction-writer` composes the dispatch prose from the research verdict (numbered citations, no filler); quiet no-op when verdict is none. No themes, no templates, no mechanical fallback |
+| `draft.py` | Writer path: `--tier free` -> `first-friction-writer`, `--tier paid` -> `first-friction-correlations-writer`; `--verdict path` picks the verdict JSON. Editor judge is tier-aware. Quiet no-op when verdict is none. No themes, no templates, no mechanical fallback |
 | `verify_draft.py` | Grounding gate: fail any paragraph without a citation (URL or gws id) |
 | `render_site.py` | Render reviewed drafts to `dispatches/*.html` using `design/brand.css` |
 | `serve.py` | Static server with security headers (HSTS, CSP, frame-block) on :3080 |
@@ -50,8 +50,9 @@ Working style follows pi coding-agent conventions: concise, direct, no fluff.
 |---|---|
 | `first-friction-scout` | Dedup today's pool against the ledger; NEW / UPDATE / EXTENSION / SKIP |
 | `first-friction-correlator` | NEW / CONTINUE / NONE; a CONTINUE names the prior dispatch + delta |
-| `first-friction-writer` | Writes the dispatch prose: numbered citations `[n]` matching a numbered Sources list, one source per claim, no meta-commentary, no filler, no trust-me disclaimers; markdown only |
-| `first-friction-editor` | Publish judge over the **written** text: news/receipts/correlation/value/freshness/prose/claims (0-2 each, 7 axes); publish only at 12/14+; returns a concrete `fixes[]` on reject; unparseable = reject |
+| `first-friction-writer` | Writes the FREE dispatch prose (daily signals story): numbered citations `[n]` matching a numbered Sources list, one source per claim, no meta-commentary, no filler, no trust-me disclaimers; markdown only |
+| `first-friction-correlations-writer` | Writes the PAID dispatch prose (weekly Correlations): connective tissue across sources, methodology depth, archive-worthy; same citation/style rules; never re-announces a free dispatch |
+| `first-friction-editor` | Publish judge over the **written** text: news/receipts/correlation/value/freshness/prose/claims (0-2 each, 7 axes); publish only at 12/14+; returns a concrete `fixes[]` on reject; unparseable = reject. `tier=paid` tells it to score 'value' as worth-paying-for |
 
 Deep research itself runs as a research-run (not a persona chat) on the
 external Splash model the UI uses — never a local GGUF load. One thread hosts
@@ -134,6 +135,13 @@ The 2h cycle does NOT publish "whatever arrived in the last 2 hours".
 4. **Ledger**: published stories land in `data/story-ledger.json`; a story only
    re-ships as a CONTINUE when there is a real delta (UPDATE/EXTENSION).
 5. **No story -> no dispatch.** A quiet cycle is a valid, expected outcome.
+6. **Tiers.** `tier: free` dispatches are daily signals stories (`first-friction-writer`).
+   `tier: paid` dispatches are the weekly Correlations piece
+   (`first-friction-correlations-writer`), produced with
+   `draft.py --tier paid [--verdict file]` — same pipeline, different writer
+   persona, and the editor scores 'value' as worth-paying-for. A paid piece
+   that overlaps a free dispatch must state its delta in the first two
+   sentences and is recorded in the ledger as `kind: continue`.
 
 ## Workflow
 

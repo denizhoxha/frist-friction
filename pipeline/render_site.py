@@ -166,8 +166,8 @@ def regenerate_lists(published):
         if not title:
             continue
         href = "dispatches/" + out_name(md)
-        theme = meta.get("theme", "signals")
         tier = "correlations" if meta.get("tier") == "paid" else "signals · free"
+        theme = tier.split(" ·")[0]  # badge reflects tier: paid -> correlations
         date = meta.get("generated", datetime.date.today().isoformat())
         n_cites = len(set(re.findall(r'https?://[^\s)\]]+', md.read_text())))
         rows.append((href, title, summary, theme, tier, date, n_cites))

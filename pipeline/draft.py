@@ -9,9 +9,9 @@ WRITTEN text: publish at >=12/14, reject is final for that cycle.
 Prose is never hand-written and never template-assembled: the writer persona
 is the only authoring path (AGENTS.md).
 
-Usage: python3 pipeline/draft.py
+Usage: python3 pipeline/draft.py [--tier free|paid] [--verdict path]
 """
-import json, re, datetime, pathlib, sys
+import json, re, datetime, pathlib, sys, argparse
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -38,13 +38,18 @@ def build_writer_input(research, findings):
     return header + "\nFINDINGS:\n" + "\n".join(lines)
 
 
-def write_with_writer(research, findings):
-    """Ask the writer persona for the dispatch prose. Returns markdown or ''."""
+def write_with_writer(research, findings, tier="free"):
+    """Ask the writer persona for the dispatch prose. Returns markdown or ''.
+
+    free -> first-friction-writer (daily signals story)
+    paid -> first-friction-correlations-writer (weekly Correlations piece)"""
     try:
         import unsloth_client as uc
-        writer = uc.persona_description(uc.PERSONA_WRITER)
+        persona = (uc.PERSONA_CORRELATIONS_WRITER if tier == "paid"
+                   else uc.PERSONA_WRITER)
+        writer = uc.persona_description(persona)
         reply = uc.chat(writer, build_writer_input(research, findings),
-                        max_tokens=8192, temperature=0.5)
+                        max_tokens=12000, temperature=0.5)
     except Exception as e:
         print(f"[draft] writer unavailable: {e}")
         return ""
@@ -57,13 +62,13 @@ def write_with_writer(research, findings):
     return reply
 
 
-def front_matter(num, research):
+def front_matter(num, research, tier="free"):
     kind = research.get("kind") or "new"
     today = datetime.date.today().isoformat()
     return "\n".join([
         "---",
         f"dispatch: friction {num:03d}",
-        "tier: free",
+        f"tier: {tier}",
         "status: draft",
         f"story_kind: {kind}",
         f"generated: {today}",
@@ -72,13 +77,13 @@ def front_matter(num, research):
     ])
 
 
-def judge_dispatch(markdown_text, research):
-    """Run the Editor persona over the written dispatch."""
+def judge_dispatch(markdown_text, research, tier="free"):
+    """Run the Editor persona over the written dispatch (tier-aware)."""
     try:
         import research as R
         ledger = json.loads((DATA / "story-ledger.json").read_text())
         return R.stage_judge(markdown_text, research, ledger,
-                             max_tokens=16000)
+                             max_tokens=16000, tier=tier)
     except Exception as e:
         print(f"[draft] judge unavailable: {e}")
         return None
@@ -88,12 +93,20 @@ def main():
     """Draft from the research verdict (data/research-latest.json).
 
     The writer persona writes the prose (numbered citations, no filler, no
-    disclaimers); the mechanical assembler is only a fallback if the writer
-    is unreachable. No story -> quiet no-op.
+    disclaimers); no mechanical fallback — writer down means nothing ships.
+    --tier paid marks the frontmatter and raises the editor's bar
+    (Correlations standard). No story -> quiet no-op.
     """
-    research_path = DATA / "research-latest.json"
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tier", choices=("free", "paid"), default="free")
+    ap.add_argument("--verdict", default=None,
+                    help="path to the research verdict JSON")
+    args = ap.parse_args()
+
+    research_path = (pathlib.Path(args.verdict) if args.verdict
+                     else DATA / "research-latest.json")
     if not research_path.exists():
-        print("[draft] no research verdict; nothing to draft")
+        print(f"[draft] no research verdict at {research_path}; nothing to draft")
         return
     research = json.loads(research_path.read_text())
 
@@ -113,14 +126,14 @@ def main():
     slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:48] or "story"
     out = DRAFTS / f"{num:03d}-{slug}.md"
 
-    body = write_with_writer(research, findings)
+    body = write_with_writer(research, findings, tier=args.tier)
     if not body:
         print("[draft] writer persona unavailable — no mechanical fallback; "
               "this cycle publishes nothing")
         return
 
     # the Editor judge checks the WRITTEN text before it may publish
-    judgment = judge_dispatch(body, research)
+    judgment = judge_dispatch(body, research, tier=args.tier)
     if not judgment or (judgment.get("verdict") or "").lower() != "publish":
         score = (judgment or {}).get("score", "?")
         reason = (judgment or {}).get("reason", "judge unparseable")
@@ -138,12 +151,13 @@ def main():
         # editor renamed the title: rewrite the H1 and the slug
         body = re.sub(r"^# .+$", "# " + judgment["title"], body, count=1,
                       flags=re.M)
-    out.write_text(front_matter(num, research) + body + "\n")
+    out.write_text(front_matter(num, research, tier=args.tier) + body + "\n")
     research["judge"] = judgment
     (DATA / "research-latest.json").write_text(
         json.dumps(research, indent=1))
-    print(f"[draft] wrote {out.relative_to(ROOT)} via writer persona, "
-          f"JUDGE PUBLISH ({judgment.get('score')}/14): {research.get('title')}")
+    print(f"[draft] wrote {out.relative_to(ROOT)} via writer persona "
+          f"(tier={args.tier}), JUDGE PUBLISH ({judgment.get('score')}/14): "
+          f"{research.get('title')}")
 
 
 if __name__ == "__main__":
