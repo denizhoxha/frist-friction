@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>friction 004 — first friction</title>
+<meta name="description" content="friction 004">
+<link rel="stylesheet" href="../design/brand.css?v=5">
+</head>
+<body>
+<!-- Shared site chrome. Single source of truth: design/partials/nav.html
+     Rendered into pages by pipeline/render_site.py ({{PREFIX}} is replaced
+     with "../" for dispatch pages, "" for root pages). Do not hand-edit
+     the copies in generated pages — edit the partial and re-run render. -->
+<div class="wrap">
+  <nav aria-label="Main">
+    <a class="brand" href="../index.html">first<span class="dot">·</span>friction</a>
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-links"><span></span><span></span><span></span></button>
+    <div class="links" id="site-links">
+      <a href="../index.html#signals">Signals</a>
+      <a href="../archive.html">Archive</a>
+      <a href="../index.html#rule">The rule</a>
+      <a href="../index.html#plans">Plans</a>
+    </div>
+  </nav>
+</div>
+<script>
+(function(){var n=document.querySelector('nav'),b=n&&n.querySelector('.menu-btn');if(!b)return;
+function close(){n.classList.remove('nav-open');b.setAttribute('aria-expanded','false')}
+b.addEventListener('click',function(){var o=n.classList.toggle('nav-open');b.setAttribute('aria-expanded',o)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+n.querySelectorAll('.links a').forEach(function(a){a.addEventListener('click',close)});
+})();
+</script>
+
+<article class="dispatch">
+<p><span class="badge">friction №004 · correlations</span></p>
+<h1>Memory inflates, capability deflates — and only one of the two can be shipped</h1>
+<p>As of 23 November 2026, open-weight models — models whose trained parameters anyone can download — handled 78% of the tokens routed through OpenRouter, up from 31% a year earlier <sup class="cite-ref"><a href="#src-12">[12]</a></sup>. That is this week&#x27;s news. The two price curves behind it are not: JPMorgan estimates DRAM — the ordinary memory chips inside every server — rose more than 400% in price between the start of 2024 and the end of 2026 on AI data-centre demand <sup class="cite-ref"><a href="#src-1">[1]</a></sup>, while Epoch AI measures the price of reaching a fixed model-capability milestone falling between 9x and 900x per year <sup class="cite-ref"><a href="#src-9">[9]</a></sup>.</p>
+<p>Both curves are measured <sup class="cite-ref"><a href="#src-1">[1]</a><a href="#src-10">[10]</a></sup>. They are usually discussed by people who do not read each other. The connection is the story: the layer that is inflating is the layer the US government wrote export controls around, and the layer that is deflating is one no shipment control can reach.</p>
+<h2>The inflating layer is already in the price statistics</h2>
+<p>In the second quarter of 2026, memory suppliers reallocated production capacity toward High Bandwidth Memory (HBM, DRAM stacked vertically and placed beside an AI accelerator so data can move fast enough to keep the chip busy) and toward server applications, while implementing what TrendForce calls catch-up pricing — suppliers raising prices toward the level AI-server buyers will bear, after years of underpricing <sup class="cite-ref"><a href="#src-2">[2]</a></sup>. By 30 September 2026 the same research firm reported that AI server demand was sustaining contract price increases across the year, with PC DRAM supply under pressure <sup class="cite-ref"><a href="#src-3">[3]</a></sup>. Hiper-global, which tracks spot and contract memory, recorded quarter-on-quarter increases in the double digits through the first half of 2026 <sup class="cite-ref"><a href="#src-13">[13]</a></sup>.</p>
+<p>This is not confined to data centres. JPMorgan documents pass-through into the consumer price index for software and accessories, the producer price index for storage devices, computer import prices, and a 0.2–0.4 percentage point lift in measured inflation <sup class="cite-ref"><a href="#src-1">[1]</a></sup>. IDC expects the shortage to reshape smartphone and PC markets through 2026, threatening both device pricing and specifications <sup class="cite-ref"><a href="#src-4">[4]</a></sup>.</p>
+<p>Why this matters if you buy hardware: the gigabytes that feed accelerators are the gigabytes in your laptop <sup class="cite-ref"><a href="#src-4">[4]</a></sup>. When a fab reallocates wafer capacity to HBM, the price lands on consumer devices. Memory contract price is no longer a stable background input to a 2027 budget.</p>
+<h2>The control is drawn in memory terms, not compute terms</h2>
+<p>The standing permission today is License Exception HBM at 15 CFR 740.25, added to the export controls by interim final rule in December 2024 <sup class="cite-ref"><a href="#src-8">[8]</a></sup>: a carve-out letting certain HBM shipments proceed without an individual licence, on four conditions. The memory&#x27;s bandwidth density — gigabytes per second of data movement per square millimetre of silicon — must be below 3.3. The buyer must be the designer of the co-packaged commodity, meaning the chip the memory will be packaged alongside. The goods may ship only to the packaging site, not to wherever the finished chip will live. And a discrepancy of more than 1% between units ordered and units shipped is a red flag <sup class="cite-ref"><a href="#src-5">[5]</a></sup>. The exception runs through 22 December 2026 <sup class="cite-ref"><a href="#src-5">[5]</a></sup>.</p>
+<p>Note what the threshold is. Not teraflops. Not transistor count. Gigabytes per second per square millimetre <sup class="cite-ref"><a href="#src-5">[5]</a></sup>. Whatever else that number is, Commerce chose to gate on a memory property — not on teraflops or transistor count. If you buy or build accelerators, that ratio is now a regulated quantity with a figure attached.</p>
+<p>Note also where the exception is enforced: a packaging site, which is a physical building where dies get glued together <sup class="cite-ref"><a href="#src-5">[5]</a></sup>. Packaging capacity is countable in a way a licence is not.</p>
+<h2>The boundary moved in January</h2>
+<p>The current standing policy dates from January. On 13 January 2026 Commerce announced a revised licence review policy for semiconductors exported to China <sup class="cite-ref"><a href="#src-7">[7]</a></sup>. The Federal Register notice published 15 January 2026 moved Nvidia&#x27;s H200 and equivalent advanced computing commodities destined for China and Macau from a presumption of denial to case-by-case review, conditional on those products being commercially available in the United States and on exporter certifications about domestic supply <sup class="cite-ref"><a href="#src-6">[6]</a></sup>.</p>
+<p>The January rule governs the same regulated tier the HBM exception does — accelerators and the memory packaged beside them <sup class="cite-ref"><a href="#src-6">[6]</a><a href="#src-5">[5]</a></sup>. It widens who may license that hardware, and it does so on the inflating half of the stack. It does not touch a model file.</p>
+<h2>The deflating layer cannot be shipped</h2>
+<p>Epoch&#x27;s figures are prices per fixed capability milestone, not prices per token — the cost of hitting a stated level of performance, re-measured as cheaper models reach it <sup class="cite-ref"><a href="#src-9">[9]</a></sup>. Epoch&#x27;s own 2026 follow-up carries the caveat that the &quot;price of thought&quot; is a more ambiguous construct than the price of other technologies, because a model that costs less per query may be doing less work or more <sup class="cite-ref"><a href="#src-10">[10]</a></sup>. A 2026 preprint integrating OpenRouter&#x27;s 318 models, Epoch&#x27;s 3,237 models and 62 milestone observations puts the token price decline at roughly 600-fold from 2020 to 2026 <sup class="cite-ref"><a href="#src-11">[11]</a></sup>.</p>
+<p>OpenRouter is a marketplace that routes API requests across many providers, so its traffic is a sample of production usage rather than the whole industry. On it, open-weight models handled 73% of routed tokens in the week of 9 November 2026 and 78% by 23 November, up from 31% in the week of 1 December 2025 <sup class="cite-ref"><a href="#src-12">[12]</a></sup>.</p>
+<p>Two figures keep that from being the whole story. From early January to late November 2026, paid tokens grew 52x while paid spend grew 8.4x, and average price per token fell 84%; closed-weight models still take nearly three-quarters of spend <sup class="cite-ref"><a href="#src-12">[12]</a></sup>. Volume has moved to open weights; revenue has not.</p>
+<p>The composition shift is the sharper signal. API keys used by software agents rather than humans rose from 19% of OpenRouter tokens in December 2025 to 79% by November 2026, and the average agentic request carried 86,200 tokens against roughly 3,500 for human keys. Uncached input tokens now cost about 8x cached input, and output tokens about 28x cached output — cached meaning a stored intermediate result of a prompt reused instead of recomputed. What that premium prices is skipped recomputation, which is compute work; it is evidence that providers charge for avoiding work, not direct evidence about memory bandwidth <sup class="cite-ref"><a href="#src-12">[12]</a></sup>.</p>
+<h2>Where the two curves meet, and where I am inferring</h2>
+<p>Documented: memory prices are up more than 400% <sup class="cite-ref"><a href="#src-1">[1]</a></sup>. Capability prices are down by orders of magnitude <sup class="cite-ref"><a href="#src-9">[9]</a></sup>. The export control&#x27;s gating variable is a memory property <sup class="cite-ref"><a href="#src-5">[5]</a></sup>.</p>
+<p>The link I am reading in, not reporting: long-context agentic work is memory-bandwidth-bound — its speed is limited by how fast data moves between memory and chip, not by how fast the chip computes. An agent running for tens of thousands of tokens has to hold a large body of intermediate state in fast memory between steps, and the cost of that is set by how fast memory can move data, not by how fast the chip adds numbers. This is not only my reading. A 2025 study of LLM inference working out where the bottlenecks actually are finds that once a long conversation&#x27;s stored state (the KV cache) gets large enough, inference stops being limited by the chip&#x27;s arithmetic and becomes limited by moving that state in and out of memory — and that typical workloads are past that line by a wide margin <sup class="cite-ref"><a href="#src-14">[14]</a></sup>. The regulator drew its control line at a bandwidth-density threshold <sup class="cite-ref"><a href="#src-5">[5]</a></sup>. The same physical property appears at both ends of the stack.</p>
+<p>If that reading holds, the canonical chain has its last link backwards. The chain runs war → chip supply → compute prices → who can train frontier models. Training is a one-off capital event. Running is continuous, and its binding constraint is memory movement <sup class="cite-ref"><a href="#src-14">[14]</a></sup> — a cost input that is inflating — while the capability bought with that memory is deflating.</p>
+<p>The magnitudes do not cancel <sup class="cite-ref"><a href="#src-1">[1]</a><a href="#src-10">[10]</a></sup>, and it is worth being exact about why the inflating input still matters when deflation is larger. Capability deflation is per unit of intelligence; memory inflation is per unit of hardware. An actor can ride the deflating curve only by sourcing the inflating input — memory, or the accelerators it is packaged beside. Deflation lowers the price of thinking; it does not lower the price of the thing that has to hold the thoughts.</p>
+<p>An actor inside the regulated tier pays the inflating price for hardware <sup class="cite-ref"><a href="#src-1">[1]</a></sup> and receives the deflating capability on top of it <sup class="cite-ref"><a href="#src-10">[10]</a></sup>. An actor outside the tier can still download the weights — a file that copies at zero marginal cost — and pays only for the memory it can source. Which suggests the geopolitics of AI adoption may be shaped less by which chips an actor can buy than by which tier it can afford to run — a reading, not a measured result.</p>
+<h2>What this changes for you</h2>
+<p>If your cost model assumes token prices keep falling, it is right about list price <sup class="cite-ref"><a href="#src-10">[10]</a></sup> and incomplete about spend <sup class="cite-ref"><a href="#src-12">[12]</a></sup>. Tokens per request is the budget line, not price per token: a large multiplier on request size, applied to a price that fell 84%, still leaves spend up.</p>
+<p>And every instrument in this piece operates on shipments — memory, accelerators, packaging sites <sup class="cite-ref"><a href="#src-5">[5]</a><a href="#src-6">[6]</a></sup>. None can reach a model file that is already published.</p>
+<h2 id="sources">Sources</h2>
+<ol class="sources">
+<li id="src-1"><a href="https://www.jpmorgan.com/insights/global-research/artificial-intelligence/dram-memory-shortage-from-ai" rel="noopener" target="_blank">https://www.jpmorgan.com/insights/global-research/artificial-intelligence/dram-memory-shortage-from-ai</a></li>
+<li id="src-2"><a href="https://www.trendforce.com/presscenter/news/20260331-12995.html" rel="noopener" target="_blank">https://www.trendforce.com/presscenter/news/20260331-12995.html</a></li>
+<li id="src-3"><a href="https://www.trendforce.com/presscenter/news/20260930-13258.html" rel="noopener" target="_blank">https://www.trendforce.com/presscenter/news/20260930-13258.html</a></li>
+<li id="src-4"><a href="https://www.idc.com/resource-center/blog/global-memory-shortage-crisis-market-analysis-and-the-potential-impact-on-the-smartphone-and-pc-markets-in-2026/" rel="noopener" target="_blank">https://www.idc.com/resource-center/blog/global-memory-shortage-crisis-market-analysis-and-the-potential-impact-on-the-smartphone-and-pc-markets-in-2026/</a></li>
+<li id="src-5"><a href="https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-740/section-740.25" rel="noopener" target="_blank">https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-740/section-740.25</a></li>
+<li id="src-6"><a href="https://www.federalregister.gov/documents/2026-01-15/2026-00789/revision-to-license-review-policy-for-advanced-computing-commodities" rel="noopener" target="_blank">https://www.federalregister.gov/documents/2026-01-15/2026-00789/revision-to-license-review-policy-for-advanced-computing-commodities</a></li>
+<li id="src-7"><a href="https://www.bis.gov/press-release/department-commerce-revises-license-review-policy-semiconductors-exported-china" rel="noopener" target="_blank">https://www.bis.gov/press-release/department-commerce-revises-license-review-policy-semiconductors-exported-china</a></li>
+<li id="src-8"><a href="https://public-inspection.federalregister.gov/2024-28270.pdf" rel="noopener" target="_blank">https://public-inspection.federalregister.gov/2024-28270.pdf</a></li>
+<li id="src-9"><a href="https://epoch.ai/data-insights/llm-inference-price-trends" rel="noopener" target="_blank">https://epoch.ai/data-insights/llm-inference-price-trends</a></li>
+<li id="src-10"><a href="https://epoch.ai/publications/the-plunging-price-of-thought" rel="noopener" target="_blank">https://epoch.ai/publications/the-plunging-price-of-thought</a></li>
+<li id="src-11"><a href="https://arxiv.org/html/2603.28576v1" rel="noopener" target="_blank">https://arxiv.org/html/2603.28576v1</a></li>
+<li id="src-12"><a href="https://openrouter.ai/state-of-ai/2026" rel="noopener" target="_blank">https://openrouter.ai/state-of-ai/2026</a></li>
+<li id="src-13"><a href="https://www.hiper-global.com/news/memory-and-ssd-update-mid-2026/" rel="noopener" target="_blank">https://www.hiper-global.com/news/memory-and-ssd-update-mid-2026/</a></li>
+<li id="src-14"><a href="https://arxiv.org/abs/2601.19910" rel="noopener" target="_blank">https://arxiv.org/abs/2601.19910</a></li>
+</ol>
+</article>
+<footer>
+  <div class="wrap">
+    <span>firstfriction.com · grounded sources only · curated by <a href="https://github.com/denizhoxha">Deniz Hoxha</a></span>
+    <span><a href="../index.html">home</a> · <a href="../archive.html">archive</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
