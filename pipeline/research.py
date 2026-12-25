@@ -46,12 +46,20 @@ POLL_S = 20
 CORRELATIONS_INSTRUCTIONS = """You are the research engine for first-friction's
 PAID Correlations piece. Your brief is different from the daily signals run:
 
-DO NOT look for 'today's news'. Look for CONNECTIONS across the AI space as a
-whole — technology, economics, geopolitics, security, compute supply chains.
-The canonical shape: a war affects chip supply, chip supply affects compute
-prices, compute prices affect who can train or run open-weight models, which
-affects the geopolitics of AI adoption. One argument, built across domains
-that never mention each other.
+Look for CONNECTIONS across the AI space as a whole — technology, economics,
+geopolitics, security, compute supply chains. The canonical shape: a war
+affects chip supply, chip supply affects compute prices, compute prices
+affect who can train or run open-weight models, which affects the geopolitics
+of AI adoption. One argument, built across domains that never mention each
+other.
+
+When a big news story is gaining popularity, it is GOOD material for a
+Correlations piece — but never as a recap. Use the popular story as the
+entry point and connect it to the forces around it: what it changes, what it
+costs, who it advantages, what it reveals about the layer underneath. The
+reader already knows the headline; the value is the connection they did not
+see. A quiet week with no popular story is also fine — then connect dots
+across the background instead.
 
 You are given the current signal pool as SEEDS only. Your job:
 1. Take the seeds that hint at a cross-domain connection — or ignore them all.

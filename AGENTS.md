@@ -52,7 +52,7 @@ Working style follows pi coding-agent conventions: concise, direct, no fluff.
 | `first-friction-scout` | Dedup today's pool against the ledger; NEW / UPDATE / EXTENSION / SKIP |
 | `first-friction-correlator` | NEW / CONTINUE / NONE; a CONTINUE names the prior dispatch + delta |
 | `first-friction-writer` | Writes the FREE dispatch prose (daily signals story): numbered citations `[n]` matching a numbered Sources list, one source per claim, no meta-commentary, no filler, no trust-me disclaimers; markdown only |
-| `first-friction-correlations-writer` | Writes the PAID dispatch prose (DAILY Correlations): macro dot-connecting across the AI space — technology, economics, geopolitics, compute supply chains (war -> chips -> compute prices -> open-weight models -> geopolitics). NOT a follow-up to recent news. Same citation/style rules; never re-announces |
+| `first-friction-correlations-writer` | Writes the PAID dispatch prose (DAILY Correlations): macro dot-connecting across the AI space — technology, economics, geopolitics, compute supply chains (war -> chips -> compute prices -> open-weight models -> geopolitics). A popular news story is GOOD material as the entry point — never as a recap; the value is the connection the reader did not see. Quiet weeks connect the background instead. Same citation/style rules; never re-announces |
 | `first-friction-editor` | Publish judge over the **written** text: news/receipts/correlation/value/freshness/prose/claims/**clarity** (0-2 each, 8 axes); publish only at 14/16+; returns a concrete `fixes[]` on reject; unparseable = reject. `tier=paid` tells it to score 'value' as worth-paying-for |
 
 Deep research itself runs as a research-run (not a persona chat) on the
