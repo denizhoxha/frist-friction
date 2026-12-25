@@ -4,7 +4,7 @@
 Reads data/research-latest.json. No story verdict -> quiet no-op. A story
 verdict -> the first-friction-writer persona writes the prose (numbered
 citations, no filler), then the first-friction-editor persona judges the
-WRITTEN text: publish at >=12/14, reject is final for that cycle.
+WRITTEN text: publish at >=14/16, reject is final for that cycle.
 
 Prose is never hand-written and never template-assembled: the writer persona
 is the only authoring path (AGENTS.md).
@@ -12,6 +12,9 @@ is the only authoring path (AGENTS.md).
 Usage: python3 pipeline/draft.py [--tier free|paid] [--verdict path]
 """
 import json, re, datetime, pathlib, sys, argparse
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import db
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -89,6 +92,20 @@ def judge_dispatch(markdown_text, research, tier="free"):
         return None
 
 
+def _record(con, run_id, score, verdict, reason, axes, fixes, *,
+            title=None, tier="free", num=None, dispatch=None):
+    """Persist a judge round (+ a story row) into pipeline.db."""
+    try:
+        if run_id:
+            db.add_judge_round(con, run_id, score, verdict, reason, axes, fixes)
+        db.add_story(con, num=num, title=title or "(untitled)", tier=tier,
+                     score=score, verdict=("published" if verdict == "publish"
+                                           else "rejected"),
+                     summary=reason[:400])
+    except Exception as e:
+        print(f"[draft] db record failed: {e}")
+
+
 def main():
     """Draft from the research verdict (data/research-latest.json).
 
@@ -101,8 +118,11 @@ def main():
     ap.add_argument("--tier", choices=("free", "paid"), default="free")
     ap.add_argument("--verdict", default=None,
                     help="path to the research verdict JSON")
+    ap.add_argument("--run-id", type=int, default=None,
+                    help="runs row in pipeline.db to attach judge rounds to")
     args = ap.parse_args()
 
+    con = db.connect()
     research_path = (pathlib.Path(args.verdict) if args.verdict
                      else DATA / "research-latest.json")
     if not research_path.exists():
@@ -138,9 +158,12 @@ def main():
         score = (judgment or {}).get("score", "?")
         reason = (judgment or {}).get("reason", "judge unparseable")
         fixes = judgment.get("fixes") if judgment else []
-        print(f"[draft] JUDGE REJECT ({score}/14): {reason}")
+        axes = (judgment or {}).get("axis_scores") or {}
+        print(f"[draft] JUDGE REJECT ({score}): {reason}")
         for f in (fixes or [])[:6]:
             print(f"[draft]   fix: {f}")
+        _record(con, args.run_id, score, "reject", reason, axes, fixes,
+                title=title, tier=args.tier)
         research["verdict"] = "none"
         research["judge"] = judgment
         research["reason_if_none"] = f"editor reject: {reason}"
@@ -155,8 +178,12 @@ def main():
     research["judge"] = judgment
     (DATA / "research-latest.json").write_text(
         json.dumps(research, indent=1))
+    _record(con, args.run_id, judgment.get("score"), "publish",
+            judgment.get("reason", ""), judgment.get("axis_scores") or {},
+            judgment.get("fixes") or [], title=judgment.get("title") or title,
+            tier=args.tier, num=num, dispatch=str(out))
     print(f"[draft] wrote {out.relative_to(ROOT)} via writer persona "
-          f"(tier={args.tier}), JUDGE PUBLISH ({judgment.get('score')}/14): "
+          f"(tier={args.tier}), JUDGE PUBLISH ({judgment.get('score')}/16): "
           f"{research.get('title')}")
 
 
