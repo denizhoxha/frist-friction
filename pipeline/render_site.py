@@ -114,12 +114,16 @@ def render(md_path):
                        f'rel="noopener" target="_blank">{H.escape(url)}</a></li>')
         out.append('</ol>')
 
-    title = meta.get("dispatch", md_path.stem)
+    # page title: the dispatch's own # heading (no series-number prefix)
+    title = md_path.stem
+    for ln in text.split("\n"):
+        if ln.startswith("# "):
+            title = re.sub(r"^Dispatch #\d+ — \w+: ", "", ln[2:].strip())
+            break
     body = "\n".join(out)
-    # dispatch header: friction-series badge
-    num = md_path.stem.split("-")[0]
+    # dispatch header: tier badge only (no series number — Deniz removed it)
     tier_badge = "correlations" if meta.get("tier") == "paid" else "signals"
-    body = f'<p><span class="badge">friction \u2116{num.zfill(3)} · {tier_badge}</span></p>\n' + body
+    body = f'<p><span class="badge">{tier_badge}</span></p>\n' + body
     page = (PAGE.replace("{title}", H.escape(title)).replace("{desc}", H.escape(title))
                 .replace("{body}", body)
                 .replace("{nav}", _partial("nav.html", "../"))
