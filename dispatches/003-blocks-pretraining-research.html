@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>friction 003 — first friction</title>
+<meta name="description" content="friction 003">
+<link rel="stylesheet" href="../design/brand.css?v=5">
+</head>
+<body>
+<!-- Shared site chrome. Single source of truth: design/partials/nav.html
+     Rendered into pages by pipeline/render_site.py ({{PREFIX}} is replaced
+     with "../" for dispatch pages, "" for root pages). Do not hand-edit
+     the copies in generated pages — edit the partial and re-run render. -->
+<div class="wrap">
+  <nav aria-label="Main">
+    <a class="brand" href="../index.html">first<span class="dot">·</span>friction</a>
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-links"><span></span><span></span><span></span></button>
+    <div class="links" id="site-links">
+      <a href="../index.html#signals">Signals</a>
+      <a href="../archive.html">Archive</a>
+      <a href="../index.html#rule">The rule</a>
+      <a href="../index.html#plans">Plans</a>
+    </div>
+  </nav>
+</div>
+<script>
+(function(){var n=document.querySelector('nav'),b=n&&n.querySelector('.menu-btn');if(!b)return;
+function close(){n.classList.remove('nav-open');b.setAttribute('aria-expanded','false')}
+b.addEventListener('click',function(){var o=n.classList.toggle('nav-open');b.setAttribute('aria-expanded',o)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+n.querySelectorAll('.links a').forEach(function(a){a.addEventListener('click',close)});
+})();
+</script>
+
+<article class="dispatch">
+<p><span class="badge">friction №003 · signals</span></p>
+<h1>Anthropic will block pretraining research inside Claude — and wants a law to bind everyone else</h1>
+<p>Anthropic will now refuse, inside its own product, to help with the first stage of building a frontier language model. Sam McCandlish — a co-founder and the company&#x27;s Responsible Scaling Officer, the executive charged with capability safety thresholds — wrote that starting with the next Opus release (Opus being Anthropic&#x27;s most capable model line), Claude will block research on LLM pretraining: the stage where a model is fed enormous text corpora to form its base capabilities <sup class="cite-ref"><a href="#src-1">[1]</a></sup>. Data, tokenizers (the components that split text into the units a model counts in), architectures, optimizers and scaling studies are all in scope, at every model size <sup class="cite-ref"><a href="#src-1">[1]</a></sup>.</p>
+<p>The perimeter is narrow, which matters if you plan to build near it. Non-LLM machine learning — financial models, recommendation systems — is not targeted <sup class="cite-ref"><a href="#src-1">[1]</a></sup>. Blocked users are told, and can continue on an earlier Claude model <sup class="cite-ref"><a href="#src-1">[1]</a></sup>. That visibility is the repair of a mistake Anthropic concedes it made: in June it shipped a safeguard that quietly weakened Claude&#x27;s answers about AI research without telling users when it fired, which McCandlish calls &quot;the wrong choice&quot; <sup class="cite-ref"><a href="#src-1">[1]</a></sup>.</p>
+<p>The stated logic is a race that cannot be unwound. The key concept is the &quot;compute multiplier&quot; — an algorithm that lets a model train on fewer chips — and the argument is that such ideas diffuse through papers, leaks and job changes and cannot be recalled once published <sup class="cite-ref"><a href="#src-1">[1]</a></sup>. Three risks are named: dangerous models spreading, progress outrunning human control, and China closing a US lead McCandlish puts at six to 12 months <sup class="cite-ref"><a href="#src-1">[1]</a></sup>. The target is concrete: stop models from advancing substantially beyond what Claude Opus 5.5 can already do at AI research <sup class="cite-ref"><a href="#src-1">[1]</a></sup>. Anthropic has also made targeted training changes since Claude Fable 5.2 — a separate Anthropic model family on which it had already restricted training use — to slow how quickly new models get better at AI R&amp;D <sup class="cite-ref"><a href="#src-1">[1]</a></sup>.</p>
+<p>Then the tell. Anthropic says it would &quot;prefer&quot; laws applying to every frontier lab, with waiting periods of perhaps 60–90 days and government power to block a training run or a model release <sup class="cite-ref"><a href="#src-1">[1]</a></sup>. The two halves are the story: a lab is throttling itself in production today because it cannot bind anyone else, and is asking the state to do the binding.</p>
+<p>The response was fast and unusually broad. TechCrunch, which put the question to the critics directly, relays Epic Games CEO Tim Sweeney: the decision is &quot;absolutely not a safety feature and nobody buys claims that it has anything to do with safety&quot; <sup class="cite-ref"><a href="#src-2">[2]</a></sup>. David Sacks wrote that &quot;the greatest trick Anthropic pulled was defining competition (&#x27;racing&#x27;) as a core safety problem,&quot; and biologist Carl T. Bergstrom called the stance &quot;obvious anti-competitive activity&quot; <sup class="cite-ref"><a href="#src-2">[2]</a></sup>. AI engineer Tejas Kumar&#x27;s tally of 374 replies across X, Hacker News and Reddit — 291 against, eight for — is relayed by TechCrunch rather than published as a primary source, so treat it as a lead, not a receipt <sup class="cite-ref"><a href="#src-2">[2]</a></sup>. Bloomberg reports criticism from Nvidia, Elon Musk and open-source advocates <sup class="cite-ref"><a href="#src-4">[4]</a></sup>; Axios reports Nvidia&#x27;s Jensen Huang tacitly criticised the restriction <sup class="cite-ref"><a href="#src-5">[5]</a></sup>.</p>
+<p>The competitive reading is an inference from Anthropic&#x27;s own record <sup class="cite-ref"><a href="#src-1">[1]</a></sup>, not a quoted claim, and it is worth stating as one. Restricting which research a customer may run on hardware you rent is a restraint on that customer&#x27;s work; imposing it while rivals keep selling is a share move. What Anthropic owes is not a defense of racing as a concept but an account of why the instrument is a product policy rather than a statute. Its implicit answer is that statutes are not available on the timeline: the capability being gated arrives whether or not anyone legislates, so the lab ships the gate first and asks for the law afterward.</p>
+<p>Watch two things. Whether the next Opus ships with the block on by default <sup class="cite-ref"><a href="#src-1">[1]</a></sup>, and whether the 60–90 day waiting-period ask appears in any actual legislative text. And the structural counterweight: open-weight models — whose parameters anyone can download and run — sit outside any perimeter a single lab can draw for itself, so a gate here relocates research rather than ending it.</p>
+<h2 id="sources">Sources</h2>
+<ol class="sources">
+<li id="src-1"><a href="https://www.anthropic.com/news/expanding-safeguards-ai-research" rel="noopener" target="_blank">https://www.anthropic.com/news/expanding-safeguards-ai-research</a></li>
+<li id="src-2"><a href="https://techcrunch.com/2026-12-19/is-anthropic-restricting-ai-research-for-safety-or-to-kneecap-its-competitors/" rel="noopener" target="_blank">https://techcrunch.com/2026-12-19/is-anthropic-restricting-ai-research-for-safety-or-to-kneecap-its-competitors/</a></li>
+<li id="src-3"><a href="https://www.reuters.com/business/anthropic-expands-claude-safeguards-block-pretraining-research-2026-12-19/" rel="noopener" target="_blank">https://www.reuters.com/business/anthropic-expands-claude-safeguards-block-pretraining-research-2026-12-19/</a></li>
+<li id="src-4"><a href="https://www.bloomberg.com/news/articles/2026-12-21/anthropic-s-claude-limits-draws-critics-from-nvidia-musk-open-source" rel="noopener" target="_blank">https://www.bloomberg.com/news/articles/2026-12-21/anthropic-s-claude-limits-draws-critics-from-nvidia-musk-open-source</a></li>
+<li id="src-5"><a href="https://www.axios.com/2026/12/20/anthropic-claude-research-nvidia-musk-ai" rel="noopener" target="_blank">https://www.axios.com/2026/12/20/anthropic-claude-research-nvidia-musk-ai</a></li>
+</ol>
+</article>
+<footer>
+  <div class="wrap">
+    <span>firstfriction.com · grounded sources only · curated by <a href="https://github.com/denizhoxha">Deniz Hoxha</a></span>
+    <span><a href="../index.html">home</a> · <a href="../archive.html">archive</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
