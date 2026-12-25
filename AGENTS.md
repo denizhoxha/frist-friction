@@ -33,8 +33,9 @@ Working style follows pi coding-agent conventions: concise, direct, no fluff.
 
 | File | Role |
 |---|---|
-| `collect.py` | Harvest all channels (RSS/arXiv + allowlisted Gmail newsletters + Instapaper + social-inbox), build the rolling **today-pool**: 26h window, source-tiered (primary feeds / curated / arXiv) with per-tier caps so no firehose floods the pool -> `data/candidates.json` |
-| `research.py` | The story gate, orchestrated through the Unsloth API: **scout** (dedup pool vs ledger) -> **deep research** (cherry-pick 6-10, validate vs primary sources, correlate) -> **correlator** (NEW/CONTINUE/NONE) -> `data/research-latest.json` |
+| `db.py` | **SQLite state (`data/pipeline.db`) — the source of truth**: `signals` (every harvested item + pool membership), `stories` (the ledger), `runs` (one row per cycle), `judge_rounds` (every editor pass/reject). JSON files are derived exports | 
+| `collect.py` | Harvest all channels (RSS/arXiv + allowlisted Gmail newsletters + Instapaper + social-inbox), build the rolling **today-pool**: 26h window, source-tiered (primary feeds / curated / arXiv) with per-tier caps so no firehose floods the pool -> signals table + `data/candidates.json` export |
+| `research.py` | The story gate, orchestrated through the Unsloth API: **scout** (dedup pool vs ledger) -> **deep research** (cherry-pick 6-10, validate vs primary sources, correlate; `--tier paid` swaps in the Correlations brief: macro cross-domain connections, pool as seeds only) -> **correlator** (NEW/CONTINUE/NONE) -> `data/research-latest.json` + runs table |
 | `unsloth_client.py` | Thin client for the local Unsloth Studio API (:8888): personas fetched by name, threads bound to the First Friction project, chat completions + research-run lifecycle. Key from keychain (`firstfriction-unsloth-key`) |
 | `ledger_update.py` | Record freshly drafted stories in `data/story-ledger.json` — the dedup memory scout/correlator read |
 | `draft.py` | Writer path: `--tier free` -> `first-friction-writer`, `--tier paid` -> `first-friction-correlations-writer`; `--verdict path` picks the verdict JSON. Editor judge is tier-aware. Quiet no-op when verdict is none. No themes, no templates, no mechanical fallback |
@@ -51,8 +52,8 @@ Working style follows pi coding-agent conventions: concise, direct, no fluff.
 | `first-friction-scout` | Dedup today's pool against the ledger; NEW / UPDATE / EXTENSION / SKIP |
 | `first-friction-correlator` | NEW / CONTINUE / NONE; a CONTINUE names the prior dispatch + delta |
 | `first-friction-writer` | Writes the FREE dispatch prose (daily signals story): numbered citations `[n]` matching a numbered Sources list, one source per claim, no meta-commentary, no filler, no trust-me disclaimers; markdown only |
-| `first-friction-correlations-writer` | Writes the PAID dispatch prose (weekly Correlations): connective tissue across sources, methodology depth, archive-worthy; same citation/style rules; never re-announces a free dispatch |
-| `first-friction-editor` | Publish judge over the **written** text: news/receipts/correlation/value/freshness/prose/claims (0-2 each, 7 axes); publish only at 12/14+; returns a concrete `fixes[]` on reject; unparseable = reject. `tier=paid` tells it to score 'value' as worth-paying-for |
+| `first-friction-correlations-writer` | Writes the PAID dispatch prose (DAILY Correlations): macro dot-connecting across the AI space — technology, economics, geopolitics, compute supply chains (war -> chips -> compute prices -> open-weight models -> geopolitics). NOT a follow-up to recent news. Same citation/style rules; never re-announces |
+| `first-friction-editor` | Publish judge over the **written** text: news/receipts/correlation/value/freshness/prose/claims/**clarity** (0-2 each, 8 axes); publish only at 14/16+; returns a concrete `fixes[]` on reject; unparseable = reject. `tier=paid` tells it to score 'value' as worth-paying-for |
 
 Deep research itself runs as a research-run (not a persona chat) on the
 external Splash model the UI uses — never a local GGUF load. One thread hosts
@@ -74,10 +75,17 @@ pipeline contract.
 
 ### Scheduling (launchd, this machine)
 
-| Job | plist | Cadence |
+| Job | where | Cadence |
 |---|---|---|
-| `com.firstfriction.collect` | `~/Library/LaunchAgents/com.firstfriction.collect.plist` | every 2h, runs `cycle.sh` |
-| `com.firstfriction.serve` | `~/Library/LaunchAgents/com.firstfriction.serve.plist` | KeepAlive, runs `serve.py` |
+| free signals cycle | **Unsloth scheduled task** (Studio UI — the API refuses key-based writes: "can only be changed from the Unsloth app") | every 2h, prompt runs `cycle.sh free` |
+| paid Correlations piece | **Unsloth scheduled task** (Studio UI) | daily 06:00 Europe/Vienna, prompt runs `cycle.sh paid` |
+| static server | `com.firstfriction.serve` (launchd, KeepAlive) | runs `serve.py` |
+
+Scheduled-task constraints learned the hard way: `maxRunMinutes` must be 180
+(deep research runs 10-30+ min; the 30 default kills it), `tools: ["code"]`,
+`access: full`, bound to the First Friction project. The old launchd
+`com.firstfriction.collect` job is UNLOADED — two schedulers firing the same
+cycle would double-run research and risk duplicate dispatches.
 
 ### Content flow — two channels, two rules
 
@@ -129,19 +137,24 @@ The 2h cycle does NOT publish "whatever arrived in the last 2 hours".
 2. **Cherry-pick**: deep research selects the 6-10 signals that carry value and
    explicitly discards the routine ones with reasons.
 3. **Writer -> Editor loop**: the writer persona drafts the prose from the
-   verdict; the editor judge scores the WRITTEN text on 7 axes (0-2 each) and
-   publishes only at 12/14+. A reject flips the verdict to none for that
+   verdict; the editor judge scores the WRITTEN text on 8 axes (0-2 each) and
+   publishes only at 14/16+. A reject flips the verdict to none for that
    cycle and logs the fixes — the editor's reject is final, not argued in chat.
 4. **Ledger**: published stories land in `data/story-ledger.json`; a story only
    re-ships as a CONTINUE when there is a real delta (UPDATE/EXTENSION).
 5. **No story -> no dispatch.** A quiet cycle is a valid, expected outcome.
-6. **Tiers.** `tier: free` dispatches are daily signals stories (`first-friction-writer`).
-   `tier: paid` dispatches are the weekly Correlations piece
-   (`first-friction-correlations-writer`), produced with
-   `draft.py --tier paid [--verdict file]` — same pipeline, different writer
-   persona, and the editor scores 'value' as worth-paying-for. A paid piece
-   that overlaps a free dispatch must state its delta in the first two
-   sentences and is recorded in the ledger as `kind: continue`.
+6. **Tiers.** `tier: free` dispatches are *interesting things happening* —
+   daily signals stories (`first-friction-writer`), every 2h. `tier: paid`
+   dispatches are *connecting the dots* — the Correlations piece
+   (`first-friction-correlations-writer`), ONE per day: macro connections
+   across the AI space (war -> chips -> compute prices -> open-weight models
+   -> geopolitics), not follow-ups to recent articles. Same pipeline, two
+   entry points: `cycle.sh free` / `cycle.sh paid`; the editor scores 'value'
+   as worth-paying-for on paid.
+7. **Reader perspective (both tiers).** The average reader is a busy
+   practitioner without deep specialist knowledge of the subfield a story
+   touches: every term glossed on first use, the 'why it matters' stated,
+   and the editor's `clarity` axis (8th, 0-2) enforces it — publish at 14/16.
 
 ## Workflow
 

@@ -5,11 +5,15 @@ clusters by keyword, and emits a candidate digest for human review.
 No social logins: only public feeds and APIs.
 """
 import json, hashlib, re, datetime, pathlib, urllib.request, xml.etree.ElementTree as ET
+import sys
 
-DATA = pathlib.Path(__file__).resolve().parent.parent / "data"
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
 DATA.mkdir(exist_ok=True)
-SEEN = DATA / "seen.json"
-CANDIDATES = DATA / "candidates.json"
+SEEN = DATA / "seen.json"          # derived export only — truth lives in pipeline.db
+CANDIDATES = DATA / "candidates.json"   # derived export for the persona prompts
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import db
 
 FEEDS = {
     "HuggingFace Blog": "https://huggingface.co/blog/feed.xml",
@@ -293,16 +297,20 @@ def build_pool(all_items, seen_keys, now):
     - keeps items from the last POOL_WINDOW_H hours (undated treated fresh)
     - tiers by source value and caps each tier so no feed floods the pool
     - returns the pool sorted tier-then-recency, capped at POOL_MAX
-    """
+
+    Dedup is against signals already IN THE POOL (not against everything ever
+    harvested): the pool is a rolling window, so an item that aged out may
+    legitimately re-enter if it gains a real update."""
     per_tier = {1: [], 2: [], 3: []}
     for it in all_items:
         key = hashlib.sha1((it["title"] + it["link"]).encode()).hexdigest()
-        if key in seen_keys:
-            continue
         age = item_age_hours(it, now)
         if age is not None and age > POOL_WINDOW_H:
             continue
-        tier = source_tier(it.get("source", ""))
+        it["tier"] = source_tier(it.get("source", ""))
+        it["age_hours"] = age
+        it["key"] = key
+        tier = it["tier"]
         per_tier[tier].append((age if age is not None else POOL_WINDOW_H, it))
     kept = []
     for tier in (1, 2, 3):
@@ -321,7 +329,11 @@ def themes_of(item):
 
 def main():
     now = datetime.datetime.now(datetime.timezone.utc)
-    seen = set(json.loads(SEEN.read_text())) if SEEN.exists() else set()
+    now_iso = now.isoformat(timespec="seconds")
+    con = db.connect()
+    # seen = items already in the current pool (rolling-window dedup)
+    seen = {r["key"] for r in con.execute(
+        "SELECT key FROM signals WHERE in_pool=1")}
 
     # 1. harvest EVERYTHING from all channels (no seen-filter yet — the pool
     #    is rebuilt from the full harvest each cycle, then filtered)
@@ -348,19 +360,22 @@ def main():
             it["themes"] = themes_of(it)
             all_items.append(it)
 
-    # 2. build the rolling today-pool: drop items already processed (seen),
-    #    keep the last POOL_WINDOW_H hours, tier-cap each source class
+    # 2. record EVERY harvested item in the signals table (dedup memory)
+    db.upsert_signals(con, all_items, now_iso, harvested=True)
+
+    # 3. build the rolling today-pool: drop items already in the pool, keep
+    #    the last POOL_WINDOW_H hours, tier-cap each source class
     pool = build_pool(all_items, seen, now)
 
-    # 3. mark pool items as seen so they are never re-harvested as "new"
-    for it in pool:
-        seen.add(hashlib.sha1((it["title"] + it["link"]).encode()).hexdigest())
-
+    # 4. mark pool membership in the db; export the derived JSON views
+    db.set_pool(con, [it["key"] for it in pool])
     out = {"generated_at": now.isoformat(),
            "count": len(pool), "items": pool,
            "window_hours": POOL_WINDOW_H, "harvested": len(all_items)}
     CANDIDATES.write_text(json.dumps(out, indent=2))
-    SEEN.write_text(json.dumps(sorted(seen)))
+    SEEN.write_text(json.dumps(sorted(
+        r["key"] for r in con.execute("SELECT key FROM signals WHERE in_pool=1"))))
+    con.close()
 
     by_tier = {}
     for it in pool:

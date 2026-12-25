@@ -31,6 +31,7 @@ import json, re, sys, time, pathlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import unsloth_client as uc
+import db
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -41,6 +42,33 @@ THREAD_ID_PREFIX = "ff-research-"   # one thread per cycle; a thread hosts
                                     # so each cycle gets a dated thread id
 RUN_TIMEOUT_S = 3600
 POLL_S = 20
+
+CORRELATIONS_INSTRUCTIONS = """You are the research engine for first-friction's
+PAID Correlations piece. Your brief is different from the daily signals run:
+
+DO NOT look for 'today's news'. Look for CONNECTIONS across the AI space as a
+whole — technology, economics, geopolitics, security, compute supply chains.
+The canonical shape: a war affects chip supply, chip supply affects compute
+prices, compute prices affect who can train or run open-weight models, which
+affects the geopolitics of AI adoption. One argument, built across domains
+that never mention each other.
+
+You are given the current signal pool as SEEDS only. Your job:
+1. Take the seeds that hint at a cross-domain connection — or ignore them all.
+2. Research WIDER: follow the supply chains, pricing, policy and security
+   threads the seeds imply, using primary sources (vendor pages, government
+   data, original reporting, academic work). Newsletters/social are leads.
+3. Decide whether the threads connect into ONE evidenced thesis. Causal links
+   must be sourced; if A->B is your inference, say so explicitly.
+4. If nothing connects honestly, verdict none. Do not manufacture a story.
+
+Rules:
+- Only claim what a source you actually fetched supports. Every fact gets a URL.
+- Prefer 6-10 sources examined hard over 30 skimmed.
+Return JSON: {"picked": [str, ...], "discarded": [{"signal": str, "why": str}],
+"verdict": "story"|"none", "title": str, "thesis": str,
+"reason_if_none": str|null, "findings": [{"claim": str, "url": str}],
+"connects": [str, ...]}"""
 
 RESEARCH_INSTRUCTIONS = """You are the research engine for first-friction, a
 grounded AI-signals newsletter. You are given today's signal pool (vendor
@@ -176,23 +204,34 @@ def stage_scout(cands, ledger):
     return keep, dropped
 
 
-def stage_research(signals, cands):
+def stage_research(signals, cands, tier="free"):
     """Stage 2: deep research cherry-picks 6-10 from the pool, validates and
-    correlates. Returns run dict."""
+    correlates. Paid tier gets the Correlations brief (macro connections,
+    seeds-only pool). Returns run dict."""
     kept_titles = set(signals)
     kept = [it for it in cands.get("items", [])
             if it.get("title") in kept_titles] or cands.get("items", [])
     lines = [f"- {it.get('title')} [{it.get('source')}]" for it in kept[:60]]
-    question = ("Here is today's signal pool (already deduped and tier-capped). "
-                "Cherry-pick the 6-10 that carry value, discard the routine, "
-                "then validate your picks against primary sources and decide "
-                "whether they connect into a real story. Follow the JSON "
-                "format in your instructions.\n\n" + "\n".join(lines))
+    if tier == "paid":
+        question = ("These are today's seeds (deduped, tier-capped). They are "
+                    "NOT the story — they are starting points for cross-domain "
+                    "connections. Research wider per your instructions and "
+                    "decide whether distant forces connect into one evidenced "
+                    "thesis. Follow the JSON format in your instructions.\n\n"
+                    + "\n".join(lines))
+        instructions = CORRELATIONS_INSTRUCTIONS
+    else:
+        question = ("Here is today's signal pool (already deduped and tier-capped). "
+                    "Cherry-pick the 6-10 that carry value, discard the routine, "
+                    "then validate your picks against primary sources and decide "
+                    "whether they connect into a real story. Follow the JSON "
+                    "format in your instructions.\n\n" + "\n".join(lines))
+        instructions = RESEARCH_INSTRUCTIONS
 
     thread_id = f"{THREAD_ID_PREFIX}{time.strftime('%Y%m%d-%H%M', time.gmtime())}"
     uc.ensure_thread(thread_id, "first-friction research")
     mid = uc.add_message(thread_id, "user", question)
-    st, run = uc.research_run(question, RESEARCH_INSTRUCTIONS, thread_id, mid,
+    st, run = uc.research_run(question, instructions, thread_id, mid,
                               budgets={"maxSteps": 14, "maxSources": 30})
     if st != 202 or not isinstance(run, dict):
         raise uc.UnslothError(f"research run creation failed {st}: {run}")
@@ -262,16 +301,17 @@ def stage_judge(markdown_text, out, ledger, max_tokens=4096, tier="free"):
     """Stage 4: the Editor judges the WRITTEN dispatch, not just the verdict.
 
     The writer persona produced the prose; the editor decides whether it is
-    worth publishing as written. Scores the 7 axes (0-2 each); publishes only
-    at 12/14+. tier="paid" tells the judge to score 'value' as
+    worth publishing as written. Scores the 8 axes (0-2 each); publishes only
+    at 14/16+. tier="paid" tells the judge to score 'value' as
     worth-paying-for. Unparseable = reject (strict)."""
     judge = uc.persona_description(uc.PERSONA_EDITOR)
     tier_line = ""
     if tier == "paid":
         tier_line = ("\nTIER: paid (Correlations). Score the 'value' axis as "
-                     "worth-paying-for: original connection across sources, "
-                     "methodology depth, archive value. Publish threshold "
-                     "unchanged (12/14).\n")
+                     "worth-paying-for: an original connection across distant "
+                     "domains (technology, economics, geopolitics), not a "
+                     "recap of recent news. Publish threshold unchanged "
+                     "(14/16).\n")
     user = (f"Proposed dispatch (written draft, markdown):\n\n{markdown_text[:16000]}\n\n"
             f"Past dispatches (story ledger):\n{ledger_summary(ledger)}\n"
             f"{tier_line}\n"
@@ -286,22 +326,34 @@ def stage_judge(markdown_text, out, ledger, max_tokens=4096, tier="free"):
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tier", choices=("free", "paid"), default="free")
+    args = ap.parse_args()
+
+    # SQLite is the truth; candidates.json is a derived export of it
+    con = db.connect()
+    run_id = db.start_run(con, trigger="cycle", tier=args.tier)
     cands = load_json(DATA / "candidates.json", {"items": []})
     if not cands.get("items"):
         log("no signals collected; nothing to research")
+        db.finish_run(con, run_id, status="no-story", error="empty pool")
         return 0
-    ledger = load_json(LEDGER, {"stories": []})
+    ledger = db.ledger(con)
 
     try:
         signals, dropped = stage_scout(cands, ledger)
+        db.finish_run(con, run_id, scout_keep=len(signals))
         if not signals:
             log("scout: everything is unchanged; no story this cycle")
             OUT.write_text(json.dumps(
                 {"verdict": "none", "reason": "all signals already covered",
                  "dropped": dropped}, indent=1))
+            db.finish_run(con, run_id, status="no-story",
+                          verdict="none", error="all signals already covered")
             return 0
 
-        research = stage_research(signals, cands)
+        research = stage_research(signals, cands, tier=args.tier)
         # persist the raw run immediately — deleting the thread destroys it
         (DATA / "research-raw-latest.json").write_text(json.dumps(research, indent=1))
 
@@ -337,11 +389,16 @@ def main():
         }
         OUT.write_text(json.dumps(out, indent=1))
         log(f"verdict: {out['verdict']} ({out['kind'] or '-'}) -> {OUT.name}")
+        db.finish_run(con, run_id, status="ok" if out["verdict"] == "story" else "no-story",
+                      research_id=out.get("run_id"), thread_id=None,
+                      verdict=out["verdict"], title=out.get("title"),
+                      collected=cands.get("harvested"), pool=cands.get("count"))
         # the writer (draft.py) then writes the prose and the Editor judge
         # checks the WRITTEN text (see draft.py)
         return 0
     except uc.UnslothError as e:
         log(f"FAILURE: {e}")
+        db.finish_run(con, run_id, status="failed", error=str(e)[:500])
         return 1
 
 
