@@ -37,7 +37,7 @@ PAGE = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} — first friction</title>
 <meta name="description" content="{desc}">
-<link rel="stylesheet" href="../design/brand.css?v=4">
+<link rel="stylesheet" href="../design/brand.css?v=5">
 </head>
 <body>
 {nav}
@@ -52,11 +52,22 @@ PAGE = """<!doctype html>
 def inline(s):
     s = H.escape(s)
     # links first, before other markup can mangle the brackets
-    s = re.sub(r"\[([^\]]+)\]\((https?://[^\s)]+)\)",
+    # handles both https:// and gws:message-id: targets
+    s = re.sub(r"\[([^\]]+)\]\((https?://[^\s)]+|gws:[^\s)]+)\)",
                r'<a href="\2" rel="noopener" target="_blank">\1</a>', s)
-    # bare URLs -> clickable (skip when already inside an href attribute)
-    s = re.sub(r"(?<=[^\x22\x27=>\w])(https?://[^\s<]+)",
-               r'<a href="\1" rel="noopener" target="_blank">\1</a>', s)
+    s = re.sub(r"(?<=[^\x22\x27=>\w])(https?://[^\s<)]+)(\)?)(?![^<]*>)",
+               lambda m: f'<a href="{m.group(1)}" rel="noopener" target="_blank">{m.group(1)}</a>{m.group(2)}', s)
+    # "text (url)" form from draft.py: make the url clickable, keep the text
+    s = re.sub(r"(?<=\S) \((https?://[^\s)]+)\)",
+               r' (<a href="\1" rel="noopener" target="_blank">\1</a>)', s)
+    # numbered citations -> superscript links to the Sources list (must run
+    # after linkify so [text](url) is already an anchor):
+    # [1], [1][2], ([1]) all become <sup><a href="#src-N">[N]</a>…</sup>
+    def _cite(m):
+        refs = "".join(f'<a href="#src-{n}">[{n}]</a>'
+                       for n in re.findall(r"\[(\d+)\]", m.group(0)))
+        return f'<sup class="cite-ref">{refs}</sup>'
+    s = re.sub(r"(?:\[\d+\])+", _cite, s)
     s = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", s)
     s = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", s)
     s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
@@ -73,10 +84,17 @@ def render(md_path):
                 meta[k.strip()] = v.strip()
         text = text[m.end():]
 
+    # split the sources list off the reader copy
+    sources = []
+    if "\n## Sources" in text:
+        text, src_block = text.split("\n## Sources", 1)
+        for sl in src_block.strip().splitlines():
+            m = re.match(r"^(\d+)\.\s+(\S+)\s*$", sl.strip())
+            if m:
+                sources.append((m.group(1), m.group(2)))
+
     out = []
     for ln in text.split("\n"):
-        if ln.strip() == "## Sources":
-            break  # receipts live inline; the trailing list is the audit trail, not reader copy
         if ln.startswith("> "):
             out.append(f"<blockquote>{inline(ln[2:])}</blockquote>")
         elif ln.startswith("## "):
@@ -87,6 +105,14 @@ def render(md_path):
             out.append("<hr>")
         elif ln.strip():
             out.append(f"<p>{inline(ln)}</p>")
+
+    if sources:
+        out.append('<h2 id="sources">Sources</h2>')
+        out.append('<ol class="sources">')
+        for n, url in sources:
+            out.append(f'<li id="src-{n}"><a href="{H.escape(url)}" '
+                       f'rel="noopener" target="_blank">{H.escape(url)}</a></li>')
+        out.append('</ol>')
 
     title = meta.get("dispatch", md_path.stem)
     body = "\n".join(out)
