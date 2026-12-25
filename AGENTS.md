@@ -33,13 +33,32 @@ Working style follows pi coding-agent conventions: concise, direct, no fluff.
 
 | File | Role |
 |---|---|
-| `collect.py` | Harvest public RSS/arXiv + allowlisted Gmail newsletters + Instapaper bookmarks + social-inbox leads; dedupe; theme-cluster -> `data/candidates.json` |
-| `draft.py` | Pick strongest theme, fetch sources, write grounded draft to `content/drafts/` |
+| `collect.py` | Harvest all channels (RSS/arXiv + allowlisted Gmail newsletters + Instapaper + social-inbox), build the rolling **today-pool**: 26h window, source-tiered (primary feeds / curated / arXiv) with per-tier caps so no firehose floods the pool -> `data/candidates.json` |
+| `research.py` | The story gate, orchestrated through the Unsloth API: **scout** (dedup pool vs ledger) -> **deep research** (cherry-pick 6-10, validate vs primary sources, correlate) -> **correlator** (NEW/CONTINUE/NONE) -> `data/research-latest.json` |
+| `unsloth_client.py` | Thin client for the local Unsloth Studio API (:8888): personas fetched by name, threads bound to the First Friction project, chat completions + research-run lifecycle. Key from keychain (`firstfriction-unsloth-key`) |
+| `ledger_update.py` | Record freshly drafted stories in `data/story-ledger.json` — the dedup memory scout/correlator read |
+| `draft.py` | Writer path: `first-friction-writer` composes the dispatch prose from the research verdict (numbered citations, no filler); quiet no-op when verdict is none. No themes, no templates, no mechanical fallback |
 | `verify_draft.py` | Grounding gate: fail any paragraph without a citation (URL or gws id) |
 | `render_site.py` | Render reviewed drafts to `dispatches/*.html` using `design/brand.css` |
 | `serve.py` | Static server with security headers (HSTS, CSP, frame-block) on :3080 |
 | `publish.py` | Push an approved dispatch to Buttondown as a draft (key from keychain; re-runs the gate first) |
-| `cycle.sh` | Orchestrator: collect -> draft -> verify -> publish to SITE. The 2h unit. |
+| `cycle.sh` | Orchestrator: collect -> research -> draft -> ledger -> verify -> render. The 2h unit. |
+
+### Personas (stored in Unsloth Studio, fetched at runtime — never hardcoded)
+
+| Persona | Role |
+|---|---|
+| `first-friction-scout` | Dedup today's pool against the ledger; NEW / UPDATE / EXTENSION / SKIP |
+| `first-friction-correlator` | NEW / CONTINUE / NONE; a CONTINUE names the prior dispatch + delta |
+| `first-friction-writer` | Writes the dispatch prose: numbered citations `[n]` matching a numbered Sources list, one source per claim, no meta-commentary, no filler, no trust-me disclaimers; markdown only |
+| `first-friction-editor` | Publish judge over the **written** text: news/receipts/correlation/value/freshness/prose/claims (0-2 each, 7 axes); publish only at 12/14+; returns a concrete `fixes[]` on reject; unparseable = reject |
+
+Deep research itself runs as a research-run (not a persona chat) on the
+external Splash model the UI uses — never a local GGUF load. One thread hosts
+at most one research run ever, so each cycle gets a dated thread id
+(`ff-research-YYYYMMDD-HHMM`), bound to the **First Friction** project
+(`7564431b-bcb2-47db-9259-30b334905406`) whose instructions document the
+pipeline contract.
 
 ### Delivery
 
@@ -85,18 +104,76 @@ Every published claim must trace to a fetched source URL (or an allowlisted
 gws message-id) recorded in the draft. `verify_draft.py` enforces it
 mechanically; failing drafts are quarantined, never reviewed or published.
 
+For newsletter items (`gws:message-id:*`), the research run reads the actual
+email body via the gws CLI (same allowlisted-public-mail path as collect.py —
+never private mail). If a body can't be read, the run marks the claim as a
+lead, not a fact.
+
+## Writing style (the writer persona owns this)
+
+`first-friction-writer` writes every dispatch; `first-friction-editor` judges
+the written text. The style rules live in the writer's persona instructions
+(numbered citations, no `[source]` spam, no LLM-reasoning voice, no filler,
+no "read the receipts and decide" disclaimers, inferences labeled as
+judgment). `render_site.py` turns `[n]` markers into superscript anchors into
+the numbered Sources list at the bottom of the page.
+
+## Publishing strategy (the story gate)
+
+The 2h cycle does NOT publish "whatever arrived in the last 2 hours".
+
+1. **Today-pool**: `collect.py` keeps a rolling 26h window of signals from all
+   channels, tiered by source value (primary feeds > curated newsletters/social
+   > arXiv) with per-tier caps, so the firehose can't flood the pool.
+2. **Cherry-pick**: deep research selects the 6-10 signals that carry value and
+   explicitly discards the routine ones with reasons.
+3. **Writer -> Editor loop**: the writer persona drafts the prose from the
+   verdict; the editor judge scores the WRITTEN text on 7 axes (0-2 each) and
+   publishes only at 12/14+. A reject flips the verdict to none for that
+   cycle and logs the fixes — the editor's reject is final, not argued in chat.
+4. **Ledger**: published stories land in `data/story-ledger.json`; a story only
+   re-ships as a CONTINUE when there is a real delta (UPDATE/EXTENSION).
+5. **No story -> no dispatch.** A quiet cycle is a valid, expected outcome.
+
 ## Workflow
 
 1. Collect: `cycle.sh` (or `python3 pipeline/collect.py`)
-2. Draft + gate: `draft.py` then `verify_draft.py`
-3. Site: passing drafts land in `content/published/` and render automatically
-4. Newsletter: Deniz picks from `content/published/` and sends via Buttondown
+2. Research gate: `research.py` (scout -> deep research -> correlator -> judge)
+3. Draft + gate: `draft.py` then `verify_draft.py` (only when verdict = story)
+4. Site: passing drafts land in `content/published/` and render automatically
+5. Newsletter: Deniz picks from `content/published/` and sends via Buttondown
 
 ## Environment
 
 In Unsloth Studio sessions `HOME` points at the project dir and hides the keyring
 gh login. Prefix git/gh commands with `HOME=/Users/bluebirddoodle`.
 Details: `local-docs/notes-gh-home-quirk.md`.
+
+### Keychain conventions (secrets never live in the repo)
+
+| Service name | What | Used by |
+|---|---|---|
+| `firstfriction-api-key` | Buttondown API key | `publish.py` |
+| `firstfriction-unsloth-key` | Unsloth Studio API key (`sk-unsloth-…`, full access) | `research.py` — deep research via `http://localhost:8888` |
+
+Read with `HOME=/Users/bluebirddoodle security find-generic-password -s <service> -w`
+(the HOME quirk applies to `security` too). Create/rotate only by Deniz.
+
+### Unsloth deep research (pipeline/research.py)
+
+- Backend: Unsloth Studio at `http://localhost:8888` (the Splash `:8000`
+  endpoint has NO web search — research must go through Studio).
+- Flow: create thread → add user message → `POST /api/chat/research-runs`
+  → poll until `awaiting_approval` → `POST …/approve` with
+  `{planRevision, planHash}` → poll until `completed`.
+- Gotchas (verified 2026-12-25): `budgets` keys are camelCase (`maxSteps`,
+  not `max_steps`); default `maxSteps: 12` is too low for a full sweep —
+  use 25; one run per thread (create a fresh thread per cycle); findings
+  land in the thread's assistant message as `source` blocks (url/title/
+  description), the run's `report` field can be truncated.
+- No hardcoded themes: the question is built from `data/candidates.json`
+  and the run decides whether a story exists. No story → no draft that
+  cycle (nothing is forced).
 
 ## Git
 

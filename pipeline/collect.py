@@ -239,58 +239,142 @@ def parse_rss(data):
     return items
 
 
+# --- source tiering & pool strategy -------------------------------------
+# The 2h cycle must NOT publish "whatever arrived in the last 2 hours".
+# It maintains a ROLLING TODAY POOL: everything worth considering from the
+# last ~24h, tiered by signal value, so the research/correlator stages can
+# cherry-pick the 6-10 that actually carry a story. One source can never
+# flood the pool (arXiv caps low; vendor/news feeds cap moderate).
+
+SOURCE_TIER = {
+    # tier 1: primary vendor announcements & original reporting — the receipts
+    "OpenAI News": 1, "Google AI Blog": 1, "HuggingFace Blog": 1,
+    "MIT Tech Review AI": 1, "VentureBeat AI": 1,
+    # tier 2: curated human signal (newsletters, social inbox, reading list)
+    "email": 2, "social": 2, "x": 2, "instapaper": 2,
+    "Simon Willison": 2, "Import AI": 2, "The Gradient": 2,
+    # tier 3: firehose — only the very strongest papers make the pool
+    "arXiv cs.AI (new)": 3, "arXiv cs.CL (new)": 3,
+}
+TIER_CAPS = {1: 40, 2: 40, 3: 12}   # max items kept per tier in the pool
+POOL_WINDOW_H = 26                  # rolling "today" window (hours)
+POOL_MAX = 60                       # hard ceiling on the working pool
+
+
+def source_tier(source):
+    return SOURCE_TIER.get(source, 2)
+
+
+def item_age_hours(it, now):
+    """Age in hours from the item's published date; None if unparseable."""
+    s = (it.get("published") or "").strip()
+    if not s:
+        return None
+    try:
+        from email.utils import parsedate_to_datetime
+        dt = parsedate_to_datetime(s)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=datetime.timezone.utc)
+        return (now - dt).total_seconds() / 3600.0
+    except Exception:
+        pass
+    try:
+        dt = datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=datetime.timezone.utc)
+        return (now - dt).total_seconds() / 3600.0
+    except Exception:
+        return None
+
+
+def build_pool(all_items, seen_keys, now):
+    """Assemble the rolling today-pool from every harvested item.
+
+    - keeps items from the last POOL_WINDOW_H hours (undated treated fresh)
+    - tiers by source value and caps each tier so no feed floods the pool
+    - returns the pool sorted tier-then-recency, capped at POOL_MAX
+    """
+    per_tier = {1: [], 2: [], 3: []}
+    for it in all_items:
+        key = hashlib.sha1((it["title"] + it["link"]).encode()).hexdigest()
+        if key in seen_keys:
+            continue
+        age = item_age_hours(it, now)
+        if age is not None and age > POOL_WINDOW_H:
+            continue
+        tier = source_tier(it.get("source", ""))
+        per_tier[tier].append((age if age is not None else POOL_WINDOW_H, it))
+    kept = []
+    for tier in (1, 2, 3):
+        lst = per_tier[tier]
+        lst.sort(key=lambda x: x[0])  # youngest first
+        kept.extend(it for _, it in lst[:TIER_CAPS[tier]])
+    kept.sort(key=lambda it: (source_tier(it.get("source", "")),
+                              item_age_hours(it, now) or POOL_WINDOW_H))
+    return kept[:POOL_MAX]
+
+
 def themes_of(item):
     text = (item["title"] + " " + item["summary"]).lower()
     return [t for t, kws in THEMES.items() if any(k in text for k in kws)]
 
 
 def main():
+    now = datetime.datetime.now(datetime.timezone.utc)
     seen = set(json.loads(SEEN.read_text())) if SEEN.exists() else set()
-    new_items = []
+
+    # 1. harvest EVERYTHING from all channels (no seen-filter yet — the pool
+    #    is rebuilt from the full harvest each cycle, then filtered)
+    all_items = []
     for source, url in FEEDS.items():
         try:
             for it in parse_rss(fetch(url)):
-                key = hashlib.sha1((it["title"] + it["link"]).encode()).hexdigest()
-                if key in seen or not it["title"]:
+                if not it["title"]:
                     continue
-                seen.add(key)
                 it["source"] = source
                 it["themes"] = themes_of(it)
-                new_items.append(it)
+                all_items.append(it)
         except Exception as e:
             print(f"[warn] {source}: {e}")
 
     for it in fetch_email_items():
-        key = hashlib.sha1((it["title"] + it["link"]).encode()).hexdigest()
-        if key in seen or not it["title"]:
-            continue
-        seen.add(key)
-        it["themes"] = themes_of(it)
-        new_items.append(it)
+        if it["title"]:
+            it["themes"] = themes_of(it)
+            all_items.append(it)
 
     # priority order: feeds/email (1) -> social inbox (2) -> instapaper (3, delta-only)
     for it in fetch_x_items() + fetch_social_inbox_items() + fetch_instapaper_items():
-        key = hashlib.sha1((it["title"] + it["link"]).encode()).hexdigest()
-        if key in seen or not it["title"]:
-            continue
-        seen.add(key)
-        it["themes"] = themes_of(it)
-        new_items.append(it)
+        if it["title"]:
+            it["themes"] = themes_of(it)
+            all_items.append(it)
 
-    # keep only the last 7 days of candidates for the digest
-    out = {"generated_at": datetime.datetime.utcnow().isoformat() + "Z",
-           "count": len(new_items), "items": new_items}
+    # 2. build the rolling today-pool: drop items already processed (seen),
+    #    keep the last POOL_WINDOW_H hours, tier-cap each source class
+    pool = build_pool(all_items, seen, now)
+
+    # 3. mark pool items as seen so they are never re-harvested as "new"
+    for it in pool:
+        seen.add(hashlib.sha1((it["title"] + it["link"]).encode()).hexdigest())
+
+    out = {"generated_at": now.isoformat(),
+           "count": len(pool), "items": pool,
+           "window_hours": POOL_WINDOW_H, "harvested": len(all_items)}
     CANDIDATES.write_text(json.dumps(out, indent=2))
     SEEN.write_text(json.dumps(sorted(seen)))
-    by_theme = {}
-    for it in new_items:
-        for t in it["themes"] or ["uncategorized"]:
-            by_theme.setdefault(t, []).append(it["title"])
-    print(f"collected {len(new_items)} new items")
-    for t, titles in sorted(by_theme.items()):
-        print(f"\n== {t} ({len(titles)}) ==")
-        for title in titles[:10]:
-            print(f"  - {title}")
+
+    by_tier = {}
+    for it in pool:
+        by_tier.setdefault(source_tier(it.get("source", "")), []).append(it)
+    print(f"harvested {len(all_items)} items; pool {len(pool)} "
+          f"(tier1={len(by_tier.get(1, []))} tier2={len(by_tier.get(2, []))} "
+          f"tier3={len(by_tier.get(3, []))})")
+    for tier in (1, 2, 3):
+        items = by_tier.get(tier, [])
+        if not items:
+            continue
+        print(f"\n== tier {tier} ({len(items)}) ==")
+        for it in items[:12]:
+            print(f"  - [{it.get('source','?')}] {it['title'][:70]}")
 
 
 if __name__ == "__main__":
