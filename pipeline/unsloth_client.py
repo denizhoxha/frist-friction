@@ -22,6 +22,7 @@ PERSONA_SCOUT = "first-friction-scout"
 PERSONA_CORRELATOR = "first-friction-correlator"
 PERSONA_EDITOR = "first-friction-editor"
 PERSONA_WRITER = "first-friction-writer"
+PERSONA_CORRELATIONS_WRITER = "first-friction-correlations-writer"
 
 # the First Friction project in Unsloth Studio — control room for the
 # pipeline; research threads are bound to it so runs are visible there

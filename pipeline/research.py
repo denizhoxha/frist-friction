@@ -258,16 +258,23 @@ def stage_correlator(research, ledger):
     return data
 
 
-def stage_judge(markdown_text, out, ledger, max_tokens=4096):
+def stage_judge(markdown_text, out, ledger, max_tokens=4096, tier="free"):
     """Stage 4: the Editor judges the WRITTEN dispatch, not just the verdict.
 
     The writer persona produced the prose; the editor decides whether it is
-    worth publishing as written. Scores news/receipts/correlation/value/
-    freshness and STYLE (0-2 each); publishes only at 8/10+. May demand
-    specific fixes. Unparseable = reject (strict)."""
+    worth publishing as written. Scores the 7 axes (0-2 each); publishes only
+    at 12/14+. tier="paid" tells the judge to score 'value' as
+    worth-paying-for. Unparseable = reject (strict)."""
     judge = uc.persona_description(uc.PERSONA_EDITOR)
+    tier_line = ""
+    if tier == "paid":
+        tier_line = ("\nTIER: paid (Correlations). Score the 'value' axis as "
+                     "worth-paying-for: original connection across sources, "
+                     "methodology depth, archive value. Publish threshold "
+                     "unchanged (12/14).\n")
     user = (f"Proposed dispatch (written draft, markdown):\n\n{markdown_text[:16000]}\n\n"
-            f"Past dispatches (story ledger):\n{ledger_summary(ledger)}\n\n"
+            f"Past dispatches (story ledger):\n{ledger_summary(ledger)}\n"
+            f"{tier_line}\n"
             "Judge this dispatch AS WRITTEN. Output only the JSON described "
             "in your instructions.")
     reply = uc.chat(judge, user, max_tokens=max_tokens)

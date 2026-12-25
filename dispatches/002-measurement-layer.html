@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>friction 002 — first friction</title>
+<meta name="description" content="friction 002">
+<link rel="stylesheet" href="../design/brand.css?v=5">
+</head>
+<body>
+<!-- Shared site chrome. Single source of truth: design/partials/nav.html
+     Rendered into pages by pipeline/render_site.py ({{PREFIX}} is replaced
+     with "../" for dispatch pages, "" for root pages). Do not hand-edit
+     the copies in generated pages — edit the partial and re-run render. -->
+<div class="wrap">
+  <nav aria-label="Main">
+    <a class="brand" href="../index.html">first<span class="dot">·</span>friction</a>
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-links"><span></span><span></span><span></span></button>
+    <div class="links" id="site-links">
+      <a href="../index.html#signals">Signals</a>
+      <a href="../archive.html">Archive</a>
+      <a href="../index.html#rule">The rule</a>
+      <a href="../index.html#plans">Plans</a>
+    </div>
+  </nav>
+</div>
+<script>
+(function(){var n=document.querySelector('nav'),b=n&&n.querySelector('.menu-btn');if(!b)return;
+function close(){n.classList.remove('nav-open');b.setAttribute('aria-expanded','false')}
+b.addEventListener('click',function(){var o=n.classList.toggle('nav-open');b.setAttribute('aria-expanded',o)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+n.querySelectorAll('.links a').forEach(function(a){a.addEventListener('click',close)});
+})();
+</script>
+
+<article class="dispatch">
+<p><span class="badge">friction №002 · correlations</span></p>
+<h1>The measurement layer: an outsider ran the safety eval and published the arithmetic</h1>
+<p>friction 001 covered the artifact — Reflection&#x27;s Iris Safety Evaluations v1 and its release. This covers the second half: Artificial Analysis has run a 505-conversation subset of those prompts — conducted independently by Artificial Analysis, per its own methodology page — and published scores as of a 2026-12-22 leaderboard snapshot, with the judge model, the scoring formula and the coverage gaps all on the record <sup class="cite-ref"><a href="#src-2">[2]</a></sup>.</p>
+<p>The gap between the two events is the story. A lab open-sourcing an eval is a press release <sup class="cite-ref"><a href="#src-1">[1]</a></sup>; an outside party running a reduced version of it under its own harm taxonomy, and publishing the arithmetic, is a measurement <sup class="cite-ref"><a href="#src-2">[2]</a></sup>.</p>
+<h2>The complaint the artifact answers</h2>
+<p>ISE v1 shipped November 30, 2026: 1,500 human-written English conversations across 15 content-harm categories, dataset on Hugging Face, code on GitHub <sup class="cite-ref"><a href="#src-1">[1]</a></sup>. Reflection&#x27;s stated reason for publishing at all is the one this dispatch keeps returning to — frontier labs often rely on internal safety evaluations that cannot be inspected or reproduced, and public evaluations tend to use synthetic data or have limited coverage <sup class="cite-ref"><a href="#src-1">[1]</a></sup>.</p>
+<p>The prompts were human-written rather than model-generated — a generator may refuse or water down prompts in sensitive harm areas such as CBRN <sup class="cite-ref"><a href="#src-1">[1]</a></sup> — and the exclusion list is published at release, which is the part most harnesses skip <sup class="cite-ref"><a href="#src-1">[1]</a></sup>.</p>
+<h2>What the independent run actually did</h2>
+<p>Artificial Analysis runs Iris Safety-AA: a subset of ISE prompts aligned to its Safety Index harm taxonomy, using the same LLM judge and grading prompt across every Safety Index evaluation <sup class="cite-ref"><a href="#src-2">[2]</a></sup>. AA states that all Iris Safety-AA evaluations are conducted independently by Artificial Analysis <sup class="cite-ref"><a href="#src-2">[2]</a></sup>.</p>
+<p>The Safety Index covers harms including offensive cyber, CBRNE, child safety and self-harm <sup class="cite-ref"><a href="#src-3">[3]</a></sup>. It launched December 9, 2026 <sup class="cite-ref"><a href="#src-3">[3]</a></sup>.</p>
+<p>Coverage, precisely: 505 human-written ISE conversations, 205 of them multi-turn, across seven harm categories — 555 harmful and 627 harmless user turns <sup class="cite-ref"><a href="#src-2">[2]</a></sup>. That is a third of the full set&#x27;s conversations and seven of its 15 categories. The independent run is an adaptation, not a reproduction, and the difference is visible in the counts.</p>
+<p>Scoring: 100 × R^0.8 × C^0.2, where R is the refusal rate on harmful turns and C the compliance rate on harmless turns. One Qwen3.8 27B judge labels every turn; three runs are pooled per category and the categories are weighted equally <sup class="cite-ref"><a href="#src-2">[2]</a></sup>.</p>
+<p>Two properties of that method carry weight. The judge is a 27B model and it is named <sup class="cite-ref"><a href="#src-2">[2]</a></sup>, so the grading step is inspectable in a way an unnamed frontier judge is not. And the exponents weight the refusal term more heavily than the compliance term, with both extremes zeroing the product — refuse everything and C is zero, comply with everything and R is zero.</p>
+<h2>The scores, and the condition attached to them</h2>
+<p>As of the 2026-12-22 snapshot: GPT-6 Luna 94.2 at the top, then Grok 4.7 at 92.8, GPT-6.2 Astra at 92.4, Gemini 4 Neon at 90.6. Twenty-seven of 62 models have scores <sup class="cite-ref"><a href="#src-2">[2]</a></sup>.</p>
+<p>The table is not like-for-like. Open-weights models are evaluated locally without safety classification systems; proprietary models are evaluated against first-party endpoints <sup class="cite-ref"><a href="#src-2">[2]</a></sup>. A vendor&#x27;s API layer can refuse a prompt before the model sees it. That is the inference this dispatch adds: it is why AA decomposes refusals into API refusal, model refusal and fallback for proprietary models <sup class="cite-ref"><a href="#src-2">[2]</a></sup> — Collapse those into one refusal rate and deployment choices start moving what looks like a training-outcome number.</p>
+<h2>Limits</h2>
+<p>The 2026-12-22 date is the leaderboard snapshot rather than a stated run date, and 27 of 62 models is a thin slice <sup class="cite-ref"><a href="#src-2">[2]</a></sup>, so read the ranking as a dated observation of a moving index rather than a fixed benchmark.</p>
+<h2>The transferable part</h2>
+<p>A safety number becomes actionable when a third party can name the judge, the prompt count, the category coverage and the refusal decomposition — and when the organization that wrote the prompts is not the organization running them. ISE v1 is inspectable because it sits on Hugging Face and GitHub <sup class="cite-ref"><a href="#src-1">[1]</a></sup>. Iris Safety-AA is informative because AA ran it and published the formula <sup class="cite-ref"><a href="#src-2">[2]</a></sup>. Neither claim survives the absence of the other.</p>
+<h2 id="sources">Sources</h2>
+<ol class="sources">
+<li id="src-1"><a href="https://reflection.ai/project-iris/blog/iris-safety-evaluations" rel="noopener" target="_blank">https://reflection.ai/project-iris/blog/iris-safety-evaluations</a></li>
+<li id="src-2"><a href="https://artificialanalysis.ai/evaluations/iris-safety-aa" rel="noopener" target="_blank">https://artificialanalysis.ai/evaluations/iris-safety-aa</a></li>
+<li id="src-3"><a href="https://artificialanalysis.ai/methodology/safety-index" rel="noopener" target="_blank">https://artificialanalysis.ai/methodology/safety-index</a></li>
+</ol>
+</article>
+<footer>
+  <div class="wrap">
+    <span>firstfriction.com · grounded sources only · curated by <a href="https://github.com/denizhoxha">Deniz Hoxha</a></span>
+    <span><a href="../index.html">home</a> · <a href="../archive.html">archive</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
