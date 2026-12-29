@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amazon opened its catalog to an outside agent — and kept the checkout — first friction</title>
+<meta name="description" content="Amazon opened its catalog to an outside agent — and kept the checkout">
+<link rel="stylesheet" href="../design/brand.css?v=5">
+</head>
+<body>
+<!-- Shared site chrome. Single source of truth: design/partials/nav.html
+     Rendered into pages by pipeline/render_site.py ({{PREFIX}} is replaced
+     with "../" for dispatch pages, "" for root pages). Do not hand-edit
+     the copies in generated pages — edit the partial and re-run render. -->
+<div class="wrap">
+  <nav aria-label="Main">
+    <a class="brand" href="../index.html">first<span class="dot">·</span>friction</a>
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-links"><span></span><span></span><span></span></button>
+    <div class="links" id="site-links">
+      <a href="../index.html#signals">Signals</a>
+      <a href="../archive.html">Archive</a>
+      <a href="../index.html#rule">The rule</a>
+      <a href="../index.html#plans">Plans</a>
+    </div>
+  </nav>
+</div>
+<script>
+(function(){var n=document.querySelector('nav'),b=n&&n.querySelector('.menu-btn');if(!b)return;
+function close(){n.classList.remove('nav-open');b.setAttribute('aria-expanded','false')}
+b.addEventListener('click',function(){var o=n.classList.toggle('nav-open');b.setAttribute('aria-expanded',o)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+n.querySelectorAll('.links a').forEach(function(a){a.addEventListener('click',close)});
+})();
+</script>
+
+<article class="dispatch">
+<p><span class="badge">signals</span><span class="published-at"> · published 2026-12-26 17:31 UTC</span></p>
+<h1>Amazon opened its catalog to an outside agent — and kept the checkout</h1>
+<p>On December 21, 2026 Amazon announced that Instinct users in the U.S. — Instinct being a third-party personal assistant you message like a contact — can get shopping recommendations from Amazon&#x27;s store inside iMessage and RCS, the texting apps on iPhone and Android. Users set nothing up and link no Amazon account: they follow a link out of the Instinct conversation into Alexa for Shopping, Amazon&#x27;s merged shopping assistant, on Amazon&#x27;s website or app, and complete the purchase while logged into their own Amazon account. Amazon says the experience &quot;works through agent-to-agent conversation and is enabled by Amazon&#x27;s Shopping Model Context Protocol (MCP)&quot; — MCP being the open standard that lets an AI model reach out and call external tools and data; think of it as a USB port for agents <sup class="cite-ref"><a href="#src-1">[1]</a></sup>.</p>
+<blockquote>Amazon adopted the transport and stopped at the door. The outside agent gets recommendations and a hyperlink; the order is placed on Amazon&#x27;s surface, under Amazon&#x27;s login, with Amazon&#x27;s data.</blockquote>
+<p>The competing architecture is already written down. The Agentic Commerce Protocol (ACP) is an open, Apache 2.0-licensed standard for programmatic commerce between buyers, AI agents and businesses, under which the business remains merchant of record — the entity legally responsible for the sale — and keeps control over which products can be sold and how orders are fulfilled <sup class="cite-ref"><a href="#src-2">[2]</a></sup>. ACP defines an &quot;agentic checkout&quot; building block that creates, updates and completes checkout sessions with cart management, and speaks both MCP and REST, the ordinary request-and-response style web services use <sup class="cite-ref"><a href="#src-3">[3]</a></sup>. OpenAI&#x27;s implementation spec goes further: with ChatGPT Wallet the customer reviews and approves the purchase inside ChatGPT while the merchant&#x27;s checkout processes the payment, and Wallet works with existing checkout pages and payment forms with no Wallet-specific integration <sup class="cite-ref"><a href="#src-4">[4]</a></sup>.</p>
+<blockquote>set those against Amazon&#x27;s link-out. Under ACP an agent can hold the cart and hand over a payment credential; under Amazon&#x27;s design the agent is a referral. Same phrase — &quot;agentic commerce&quot; — two different owners of the order.</blockquote>
+<p>That rival standard is not yet a floor anyone can stand on. Instant Checkout in ChatGPT is open only to approved partners, and the ACP specification is maintained by OpenAI and Stripe and is still in beta <sup class="cite-ref"><a href="#src-5">[5]</a></sup>.</p>
+<blockquote>a beta spec behind an approved-partner gate is not neutral ground. That vacuum is exactly where Amazon&#x27;s move lands — Amazon does not have to win a standards fight it declined to join.</blockquote>
+<p>Coverage framed this as a first: GeekWire called it Amazon&#x27;s &quot;first known deal with an outside AI shopping agent&quot; <sup class="cite-ref"><a href="#src-6">[6]</a></sup>. The partner&#x27;s framing came from Instinct founder Noah Shinn: &quot;Our job isn&#x27;t to sell people more things—it&#x27;s to help them find the right things&quot; <sup class="cite-ref"><a href="#src-1">[1]</a></sup>.</p>
+<blockquote>that quote is the tell, not the reassurance. The partner&#x27;s stated job is finding the right thing; Amazon&#x27;s structural job is ensuring the right thing gets bought where the account, the ads and the fulfillment already sit.</blockquote>
+<p>Alexa for Shopping is consolidation rather than a new bet: Amazon merged Rufus, its in-app shopping assistant, and Alexa+, its consumer AI assistant, into one assistant on the Shopping app and website, announced May 13, 2026 <sup class="cite-ref"><a href="#src-7">[7]</a></sup>. The category behind it is not speculative — Amazon&#x27;s AWS engineering blog reported more than 250 million customers used Rufus in 2025, with monthly users up 140% and interactions up 210% year over year <sup class="cite-ref"><a href="#src-8">[8]</a></sup>.</p>
+<p>Outward, AWS is selling the same capability to other retailers through its Agentic Shopping Assistant, which gained seven new features in September 2026 <sup class="cite-ref"><a href="#src-9">[9]</a></sup>. Underneath, the AWS MCP Server reached general availability on May 6, 2026 as a managed server giving AI agents secure, auditable access to AWS services over MCP <sup class="cite-ref"><a href="#src-10">[10]</a></sup>.</p>
+<blockquote>Amazon wants to be the infrastructure other people&#x27;s agents run on, and the merchant of record for its own catalog. Those are one strategy, not two — let agents reach the catalog, never the order.</blockquote>
+<blockquote>watch for the moment the hyperlink becomes an API call. If Amazon ever lets an outside agent complete an order instead of pointing at one, the structure has changed; if it doesn&#x27;t, every &quot;agentic shopping&quot; integration built on this pattern is a referral link with better branding.</blockquote>
+<h2 id="sources">Sources</h2>
+<ol class="sources">
+<li id="src-1"><a href="https://www.aboutamazon.com/news/retail/amazon-instinct-alexa-for-shopping" rel="noopener" target="_blank">https://www.aboutamazon.com/news/retail/amazon-instinct-alexa-for-shopping</a></li>
+<li id="src-2"><a href="https://www.agenticcommerce.dev/" rel="noopener" target="_blank">https://www.agenticcommerce.dev/</a></li>
+<li id="src-3"><a href="https://docs.stripe.com/agentic-commerce/protocols/acp" rel="noopener" target="_blank">https://docs.stripe.com/agentic-commerce/protocols/acp</a></li>
+<li id="src-4"><a href="https://developers.openai.com/commerce/specs/checkout" rel="noopener" target="_blank">https://developers.openai.com/commerce/specs/checkout</a></li>
+<li id="src-5"><a href="https://github.com/agentic-commerce-protocol/agentic-commerce-protocol" rel="noopener" target="_blank">https://github.com/agentic-commerce-protocol/agentic-commerce-protocol</a></li>
+<li id="src-6"><a href="https://www.geekwire.com/2026/amazon-strikes-ai-shopping-deal-with-instinct-keeps-the-checkout/" rel="noopener" target="_blank">https://www.geekwire.com/2026/amazon-strikes-ai-shopping-deal-with-instinct-keeps-the-checkout/</a></li>
+<li id="src-7"><a href="https://www.aboutamazon.com/news/retail/alexa-for-shopping-ai-assistant" rel="noopener" target="_blank">https://www.aboutamazon.com/news/retail/alexa-for-shopping-ai-assistant</a></li>
+<li id="src-8"><a href="https://aws.amazon.com/blogs/machine-learning/how-rufus-scales-conversational-shopping-experiences-to-millions-of-amazon-customers-with-amazon-bedrock/" rel="noopener" target="_blank">https://aws.amazon.com/blogs/machine-learning/how-rufus-scales-conversational-shopping-experiences-to-millions-of-amazon-customers-with-amazon-bedrock/</a></li>
+<li id="src-9"><a href="https://aws.amazon.com/blogs/industries/introducing-seven-new-features-of-the-agentic-shopping-assistant-on-aws/" rel="noopener" target="_blank">https://aws.amazon.com/blogs/industries/introducing-seven-new-features-of-the-agentic-shopping-assistant-on-aws/</a></li>
+<li id="src-10"><a href="https://aws.amazon.com/about-aws/whats-new/2026/05/aws-mcp-server/" rel="noopener" target="_blank">https://aws.amazon.com/about-aws/whats-new/2026/05/aws-mcp-server/</a></li>
+</ol>
+</article>
+<footer>
+  <div class="wrap">
+    <span>firstfriction.com · grounded sources only · curated by <a href="https://github.com/denizhoxha">Deniz Hoxha</a></span>
+    <span><a href="../index.html">home</a> · <a href="../archive.html">archive</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

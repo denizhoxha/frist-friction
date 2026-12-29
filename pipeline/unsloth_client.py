@@ -144,3 +144,27 @@ def research_approve(run_id, plan_revision, plan_hash):
 
 def research_cancel(run_id):
     return call("POST", f"/api/chat/research-runs/{run_id}/cancel")
+
+
+def thread_text(thread_id):
+    """Longest assistant text in a thread. The research run's `report` field
+    can be truncated at the model output limit while the thread message holds
+    the full composed report — this recovers it."""
+    st, data = call("GET", f"/api/chat/threads/{thread_id}/messages")
+    if st != 200 or not isinstance(data, dict):
+        return ""
+    best = ""
+    for m in data.get("messages") or []:
+        if m.get("role") != "assistant":
+            continue
+        content = m.get("content")
+        if isinstance(content, str):
+            if len(content) > len(best):
+                best = content
+        elif isinstance(content, list):
+            for part in content:
+                if isinstance(part, dict) and part.get("type") == "text":
+                    t = part.get("text") or ""
+                    if len(t) > len(best):
+                        best = t
+    return best

@@ -61,11 +61,32 @@ reader already knows the headline; the value is the connection they did not
 see. A quiet week with no popular story is also fine — then connect dots
 across the background instead.
 
-You are given the current signal pool as SEEDS only. Your job:
+You are given the current signal pool as SEEDS only — and the seeds now
+include WORLD-NEWS wires (BBC World, Al Jazeera, France24, DW World)
+sitting beside the AI signals. Your job:
+0. BEAT THE DAY FIRST. Before correlating anything, sweep today's world
+   news like a reporter on assignment: what happened in the last 24-48h in
+   war/geopolitics, trade and sanctions, chip supply and export controls,
+   energy and compute infrastructure, money and markets. Read the wires in
+   the seeds AND search for primary/original reporting on anything with
+   cross-domain reach. A war, a sanctions package, an export-control rule,
+   a submarine cable cut, an election — these are the raw material of a
+   Correlations piece. Breadth first: scan wide, THEN go deep on the one
+   thread that connects.
 1. Take the seeds that hint at a cross-domain connection — or ignore them all.
 2. Research WIDER: follow the supply chains, pricing, policy and security
    threads the seeds imply, using primary sources (vendor pages, government
    data, original reporting, academic work). Newsletters/social are leads.
+   For world-news claims, cite the original reporting or the official
+   document (government statement, filing, wire service) — never a
+   newsletter's retelling.
+   SOURCE SELECTION — the lab-owned rule (hard): when a signal is about a
+   lab's own model, product, release or conduct, the lab's own page IS the
+   primary source and is sufficient by itself — go find it before citing
+   press coverage of the same event, and never discard a signal for lack of
+   secondary coverage when the vendor announcement exists. Third-party
+   claims about the lab (allegations, market impact) still need their own
+   sources.
 3. Decide whether the threads connect into ONE evidenced thesis. Causal links
    must be sourced; if A->B is your inference, say so explicitly.
 4. If nothing connects honestly, verdict none. Do not manufacture a story.
@@ -73,10 +94,17 @@ You are given the current signal pool as SEEDS only. Your job:
 Rules:
 - Only claim what a source you actually fetched supports. Every fact gets a URL.
 - Prefer 6-10 sources examined hard over 30 skimmed.
-Return JSON: {"picked": [str, ...], "discarded": [{"signal": str, "why": str}],
-"verdict": "story"|"none", "title": str, "thesis": str,
+- OUTPUT ORDER IS A HARD REQUIREMENT: begin your reply with the JSON verdict
+  object, THEN the prose analysis. The JSON is the machine-readable contract;
+  prose that follows it is for humans. If you run out of room, the prose is
+  what gets lost — never the verdict.
+Return JSON FIRST, as the very first thing in your reply:
+{"verdict": "story"|"none", "title": str, "thesis": str,
 "reason_if_none": str|null, "findings": [{"claim": str, "url": str}],
-"connects": [str, ...]}"""
+"picked": [str, ...], "discarded": [{"signal": str, "why": str}],
+"connects": [str, ...]}
+After the JSON, write the full prose analysis (cherry-picks, validation,
+corroboration, reasoning)."""
 
 RESEARCH_INSTRUCTIONS = """You are the research engine for first-friction, a
 grounded AI-signals newsletter. You are given today's signal pool (vendor
@@ -91,19 +119,47 @@ Your job has two parts:
    Say explicitly which pool items you discarded and why.
 
 2. VALIDATE + CORRELATE. For the cherry-picked signals, verify against
-   primary sources (vendor pages, original reporting — newsletters and social
-   posts are leads, never receipts) and decide whether they connect into a
+   sources — vendor pages and original reporting first; personal blogs,
+   domain experts and influencers are legitimate sources when they carry real
+   analysis — and decide whether they connect into a
    real thesis. Correlation over aggregation: connect disconnected signals
    into ONE story, or honestly conclude there is none.
+
+SOURCE SELECTION — the lab-owned rule (hard):
+- When a signal is ABOUT a lab's own model, product, release, research, or
+  conduct, that lab's own page (openai.com, anthropic.com, blog.google,
+  deepmind.google, openai.com/safety-alignment, help center, changelog) IS
+  the primary source and is sufficient by itself. It is self-authenticating:
+  the lab stating a fact about its own model needs no press corroboration.
+- Never discard a signal, and never downgrade a finding to "secondary press
+  only", when the lab's own announcement exists and is reachable — go find
+  it (vendor news RSS, the vendor domain, SOURCES.md registry) before using
+  AP/NPR/CNBC/TechCrunch coverage of the same event.
+- Independent press is corroboration and context, never a precondition for
+  a claim about the lab's own doings. Third-party claims ABOUT the lab
+  (allegations, accusations, market impact) still need their own sources.
 
 Rules:
 - Only claim what a source you actually fetched supports. Every fact gets a URL.
 - Decide honestly: if the picked signals do not connect, verdict none with a
   one-line reason. Do not manufacture a story.
-Return JSON: {"picked": [str, ...], "discarded": [{"signal": str, "why": str}],
-"verdict": "story"|"none", "title": str, "thesis": str,
+- NARROW-BEFORE-WIDE (point 2): the dispatch that publishes is ONE claim-chain
+  — a single thesis each finding supports, every link evidenced. If the
+  cherry-picked signals do not collapse into ONE such chain, do NOT stack two
+  stories under one title (the editor rejects stacking): pick the single
+  strongest finding with a lab-owned URL and scope the thesis to just that.
+  A narrow, heavily-sourced piece beats an ambitious two-pillar one every time.
+- OUTPUT ORDER IS A HARD REQUIREMENT: begin your reply with the JSON verdict
+  object, THEN the prose analysis. The JSON is the machine-readable contract;
+  prose that follows it is for humans. If you run out of room, the prose is
+  what gets lost — never the verdict.
+Return JSON FIRST, as the very first thing in your reply:
+{"verdict": "story"|"none", "title": str, "thesis": str,
 "reason_if_none": str|null, "findings": [{"claim": str, "url": str}],
-"connects": [str, ...]}"""
+"picked": [str, ...], "discarded": [{"signal": str, "why": str}],
+"connects": [str, ...]}
+After the JSON, write the full prose analysis (cherry-picks, validation,
+corroboration, reasoning)."""
 
 
 def log(msg):
@@ -123,9 +179,13 @@ def ledger_summary(ledger):
     if not stories:
         return "(no dispatches yet — this would be the first story)"
     lines = []
-    for s in stories[-8:]:
+    # ALL published stories, chronologically — dedup memory must not be
+    # truncated. The old [-8:] slice plus a missing date key (always None)
+    # is why the same DeepMind story was labelled NEW five days running.
+    for s in stories:
+        date = s.get("published") or s.get("date") or "undated"
         lines.append(f"- dispatch {s.get('dispatch')}: {s.get('title')} "
-                     f"[{s.get('kind', 'new')}] ({s.get('date')})")
+                     f"[{s.get('kind', 'new')}] ({date})")
     return "\n".join(lines)
 
 
@@ -185,13 +245,35 @@ def extract_json(text):
     return salvaged if salvaged else None
 
 
-def stage_scout(cands, ledger):
+def stage_scout(cands, ledger, con=None):
     """Stage 1: label today's pool NEW/UPDATE/EXTENSION/SKIP against the ledger.
 
     The pool is the rolling today-window (collect.py tiers + caps it), so the
-    scout sees the whole day's worth of signal, not just the last 2h batch."""
+    scout sees the whole day's worth of signal, not just the last 2h batch.
+
+    Rejected stories get a retry-with-fixes state: signals that fed an editor
+    reject in the last ~48h are NOT silently skipped as 'unchanged' — they are
+    kept actionable with the reject reason attached, so the research stage can
+    re-attempt the story with the fixes in hand instead of the pool starving
+    while a near-miss sits in limbo."""
+    rejects = db.recent_rejects(con, limit=6) if con else []
+    reject_block = ""
+    if rejects:
+        rlines = []
+        for rj in rejects:
+            sigs = ", ".join(rj.get("signals") or []) or "(signals unknown)"
+            title = rj.get("title", "?")
+            rlines.append(
+                f"- REJECTED \"\"{title}\"\" "
+                f"({rj.get('score')}/14, {str(rj.get('created_at', ''))[:10]}): "
+                f"{(rj.get('reason') or '')[:160]}\n  drew from: {sigs}")
+        reject_block = ("\nRecent editor rejects (retry-with-fixes state — "
+                        "signals that fed these are actionable again, do not "
+                        "skip them as unchanged; a retry only proceeds with a "
+                        "real fix or delta):\n" + "\n".join(rlines) + "\n")
     scout = uc.persona_description(uc.PERSONA_SCOUT)
-    user = (f"Past dispatches (story ledger):\n{ledger_summary(ledger)}\n\n"
+    user = (f"Past dispatches (story ledger):\n{ledger_summary(ledger)}\n"
+            f"{reject_block}\n"
             f"Today's signal pool:\n{signals_block(cands)}\n\n"
             "Label each signal. Output JSON: "
             '{"labels": [{"signal": str, "verdict": "NEW"|"UPDATE"|'
@@ -208,6 +290,21 @@ def stage_scout(cands, ledger):
             keep.append(lab.get("signal", ""))
         else:
             dropped.append(lab.get("signal", ""))
+    # belt-and-braces: a signal that fed a recent reject is never dropped,
+    # even if the scout skipped it — the retry decision belongs to research,
+    # not to a dedup label
+    if rejects:
+        rejected_signals = {s for rj in rejects for s in (rj.get("signals") or [])}
+        pool_titles = {it.get("title", "") for it in cands.get("items", [])}
+        revived = [s for s in dropped
+                   if any(rs in s or s in rs for rs in rejected_signals)
+                   and s in pool_titles]
+        if revived:
+            for s in revived:
+                dropped.remove(s)
+                keep.append(s)
+            log(f"scout: revived {len(revived)} signal(s) that fed a recent "
+                f"reject (retry-with-fixes)")
     log(f"scout: {len(keep)} actionable, {len(dropped)} skipped as unchanged")
     return keep, dropped
 
@@ -220,25 +317,51 @@ def stage_research(signals, cands, tier="free"):
     kept = [it for it in cands.get("items", [])
             if it.get("title") in kept_titles] or cands.get("items", [])
     lines = [f"- {it.get('title')} [{it.get('source')}]" for it in kept[:60]]
+    # The research-run API hard-caps `question` at 2000 chars (422
+    # string_too_long beyond that). The full seed list still reaches the
+    # model as the thread message (add_message has no such cap); only the
+    # API field is truncated, with a marker so nothing is silently lost.
+    QUESTION_MAX = 2000
+    question_full = None
     if tier == "paid":
-        question = ("These are today's seeds (deduped, tier-capped). They are "
+        q_header = ("These are today's seeds (deduped, tier-capped). They are "
                     "NOT the story — they are starting points for cross-domain "
-                    "connections. Research wider per your instructions and "
-                    "decide whether distant forces connect into one evidenced "
-                    "thesis. Follow the JSON format in your instructions.\n\n"
-                    + "\n".join(lines))
+                    "connections. The seeds include world-news wires beside "
+                    "the AI signals: beat the day first (scan today's war, "
+                    "trade, sanctions, chip-supply and energy news), then "
+                    "research wider per your instructions and decide whether "
+                    "distant forces connect into one evidenced thesis. "
+                    "Follow the JSON format in your instructions.\n\n")
         instructions = CORRELATIONS_INSTRUCTIONS
     else:
-        question = ("Here is today's signal pool (already deduped and tier-capped). "
+        q_header = ("Here is today's signal pool (already deduped and tier-capped). "
                     "Cherry-pick the 6-10 that carry value, discard the routine, "
                     "then validate your picks against primary sources and decide "
                     "whether they connect into a real story. Follow the JSON "
-                    "format in your instructions.\n\n" + "\n".join(lines))
+                    "format in your instructions.\n\n")
         instructions = RESEARCH_INSTRUCTIONS
+    question_full = q_header + "\n".join(lines)
+    if len(question_full) > QUESTION_MAX:
+        # truncate whole seed lines, newest-first order is already set by the
+        # pool sort; append a marker so the cut is visible in the thread
+        budget = QUESTION_MAX - len(q_header) - 60
+        cut, used = [], 0
+        for ln in lines:
+            if used + len(ln) + 1 > budget:
+                break
+            cut.append(ln)
+            used += len(ln) + 1
+        question = (q_header + "\n".join(cut)
+                    + f"\n- … ({len(lines) - len(cut)} more seeds omitted "
+                      "for the API field; the full list is in the thread "
+                      "message)")
+    else:
+        question = question_full
 
     thread_id = f"{THREAD_ID_PREFIX}{time.strftime('%Y%m%d-%H%M', time.gmtime())}"
     uc.ensure_thread(thread_id, "first-friction research")
-    mid = uc.add_message(thread_id, "user", question)
+    # the thread message carries the FULL question (no 2000-char cap there)
+    mid = uc.add_message(thread_id, "user", question_full or question)
     st, run = uc.research_run(question, instructions, thread_id, mid,
                               budgets={"maxSteps": 14, "maxSources": 30})
     if st != 202 or not isinstance(run, dict):
@@ -261,6 +384,18 @@ def stage_research(signals, cands, tier="free"):
             approved = st2 == 200
             log(f"plan approved: {approved}")
         elif status in ("complete", "completed"):
+            # the run's `report` field can be truncated at the model output
+            # limit while the thread message holds the full composed report.
+            # When the report looks incomplete, recover it from the thread.
+            rep = d.get("report") or ""
+            if isinstance(rep, list):
+                rep = "\n".join(str(x) for x in rep)
+            if "Incomplete report" in rep or "output limit" in rep:
+                full = uc.thread_text(d.get("threadId") or thread_id)
+                if full:
+                    log(f"report truncated in run ({len(rep)} chars); "
+                        f"recovered {len(full)} chars from the thread")
+                    d["report"] = full
             return d
         elif status in ("failed", "error", "cancelled"):
             raise uc.UnslothError(
@@ -309,8 +444,8 @@ def stage_judge(markdown_text, out, ledger, max_tokens=4096, tier="free"):
     """Stage 4: the Editor judges the WRITTEN dispatch, not just the verdict.
 
     The writer persona produced the prose; the editor decides whether it is
-    worth publishing as written. Scores the 8 axes (0-2 each); publishes only
-    at 14/16+. tier="paid" tells the judge to score 'value' as
+    worth publishing as written. Scores the 7 axes (0-2 each); publishes only
+    at 12/14+. tier="paid" tells the judge to score 'value' as
     worth-paying-for. Unparseable = reject (strict)."""
     judge = uc.persona_description(uc.PERSONA_EDITOR)
     tier_line = ""
@@ -319,7 +454,7 @@ def stage_judge(markdown_text, out, ledger, max_tokens=4096, tier="free"):
                      "worth-paying-for: an original connection across distant "
                      "domains (technology, economics, geopolitics), not a "
                      "recap of recent news. Publish threshold unchanged "
-                     "(14/16).\n")
+                     "(12/14).\n")
     user = (f"Proposed dispatch (written draft, markdown):\n\n{markdown_text[:16000]}\n\n"
             f"Past dispatches (story ledger):\n{ledger_summary(ledger)}\n"
             f"{tier_line}\n"
@@ -350,7 +485,7 @@ def main():
     ledger = db.ledger(con)
 
     try:
-        signals, dropped = stage_scout(cands, ledger)
+        signals, dropped = stage_scout(cands, ledger, con=con)
         db.finish_run(con, run_id, scout_keep=len(signals))
         if not signals:
             log("scout: everything is unchanged; no story this cycle")

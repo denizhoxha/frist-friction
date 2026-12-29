@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepMind made &quot;don&#x27;t help break encryption&quot; a model-level rule. The carve-out list is the product. — first friction</title>
+<meta name="description" content="DeepMind made &quot;don&#x27;t help break encryption&quot; a model-level rule. The carve-out list is the product.">
+<link rel="stylesheet" href="../design/brand.css?v=5">
+</head>
+<body>
+<!-- Shared site chrome. Single source of truth: design/partials/nav.html
+     Rendered into pages by pipeline/render_site.py ({{PREFIX}} is replaced
+     with "../" for dispatch pages, "" for root pages). Do not hand-edit
+     the copies in generated pages — edit the partial and re-run render. -->
+<div class="wrap">
+  <nav aria-label="Main">
+    <a class="brand" href="../index.html">first<span class="dot">·</span>friction</a>
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-links"><span></span><span></span><span></span></button>
+    <div class="links" id="site-links">
+      <a href="../index.html#signals">Signals</a>
+      <a href="../archive.html">Archive</a>
+      <a href="../index.html#rule">The rule</a>
+      <a href="../index.html#plans">Plans</a>
+    </div>
+  </nav>
+</div>
+<script>
+(function(){var n=document.querySelector('nav'),b=n&&n.querySelector('.menu-btn');if(!b)return;
+function close(){n.classList.remove('nav-open');b.setAttribute('aria-expanded','false')}
+b.addEventListener('click',function(){var o=n.classList.toggle('nav-open');b.setAttribute('aria-expanded',o)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+n.querySelectorAll('.links a').forEach(function(a){a.addEventListener('click',close)});
+})();
+</script>
+
+<article class="dispatch">
+<p><span class="badge">signals</span><span class="published-at"> · published 2026-12-29 07:15 UTC</span></p>
+<h1>DeepMind made &quot;don&#x27;t help break encryption&quot; a model-level rule. The carve-out list is the product.</h1>
+<p>Google DeepMind published &quot;Dedicated cryptanalysis safeguards for Gemini&quot; on December 27, 2026, announcing safeguards rolling out on its latest Gemini models, which it names as Carbon and Neon <sup class="cite-ref"><a href="#src-1">[1]</a></sup>.</p>
+<p>Cryptanalysis — the work of finding exploitable flaws in encryption — has been pulled out of the general cyber-misuse category and given a rule of its own: DeepMind says it will update its Generative AI Prohibited Use Policy to state explicitly that using its models to reduce the security of widely used cryptography is prohibited <sup class="cite-ref"><a href="#src-1">[1]</a></sup>. The prohibition covers three distinct things: breaking widely used cryptographic schemes; weakening the hardness assumptions — the math problems assumed too expensive to solve — that modern encryption rests on; and narrowing the gap between computational complexity classes, the categories that sort problems by how their difficulty grows, in ways that bear on cryptography <sup class="cite-ref"><a href="#src-1">[1]</a></sup>.</p>
+<blockquote>A policy page tells you what a lab forbids. A model-level safeguard tells you what the model will actually do. Moving cryptanalysis from the first to the second is the substantive change, because the second fires whether or not the developer read the policy.</blockquote>
+<p>The timing is not abstract. DeepMind ties the move to a December 2 advisory from the NSA, CISA, and the Office of the National Cyber Director urging accelerated post-quantum migration — replacing today&#x27;s public-key encryption with standards designed to survive a quantum computer — and says it joined seven other AI labs and internet companies in a pledge supporting that transition <sup class="cite-ref"><a href="#src-1">[1]</a></sup>. Its own risk framing is blunt: &quot;the use of AI in cryptanalysis is rapidly accelerating the risk of breaking widely used cryptography&quot; <sup class="cite-ref"><a href="#src-1">[1]</a></sup>.</p>
+<p>The part developers should read twice is the carve-out list. Porting code to post-quantum cryptography, securing software with cryptographic libraries, running security reviews, rewriting parts of a system for stronger security, and performing defensive security operations are all stated as still supported <sup class="cite-ref"><a href="#src-1">[1]</a></sup>. On the research side, educational and textbook study of cryptography and cryptanalysis algorithms is carved out, along with generating and checking mathematical proofs — DeepMind points to its AlphaProof Code work formally verifying the Signal protocol, meaning mathematically proving properties of the code rather than just testing it <sup class="cite-ref"><a href="#src-1">[1]</a></sup>.</p>
+<blockquote>This is a boundary drawn for a working population, not a press release. The carve-outs map onto what a security engineer does across an ordinary week — migrate, review, harden, verify — which means DeepMind has decided the useful form of cryptanalysis is defensive and the prohibited form is offensive.</blockquote>
+<p>DeepMind expects the guardrails to affect &quot;a limited number of very specific requests&quot; <sup class="cite-ref"><a href="#src-1">[1]</a></sup>, and it concedes the harder half: AI-based guardrails for dual-use work &quot;can occasionally result in unnecessary refusals,&quot; and the company says it is refining them to reduce false positives — legitimate requests wrongly turned down <sup class="cite-ref"><a href="#src-1">[1]</a></sup>.</p>
+<p>Independent work suggests the underlying concern is not hypothetical. A November 2026 preprint on the IACR archive, the cryptography research community&#x27;s own repository, reports that LLM agents — AI models that can take multi-step actions on their own — &quot;have begun uncovering genuine flaws in public competitions&quot; in cryptography, while noting that general-purpose coding agents remain brittle at cryptanalysis <sup class="cite-ref"><a href="#src-2">[2]</a></sup>. A separate paper on arXiv proposes &quot;Post-AI Cryptography,&quot; a research paradigm for systems built on the assumption that adversaries will use AI to discover, optimize, and operationalize cryptanalytic methods <sup class="cite-ref"><a href="#src-3">[3]</a></sup>.</p>
+<blockquote>Those two findings pull in opposite directions and both are true — agents find real flaws, and they are still bad at this. That is precisely the profile that produces a refusal-heavy guardrail: the capability is real enough to regulate, and noisy enough to misfire.</blockquote>
+<blockquote>Plan for the false positives, not the prohibition. If your product touches cryptography at all — a post-quantum migration, a library integration, a security review, a proof — expect Gemini to refuse legitimate requests, and build a retry-and-escalate path instead of assuming the carve-outs get recognized on the first attempt. Two things are worth watching: whether DeepMind publishes any capability benchmark defining what &quot;breaking widely used cryptography&quot; means in practice, and whether the carve-out list survives contact with a real classifier. The first does not exist today, and its absence is what makes the second unpredictable.</blockquote>
+<h2 id="sources">Sources</h2>
+<ol class="sources">
+<li id="src-1"><a href="https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/" rel="noopener" target="_blank">https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/</a></li>
+<li id="src-2"><a href="https://eprint.iacr.org/2026/3050" rel="noopener" target="_blank">https://eprint.iacr.org/2026/3050</a></li>
+<li id="src-3"><a href="https://arxiv.org/pdf/2612.00760v1" rel="noopener" target="_blank">https://arxiv.org/pdf/2612.00760v1</a></li>
+</ol>
+</article>
+<footer>
+  <div class="wrap">
+    <span>firstfriction.com · grounded sources only · curated by <a href="https://github.com/denizhoxha">Deniz Hoxha</a></span>
+    <span><a href="../index.html">home</a> · <a href="../archive.html">archive</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

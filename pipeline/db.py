@@ -73,6 +73,18 @@ CREATE TABLE IF NOT EXISTS runs (
   error       TEXT
 );
 
+CREATE TABLE IF NOT EXISTS rejected_stories (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  title       TEXT NOT NULL,
+  tier        TEXT NOT NULL DEFAULT 'free',
+  score       INTEGER,
+  reason      TEXT NOT NULL DEFAULT '',
+  fixes       TEXT NOT NULL DEFAULT '[]',
+  draft_path  TEXT,                  -- content/rejected/NNN-slug.md (survives)
+  signals     TEXT NOT NULL DEFAULT '[]',  -- pool titles this story drew from
+  created_at  TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS judge_rounds (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   run_id      INTEGER REFERENCES runs(id),
@@ -92,6 +104,11 @@ def connect():
     con = sqlite3.connect(DB)
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
+    # idempotent migration: release tracking (Buttondown draft state)
+    cols = {r["name"] for r in con.execute("PRAGMA table_info(stories)")}
+    if "released_at" not in cols:
+        con.execute("ALTER TABLE stories ADD COLUMN released_at TEXT")
+        con.commit()
     return con
 
 
@@ -171,9 +188,9 @@ def ledger(con):
     rows = con.execute("""
         SELECT num, title, slug, kind, continues, tier, story_key AS story,
                summary AS story_summary, key_claims, sources, score, verdict,
-               published
+               published, released_at, created_at
         FROM stories WHERE verdict='published' AND num IS NOT NULL
-        ORDER BY num""").fetchall()
+        ORDER BY created_at""").fetchall()
     stories = []
     for r in rows:
         stories.append({
@@ -182,7 +199,10 @@ def ledger(con):
             "story": r["story"], "story_summary": r["story_summary"],
             "key_claims": json.loads(r["key_claims"]),
             "sources": json.loads(r["sources"]), "score": r["score"],
-            "published": r["published"],
+            # a real date for the dedup memory: published, else release, else
+            # row creation (the old rows had published=NULL everywhere)
+            "published": (r["published"] or (r["released_at"] or "")[:10]
+                          or (r["created_at"] or "")[:10]),
         })
     return {"stories": stories}
 
@@ -222,6 +242,35 @@ def add_judge_round(con, run_id, score, verdict, reason="", axes=None, fixes=Non
         datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         score, verdict, reason, json.dumps(axes or {}), json.dumps(fixes or [])))
     con.commit()
+
+
+def add_rejected_story(con, *, title, tier="free", score=None, reason="",
+                       fixes=None, draft_path=None, signals=None):
+    con.execute("""
+        INSERT INTO rejected_stories (title, tier, score, reason, fixes,
+                                      draft_path, signals, created_at)
+        VALUES (?,?,?,?,?,?,?,?)""", (
+        title, tier, score, reason[:600], json.dumps(fixes or []),
+        draft_path, json.dumps(signals or []),
+        datetime.datetime.now(datetime.timezone.utc)
+        .isoformat(timespec="seconds")))
+    con.commit()
+
+
+def recent_rejects(con, limit=5):
+    """Recent editor rejects with their fixes — fed forward as writer
+    constraints and scout retry context. Newest first."""
+    rows = con.execute("""
+        SELECT title, tier, score, reason, fixes, draft_path, signals,
+               created_at
+        FROM rejected_stories ORDER BY id DESC LIMIT ?""", (limit,)).fetchall()
+    out = []
+    for r in rows:
+        d = dict(r)
+        d["fixes"] = json.loads(d["fixes"] or "[]")
+        d["signals"] = json.loads(d["signals"] or "[]")
+        out.append(d)
+    return out
 
 
 def stats():

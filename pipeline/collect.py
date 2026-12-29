@@ -1,10 +1,18 @@
 #!/usr/bin/env python3
-"""first-friction collector
-Pulls public signals (RSS + arXiv), dedupes against previously seen items,
-clusters by keyword, and emits a candidate digest for human review.
-No social logins: only public feeds and APIs.
+"""first-friction collector — registry-driven harvest.
+
+Browses the blog/news INDEX pages registered in SOURCES.md (the registry of
+places) instead of waiting on RSS feeds to stay alive: lab indexes (rss +
+plain-HTTP page parsers), plus the allowlisted email channel, social-inbox
+leads, and the Instapaper delta. Dedupes against the signals DB, builds the
+rolling pool, and exports the derived candidate digest.
+
+Browser-only rows in SOURCES.md (x.ai, Z.ai) are skipped here — they cannot
+run unattended. One dead index must never kill the cycle: every fetch/parse
+failure prints a [warn] line and the cycle continues.
 """
-import json, hashlib, re, datetime, pathlib, urllib.request, xml.etree.ElementTree as ET
+import gzip, html as html_mod, json, hashlib, re, datetime, pathlib
+import urllib.request, xml.etree.ElementTree as ET
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -15,18 +23,64 @@ CANDIDATES = DATA / "candidates.json"   # derived export for the persona prompts
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import db
 
-FEEDS = {
-    "HuggingFace Blog": "https://huggingface.co/blog/feed.xml",
-    "Google AI Blog": "https://blog.google/technology/ai/rss/",
-    "OpenAI News": "https://openai.com/news/rss.xml",
-    "Simon Willison": "https://simonwillison.net/atom/everything/",
-    "Import AI": "https://importai.substack.com/feed",
-    "The Gradient": "https://thegradient.pub/rss/",
-    "arXiv cs.AI (new)": "https://rss.arxiv.org/rss/cs.AI",
-    "arXiv cs.CL (new)": "https://rss.arxiv.org/rss/cs.CL",
-    "MIT Tech Review AI": "https://www.technologyreview.com/topic/artificial-intelligence/feed",
-    "VentureBeat AI": "https://venturebeat.com/category/ai/feed/",
-}
+# --- registry-driven harvest (SOURCES.md is the source of truth) ----------
+# Every machine-harvestable row of the SOURCES.md registry (rss + page
+# methods). `browser` rows (x.ai, Z.ai) are NOT here — they need a real
+# browser and cannot run unattended. Simon Willison is harvested via the
+# atom feed the registry marks as an alternative working path.
+# parser: "rss" | "anthropic_page" | "mistral_page" | "epoch_page" |
+#         "generic_page" (generic_page takes path_prefixes/date_pos config)
+INDEX_SOURCES = [
+    {"name": "OpenAI News", "url": "https://openai.com/news/rss.xml",
+     "method": "rss", "parser": "rss"},
+    {"name": "Anthropic News", "url": "https://www.anthropic.com/news",
+     "method": "page", "parser": "anthropic_page"},
+    {"name": "Google DeepMind", "url": "https://deepmind.google/blog/rss.xml",
+     "method": "rss", "parser": "rss"},  # gzip-only feed
+    {"name": "Google AI Blog",
+     "url": "https://blog.google/innovation-and-ai/technology/ai/rss/",
+     "method": "rss", "parser": "rss"},
+    {"name": "Hugging Face Blog", "url": "https://huggingface.co/blog/feed.xml",
+     "method": "rss", "parser": "rss"},
+    {"name": "Mistral AI News", "url": "https://mistral.ai/news",
+     "method": "page", "parser": "mistral_page"},
+    {"name": "Meta AI Blog", "url": "https://ai.meta.com/blog/",
+     "method": "page", "parser": "generic_page", "weak": True,
+     "path_prefixes": ("/blog/",), "date_pos": "before"},
+    {"name": "Figure", "url": "https://www.figure.ai/news",
+     "method": "page", "parser": "generic_page",
+     "path_prefixes": ("/news/",), "date_pos": "after"},
+    {"name": "Thinking Machines", "url": "https://thinkingmachines.ai/news/",
+     "method": "page", "parser": "generic_page",
+     "path_prefixes": ("/news/",), "date_pos": "before"},
+    {"name": "Epoch AI", "url": "https://epoch.ai/blog",
+     "method": "page", "parser": "epoch_page"},
+    {"name": "AAIF News", "url": "https://aaif.io/news",
+     "method": "page", "parser": "aaif_page"},
+    {"name": "AGNTCY Blog", "url": "https://blogs.agntcy.org/feed.xml",
+     "method": "rss", "parser": "rss"},
+    # world-news wires — breadth seeds for the PAID Correlations tier
+    # (wars, sanctions, chip-export politics, energy). Verified 2026-12-29:
+    # all four serve plain HTTP; Guardian 403s and is excluded. Tier-2 capped
+    # so they can never flood the pool; the free tier ignores them as story
+    # material (lab-owned rule) — they exist for cross-domain correlation.
+    {"name": "BBC World", "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+     "method": "rss", "parser": "rss"},
+    {"name": "Al Jazeera", "url": "https://www.aljazeera.com/xml/rss/all.xml",
+     "method": "rss", "parser": "rss"},
+    {"name": "France24", "url": "https://www.france24.com/en/rss",
+     "method": "rss", "parser": "rss"},
+    {"name": "DW World", "url": "https://rss.dw.com/xml/rss-en-world",
+     "method": "rss", "parser": "rss"},
+    {"name": "Simon Willison", "url": "https://simonwillison.net/atom/everything/",
+     "method": "rss", "parser": "rss"},
+    # tier-3 firehose (kept from the old feed set; arXiv's RSS channel is
+    # currently quiet — an empty parse is a no-op, never a crash)
+    {"name": "arXiv cs.AI (new)", "url": "https://rss.arxiv.org/rss/cs.AI",
+     "method": "rss", "parser": "rss"},
+    {"name": "arXiv cs.CL (new)", "url": "https://rss.arxiv.org/rss/cs.CL",
+     "method": "rss", "parser": "rss"},
+]
 
 # Email source (issue #10): only allowlisted public newsletter senders.
 # Privacy rule: nothing outside this allowlist is ever read or published.
@@ -210,10 +264,29 @@ THEMES = {
 }
 
 
-def fetch(url, timeout=20):
-    req = urllib.request.Request(url, headers={"User-Agent": "first-friction-collector/0.1"})
+# Real browser UA + gzip: several indexes (DeepMind feed, Anthropic, Mistral)
+# serve compressed or bot-check non-browser agents.
+BROWSER_UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+              "AppleWebKit/537.36 (KHTML, like Gecko) "
+              "Chrome/126.0.0.0 Safari/537.36")
+
+def fetch(url, timeout=30):
+    """Fetch bytes with a browser UA; transparently decode gzip/deflate."""
+    req = urllib.request.Request(url, headers={
+        "User-Agent": BROWSER_UA,
+        "Accept": ("text/html,application/xhtml+xml,application/xml,"
+                   "application/rss+xml,application/atom+xml,*/*;q=0.8"),
+        "Accept-Language": "en-US,en;q=0.9",
+        "Accept-Encoding": "gzip"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+        data = r.read()
+        enc = (r.headers.get("Content-Encoding") or "").lower()
+    if "gzip" in enc:
+        data = gzip.decompress(data)
+    elif "deflate" in enc:
+        import zlib
+        data = zlib.decompress(data, -zlib.MAX_WBITS)
+    return data
 
 
 def parse_rss(data):
@@ -243,25 +316,265 @@ def parse_rss(data):
     return items
 
 
+# --- page parsers for the registry's `page` indexes -----------------------
+
+MONTHS = ("January|February|March|April|May|June|July|August|September|"
+          "October|November|December")
+MONTHS_ABBR = ("Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec")
+MONTH_DATE_RE = re.compile(rf"({MONTHS}|{MONTHS_ABBR})\.? \d{{1,2}}, \d{{4}}")
+ISO_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+# Anthropic news index: category slugs that are navigation, not posts.
+ANTHROPIC_CATEGORY_SLUGS = {
+    "announcements", "features", "safeguards", "security",
+    "partnerships", "policy", "product",
+}
+
+def parse_anthropic_page(data):
+    """<li class="bxgyUW_row"> rows -> {title, link, published}.
+
+    Each row carries <time>DATE</time> and a title anchor
+    <a class="bxgyUW_title-link" href="/news/slug">...<h3>TITLE</h3></a>.
+    Category rows (/news/<slug>) are excluded."""
+    base = "https://www.anthropic.com"
+    items, seen = [], set()
+    text = data.decode("utf-8", "ignore")
+    for row in re.findall(r'<li class="bxgyUW_row[^"]*"[^>]*>(.*?)</li>',
+                          text, re.S):
+        am = re.search(r'<a[^>]*href="(/news/[^"]+)"', row)
+        if not am:
+            continue
+        href = am.group(1)
+        slug = href.rstrip("/").rsplit("/", 1)[-1]
+        if slug in ANTHROPIC_CATEGORY_SLUGS or href in seen:
+            continue
+        h3 = re.search(r"<h3[^>]*>(.*?)</h3>", row, re.S)
+        title = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", h3.group(1))).strip() \
+            if h3 else ""
+        if not title:
+            continue
+        tm = re.search(r"<time[^>]*>([^<]+)</time>", row)
+        seen.add(href)
+        items.append({"title": title, "link": base + href, "summary": "",
+                      "published": tm.group(1).strip() if tm else ""})
+    return items
+
+
+# Mistral news index: anchors /news/slug/ whose text runs
+# "<Category> <Title> <description...> <Month D, YYYY> By <author>".
+MISTRAL_CATEGORIES = {"Research", "Product", "Company", "Engineering",
+                      "Solutions"}
+
+def parse_mistral_page(data):
+    """Title from anchor text (minus leading category), date from the
+    trailing 'Month D, YYYY' in the same anchor block. Dedupes by href,
+    preferring the dated list card over search-suggestion repeats."""
+    base = "https://mistral.ai"
+    best = {}
+    text = data.decode("utf-8", "ignore")
+    for m in re.finditer(r'<a[^>]*href="(/news/[^"]+)"[^>]*>(.*?)</a>',
+                         text, re.S):
+        href, inner = m.group(1), m.group(2)
+        if href.rstrip("/") == "/news/rss":
+            continue
+        title = re.sub(r"\s+", " ",
+                       re.sub(r"<[^>]+>", " ", inner)).strip()
+        if not title:
+            continue
+        dm = MONTH_DATE_RE.search(title)
+        published = ""
+        if dm:
+            published = dm.group(0)
+            title = title[:dm.start()].strip()
+        words = title.split(" ", 1)
+        if words and words[0] in MISTRAL_CATEGORIES:
+            title = words[1] if len(words) > 1 else ""
+        title = title.strip(" .:-\u2014")
+        if len(title) < 3:
+            continue
+        prev = best.get(href)
+        if prev is None or (published and not prev["published"]):
+            best[href] = {"title": title[:160], "link": base + href,
+                          "summary": "", "published": published}
+    return list(best.values())
+
+
+def parse_epoch_page(data):
+    """Epoch AI embeds its post list as JSON in the blog page:
+    {"url":[0,"/data-insights/..."],"title":[0,"..."],"date":[3,"ISO"],
+     "description":[0,"..."]}. Parse that; anchors alone carry no titles."""
+    base = "https://epoch.ai"
+    text = html_mod.unescape(data.decode("utf-8", "ignore"))
+    pat = re.compile(
+        r'"url":\[0,"(/data-insights/[^"]+)"\],"title":\[0,"(.*?)"\],'
+        r'"date":\[3,"([^"]+)"\]'
+        r'(?:,"updateDate":\[[^\]]*\],"type":\[0,"[^"]*"\],'
+        r'"description":\[0,"(.*?)"\])?')
+    items, seen = [], set()
+    for m in pat.finditer(text):
+        href, title, published, description = m.groups()
+        if href in seen or not title:
+            continue
+        seen.add(href)
+        items.append({"title": title[:160], "link": base + href,
+                      "summary": (description or "")[:200],
+                      "published": published})
+    return items
+
+
+def parse_aaif_page(data):
+    """AAIF (Agentic AI Foundation) news index: the page embeds its post list
+    as escaped JSON in a Next.js flight script — items carry _type,
+    category, entryType, publishedAt, redirectLink, slug, summary and a
+    thumbnail object whose title is the human headline. Extract those; the
+    visible anchors are image cards with no text."""
+    text = data.decode("utf-8", "ignore")
+    pat = re.compile(
+        r'\\"entryType\\":\\"(\w+)\\",\\"featured\\":\w+,'
+        r'\\"publishedAt\\":\\"([\d-]+)\\",\\"redirectLink\\":(null|\\"[^\\"]*\\"),'
+        r'\\"slug\\":\\"([^\\"]+)\\",\\"summary\\":\\"([^\\"]*)\\",'
+        r'\\"thumbnail\\":\{.*?\\"title\\":\\"([^\\"]+)\\"',
+        re.S)
+    items, seen = [], set()
+    for entry_type, published, redirect, slug, summary, title in pat.findall(text):
+        if slug in seen or not title:
+            continue
+        seen.add(slug)
+        link = f"https://aaif.io/news/{slug}"
+        if redirect != "null":
+            link = redirect[2:-2]  # strip the escaped quotes
+        items.append({"title": title[:160], "link": link,
+                      "summary": summary[:400], "published": published})
+    return items
+
+
+def parse_generic_page(data, base_url, path_prefixes=("/news/",),
+                      exclude=(), date_pos="before"):
+    """Generic index-page parser: <a href> anchors whose href matches one of
+    the site's post path prefixes, with a date string inside the anchor text
+    (or just after it). Nav/category links are skipped by the prefix filter.
+    date_pos: 'before' = title precedes the date (TM style),
+              'after'  = title follows the date (Figure style)."""
+    base = re.match(r"https?://[^/]+", base_url).group(0)  # origin only
+    text = data.decode("utf-8", "ignore")
+    best = {}
+    for m in re.finditer(r'<a[^>]*href="([^"]+)"[^>]*>(.*?)</a>', text, re.S):
+        href, inner = m.group(1), m.group(2)
+        # normalize to a root-relative path; absolute links must be same-site
+        path = href
+        if href.startswith(("http://", "https://")):
+            hm = re.match(r"https?://([^/]+)(/[^?#]*)?", href)
+            if not hm or hm.group(1) != re.match(
+                    r"https?://([^/]+)", base_url).group(1):
+                continue
+            path = hm.group(2) or "/"
+        rel = None
+        for p in path_prefixes:
+            if path.startswith(p):
+                rel = p
+                break
+        if rel is None or any(x in href for x in exclude):
+            continue
+        # skip self-referential section/nav links (the section home itself,
+        # e.g. /news/, or /news/news/ under /news/)
+        tail = path[len(rel):].strip("/")
+        section = rel.strip("/").split("/")[0]
+        if path.rstrip("/") == rel.rstrip("/") or tail == section:
+            continue
+        title = re.sub(r"\s+", " ",
+                       re.sub(r"<[^>]+>", " ", inner)).strip()
+        if not title:
+            continue
+        published = ""
+        dm = MONTH_DATE_RE.search(title) or \
+            re.search(ISO_DATE_RE, title)
+        if dm:
+            published = dm.group(0)
+            title = (title[dm.end():] if date_pos == "after"
+                     else title[:dm.start()]).strip(" .:,-\u2014")
+        else:
+            # nearby-date fallback: a date string just after the anchor
+            window = re.sub(r"<[^>]+>", " ", text[m.end():m.end() + 400])
+            dm2 = MONTH_DATE_RE.search(window) or ISO_DATE_RE.search(window)
+            if dm2:
+                published = dm2.group(0)
+        title = title.strip()
+        if len(title) < 3:
+            continue
+        link = href if href.startswith("http") else base + path
+        prev = best.get(link)
+        if prev is None or len(title) > len(prev["title"]):
+            best[link] = {"title": title[:160], "link": link,
+                          "summary": "", "published": published}
+    return list(best.values())
+
+
+def harvest_index_sources():
+    """Browse every registry index; one failure never kills the cycle."""
+    items = []
+    for src in INDEX_SOURCES:
+        try:
+            data = fetch(src["url"])
+            parser = src["parser"]
+            if parser == "rss":
+                parsed = parse_rss(data)
+            elif parser == "anthropic_page":
+                parsed = parse_anthropic_page(data)
+            elif parser == "mistral_page":
+                parsed = parse_mistral_page(data)
+            elif parser == "epoch_page":
+                parsed = parse_epoch_page(data)
+            elif parser == "aaif_page":
+                parsed = parse_aaif_page(data)
+            else:  # generic_page
+                parsed = parse_generic_page(
+                    data, src["url"],
+                    path_prefixes=tuple(src.get("path_prefixes", ("/news/",))),
+                    date_pos=src.get("date_pos", "before"))
+            n = 0
+            for it in parsed:
+                if not it.get("title"):
+                    continue
+                it["source"] = src["name"]
+                it["themes"] = themes_of(it)
+                items.append(it)
+                n += 1
+            print(f"[harvest] {src['name']} ({src['method']}): {n} items")
+            if n == 0:
+                print(f"[warn] {src['name']}: parsed 0 items from index"
+                      + (" (weak index — see SOURCES.md)"
+                         if src.get("weak") else ""))
+        except Exception as e:
+            print(f"[warn] {src['name']}: {e}")
+    return items
+
+
 # --- source tiering & pool strategy -------------------------------------
-# The 2h cycle must NOT publish "whatever arrived in the last 2 hours".
-# It maintains a ROLLING TODAY POOL: everything worth considering from the
-# last ~24h, tiered by signal value, so the research/correlator stages can
+# The cycle must NOT publish "whatever arrived in the last 2 hours".
+# It maintains a ROLLING POOL: everything worth considering from the last
+# POOL_WINDOW_H hours, tiered by signal value, so research/correlator can
 # cherry-pick the 6-10 that actually carry a story. One source can never
-# flood the pool (arXiv caps low; vendor/news feeds cap moderate).
+# flood the pool (per-tier caps).
 
 SOURCE_TIER = {
-    # tier 1: primary vendor announcements & original reporting — the receipts
-    "OpenAI News": 1, "Google AI Blog": 1, "HuggingFace Blog": 1,
-    "MIT Tech Review AI": 1, "VentureBeat AI": 1,
-    # tier 2: curated human signal (newsletters, social inbox, reading list)
-    "email": 2, "social": 2, "x": 2, "instapaper": 2,
-    "Simon Willison": 2, "Import AI": 2, "The Gradient": 2,
+    # tier 1: lab blogs — the primary vendor announcements (SOURCES.md)
+    "OpenAI News": 1, "Anthropic News": 1, "Google DeepMind": 1,
+    "Google AI Blog": 1, "Hugging Face Blog": 1, "Mistral AI News": 1,
+    "Meta AI Blog": 1, "Figure": 1, "Thinking Machines": 1, "Epoch AI": 1,
+    # tier 2: curated human signal (newsletters, social inbox, reading list,
+    # Simon Willison)
+    "email": 2, "x-public": 2, "x-inbox": 2, "linkedin-inbox": 2,
+    "instapaper": 2, "Simon Willison": 2,
     # tier 3: firehose — only the very strongest papers make the pool
     "arXiv cs.AI (new)": 3, "arXiv cs.CL (new)": 3,
+    # world-news wires: tier-2 (breadth seeds for paid correlations),
+    # tightly capped so they never crowd out AI signal
+    "BBC World": 2, "Al Jazeera": 2, "France24": 2, "DW World": 2,
 }
 TIER_CAPS = {1: 40, 2: 40, 3: 12}   # max items kept per tier in the pool
-POOL_WINDOW_H = 26                  # rolling "today" window (hours)
+WORLD_CAP = 8                       # max world-news items in the pool
+WORLD_SOURCES = {"BBC World", "Al Jazeera", "France24", "DW World"}
+POOL_WINDOW_H = 72                  # rolling window (labs post weekly)
 POOL_MAX = 60                       # hard ceiling on the working pool
 
 
@@ -270,7 +583,10 @@ def source_tier(source):
 
 
 def item_age_hours(it, now):
-    """Age in hours from the item's published date; None if unparseable."""
+    """Age in hours from the item's published date; None if unparseable.
+
+    Handles RFC-822 feed dates, ISO timestamps, and the page-parser formats
+    ('Dec 21, 2026', 'December 17, 2026')."""
     s = (it.get("published") or "").strip()
     if not s:
         return None
@@ -288,11 +604,19 @@ def item_age_hours(it, now):
             dt = dt.replace(tzinfo=datetime.timezone.utc)
         return (now - dt).total_seconds() / 3600.0
     except Exception:
-        return None
+        pass
+    for fmt in ("%b %d, %Y", "%B %d, %Y", "%b. %d, %Y"):
+        try:
+            dt = datetime.datetime.strptime(s, fmt)
+            dt = dt.replace(tzinfo=datetime.timezone.utc)
+            return (now - dt).total_seconds() / 3600.0
+        except ValueError:
+            continue
+    return None
 
 
 def build_pool(all_items, seen_keys, now):
-    """Assemble the rolling today-pool from every harvested item.
+    """Assemble the rolling pool from every harvested item.
 
     - keeps items from the last POOL_WINDOW_H hours (undated treated fresh)
     - tiers by source value and caps each tier so no feed floods the pool
@@ -317,6 +641,12 @@ def build_pool(all_items, seen_keys, now):
         lst = per_tier[tier]
         lst.sort(key=lambda x: x[0])  # youngest first
         kept.extend(it for _, it in lst[:TIER_CAPS[tier]])
+    # cap world-news wires separately so breadth seeds can't crowd out
+    # AI signal inside the tier-2 cap
+    world = [it for it in kept if it.get("source") in WORLD_SOURCES]
+    if len(world) > WORLD_CAP:
+        drop = {id(it) for it in world[WORLD_CAP:]}
+        kept = [it for it in kept if id(it) not in drop]
     kept.sort(key=lambda it: (source_tier(it.get("source", "")),
                               item_age_hours(it, now) or POOL_WINDOW_H))
     return kept[:POOL_MAX]
@@ -338,23 +668,16 @@ def main():
     # 1. harvest EVERYTHING from all channels (no seen-filter yet — the pool
     #    is rebuilt from the full harvest each cycle, then filtered)
     all_items = []
-    for source, url in FEEDS.items():
-        try:
-            for it in parse_rss(fetch(url)):
-                if not it["title"]:
-                    continue
-                it["source"] = source
-                it["themes"] = themes_of(it)
-                all_items.append(it)
-        except Exception as e:
-            print(f"[warn] {source}: {e}")
+
+    # registry index pages (SOURCES.md): rss + page parsers, browser rows skipped
+    all_items.extend(harvest_index_sources())
 
     for it in fetch_email_items():
         if it["title"]:
             it["themes"] = themes_of(it)
             all_items.append(it)
 
-    # priority order: feeds/email (1) -> social inbox (2) -> instapaper (3, delta-only)
+    # priority order: feeds/indexes (1) -> social inbox (2) -> instapaper (3, delta-only)
     for it in fetch_x_items() + fetch_social_inbox_items() + fetch_instapaper_items():
         if it["title"]:
             it["themes"] = themes_of(it)
@@ -363,7 +686,7 @@ def main():
     # 2. record EVERY harvested item in the signals table (dedup memory)
     db.upsert_signals(con, all_items, now_iso, harvested=True)
 
-    # 3. build the rolling today-pool: drop items already in the pool, keep
+    # 3. build the rolling pool: drop items already in the pool, keep
     #    the last POOL_WINDOW_H hours, tier-cap each source class
     pool = build_pool(all_items, seen, now)
 

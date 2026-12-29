@@ -1,5 +1,5 @@
 ---
-dispatch: friction 002
+dispatch: friction 001
 tier: paid
 status: draft
 story_kind: continue

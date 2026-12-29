@@ -96,7 +96,15 @@ def render(md_path):
     out = []
     for ln in text.split("\n"):
         if ln.startswith("> "):
-            out.append(f"<blockquote>{inline(ln[2:])}</blockquote>")
+            body_ln = ln[2:]
+            # the blockquote styling (orange rule + italic) already signals
+            # "this is the newsletter's judgment" — the literal "Judgment:"
+            # label is stripped from reader copy (it stays in the markdown
+            # where the grounding gate requires it)
+            body_ln = re.sub(
+                r"^Judgment(?:, not sourced fact)?\s*[:\u2014]\s*", "",
+                body_ln)
+            out.append(f"<blockquote>{inline(body_ln)}</blockquote>")
         elif ln.startswith("## "):
             out.append(f"<h2>{inline(ln[3:])}</h2>")
         elif ln.startswith("# "):
@@ -121,9 +129,14 @@ def render(md_path):
             title = re.sub(r"^Dispatch #\d+ — \w+: ", "", ln[2:].strip())
             break
     body = "\n".join(out)
-    # dispatch header: tier badge only (no series number — Deniz removed it)
+    # dispatch header: tier badge + the publish timestamp (from the db's
+    # stories.released_at — the .md front matter only has the draft date).
+    # Deniz asked to see exactly WHEN each dispatch happened.
     tier_badge = "correlations" if meta.get("tier") == "paid" else "signals"
-    body = f'<p><span class="badge">{tier_badge}</span></p>\n' + body
+    released = released_at_for(md_path)
+    stamp = (f' · published {released}' if released else "")
+    body = (f'<p><span class="badge">{tier_badge}</span>'
+            f'<span class="published-at">{H.escape(stamp)}</span></p>\n' + body)
     page = (PAGE.replace("{title}", H.escape(title)).replace("{desc}", H.escape(title))
                 .replace("{body}", body)
                 .replace("{nav}", _partial("nav.html", "../"))
@@ -159,13 +172,39 @@ def meta_of(md_path):
 def out_name(md_path):
     return md_path.stem.split("-", 1)[0] + "-" + md_path.stem.split("-", 2)[-1] + ".html"
 
+
+def released_at_for(md_path):
+    """The release timestamp for a published dispatch, from pipeline.db
+    (stories.released_at, matched on the story_key = filename stem). None
+    when the db has no row — the page then shows no timestamp."""
+    try:
+        import db
+        con = db.connect()
+        row = con.execute(
+            "SELECT released_at FROM stories WHERE story_key=? "
+            "ORDER BY id DESC LIMIT 1", (md_path.stem,)).fetchone()
+        con.close()
+        if row and row[0]:
+            return row[0][:16].replace("T", " ") + " UTC"
+    except Exception:
+        pass
+    return None
+
 def regenerate_lists(published):
     """Rewrite the dispatch grid in index.html and the rows in archive.html
     from content/published/*.md, newest first. Blocks between stable markers
     are replaced; the rest of both pages is untouched."""
     import datetime
     rows = []
-    for md in sorted(published, key=lambda m: m.stat().st_mtime, reverse=True):
+    # newest FIRST by real publish time (released_at), falling back to the
+    # draft date — file mtimes lie after a renumbering pass
+    def _sort_key(md):
+        rel = released_at_for(md)
+        if rel:
+            return rel
+        meta, _t, _s = meta_of(md)
+        return meta.get("generated") or ""
+    for md in sorted(published, key=_sort_key, reverse=True):
         meta, title, summary = meta_of(md)
         if not title:
             continue
@@ -173,6 +212,9 @@ def regenerate_lists(published):
         tier = "correlations" if meta.get("tier") == "paid" else "signals · free"
         theme = tier.split(" ·")[0]  # badge reflects tier: paid -> correlations
         date = meta.get("generated", datetime.date.today().isoformat())
+        rel = released_at_for(md)
+        if rel:
+            date = rel  # show the real publish time, not the draft date
         n_cites = len(set(re.findall(r'https?://[^\s)\]]+', md.read_text())))
         rows.append((href, title, summary, theme, tier, date, n_cites))
 

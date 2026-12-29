@@ -111,7 +111,24 @@ data/candidates.json -> content/drafts/ -> [verify gate]
 
 Every published claim must trace to a fetched source URL (or an allowlisted
 gws message-id) recorded in the draft. `verify_draft.py` enforces it
-mechanically; failing drafts are quarantined, never reviewed or published.
+mechanically with named rules (cite / judgment / dead-cite / orphan-src /
+source-list / duplicate), each printing the line, the excerpt, and a concrete
+FIX instruction so the writer LLM knows exactly what to repair. Failing
+drafts are quarantined, never reviewed or published.
+
+**Source selection — the lab-owned rule.** When a signal is about a lab's own
+model, product, release, research or conduct, the lab's own page (openai.com,
+anthropic.com, blog.google, …) IS the primary source and is sufficient by
+itself — self-authenticating, no press corroboration required. Research must
+find the vendor page before citing press coverage of the same event, and must
+not discard a signal for lack of secondary coverage when the vendor
+announcement exists. Third-party claims about the lab (allegations, market
+impact) still need their own sources.
+
+**Judgment labeling.** Interpretation is allowed only when labeled: a
+blockquote beginning `> Judgment:` (or `Judgment, not sourced fact:`). Plain
+uncited interpretation prose fails the gate — the Dec-25 quarantine of a
+15/16 editor-passed draft happened exactly this way.
 
 For newsletter items (`gws:message-id:*`), the research run reads the actual
 email body via the gws CLI (same allowlisted-public-mail path as collect.py —

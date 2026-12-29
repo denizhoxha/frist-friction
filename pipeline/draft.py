@@ -4,7 +4,7 @@
 Reads data/research-latest.json. No story verdict -> quiet no-op. A story
 verdict -> the first-friction-writer persona writes the prose (numbered
 citations, no filler), then the first-friction-editor persona judges the
-WRITTEN text: publish at >=14/16, reject is final for that cycle.
+WRITTEN text: publish at >=12/14, reject is final for that cycle.
 
 Prose is never hand-written and never template-assembled: the writer persona
 is the only authoring path (AGENTS.md).
@@ -19,11 +19,17 @@ import db
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 DRAFTS = ROOT / "content" / "drafts"
+REJECTED = ROOT / "content" / "rejected"
+REJECTED.mkdir(parents=True, exist_ok=True)
 DRAFTS.mkdir(parents=True, exist_ok=True)
 
+MAX_REVISE_ROUNDS = 2   # writer gets this many judge->revise->judge loops
 
-def build_writer_input(research, findings):
-    """Numbered findings + thesis for the writer persona."""
+
+def build_writer_input(research, findings, rejects=None):
+    """Numbered findings + thesis + recent-reject constraints for the
+    writer persona. `rejects` are recent editor rejections (with their
+    fix-lists) — the writer must not repeat their fault classes."""
     lines = []
     for i, f in enumerate(findings, 1):
         claim = (f.get("claim") or "").strip()
@@ -38,31 +44,277 @@ def build_writer_input(research, findings):
     if research.get("delta"):
         header += f"DELTA (what changed vs the prior dispatch): {research['delta']}\n"
     header += f"\nTHESIS: {research.get('thesis')}\n"
+    if rejects:
+        rlines = []
+        for rj in rejects:
+            fixes = "; ".join((rj.get("fixes") or [])[:4])
+            rlines.append(f"- REJECTED ({rj.get('score')}/14) \"{rj.get('title', '?')}\": {rj.get('reason', '')[:200]}\n  fixes: {fixes}")
+        header += ("\nRECENT EDITOR REJECTS — do not repeat these fault "
+                   "classes or re-tell these stories without a real delta:\n"
+                   + "\n".join(rlines) + "\n")
     return header + "\nFINDINGS:\n" + "\n".join(lines)
 
 
-def write_with_writer(research, findings, tier="free"):
+def build_revise_input(draft, judgment, max_fixes=3):
+    """The revision brief: the draft as written + the editor's TOP fixes.
+
+    The writer addresses every fix, keeps what works, and re-outputs the
+    complete revised dispatch markdown.
+
+    Point-1 sharpening: six competing fix demands is why revisions kept
+    missing — the model patches the cheapest fixes and the expensive axes
+    (claims/correlation) stay broken. So: rank the fixes by the
+    axes they touch, lead with the LOWEST-SCORING axes, and hand the writer
+    at most max_fixes surgical items plus the axis scoreboard."""
+    fixes = judgment.get("fixes") or []
+    axes = judgment.get("axis_scores") or {}
+    # rank axes worst-first; a fix mentioning a weak axis outranks one that
+    # doesn't (simple keyword overlap between fix text and axis name)
+    weak = sorted((a for a, v in axes.items() if v <= 1),
+                  key=lambda a: axes[a])
+
+    def fix_rank(f):
+        t = (f or "").lower()
+        return -sum(1 for a in weak if a in t or a.rstrip("s") in t)
+
+    ranked = sorted(fixes, key=fix_rank)
+    top = ranked[:max_fixes]
+    fl = "\n".join(f"{i}. {f}" for i, f in enumerate(top, 1))
+    axis_line = ""
+    if axes:
+        parts = [f"{a}={axes[a]}" for a in
+                 ("news", "correlation", "value", "freshness",
+                  "prose", "claims", "clarity") if a in axes]
+        axis_line = ("\nEDITOR AXIS SCORES (0-2 each; the weak axes are why "
+                     "this was rejected — fix those first): "
+                     + ", ".join(parts) + "\n")
+    dropped = len(fixes) - len(top)
+    dropped_line = (f"\n({dropped} further fixes exist but are secondary — "
+                    f"address the top {len(top)} above; do not let them "
+                    f"displace the weak axes.)\n" if dropped > 0 else "")
+    return (f"The Editor rejected your draft and returned these fixes:\n\n"
+            f"REASON: {judgment.get('reason', '')}\n"
+            f"{axis_line}\n"
+            f"FIXES (ranked — the first ones carry the most points):\n{fl}\n"
+            f"{dropped_line}\n"
+            f"YOUR DRAFT (revise it):\n\n{draft}\n\n"
+            f"Address EVERY fix listed above. Keep everything that works — "
+            f"this is a revision, not a rewrite. Output the complete revised "
+            f"dispatch markdown only, same format contract.")
+
+
+FORMAT_CONTRACT = """
+FORMAT CONTRACT (the mechanical gate enforces every line — violations
+quarantine the draft even if the editor scored it publishable):
+- Every sourced fact paragraph ends with its numbered citation [n].
+- YOUR OWN INTERPRETATION must be labeled: render it as a blockquote that
+  begins with \"> Judgment:\" (e.g. \"> Judgment: the title is the substance.
+  ...\" or \"> Judgment, not sourced fact: ...\"). A plain paragraph with no
+  citation FAILS the gate — there is no third option.
+- Every [n] you cite must exist in the numbered Sources list; every source
+  you list must be cited at least once. Exactly one '## Sources' heading.
+- Source selection: a lab's own page about its own model/product/release is
+  the primary source — prefer it over press coverage of the same event.
+  Personal blogs, domain experts and influencers are legitimate sources when
+  they carry real analysis — cite what supports the claim, not where it came
+  from.
+- COMPLETE THE PIECE: the draft must end with its closing paragraph and the
+  full numbered Sources list. A draft that stops mid-sentence or leaves out
+  the Sources section is rejected by the mechanical gate before the editor
+  sees it.
+"""
+
+
+def _is_truncated(md):
+    """True when the draft's last prose line has no terminal punctuation —
+    the writer hit its token budget mid-sentence. Mirrors the gate's
+    'truncated' rule in verify_draft.py."""
+    body = re.split(r"^#{1,3}\s*Sources\b", md, flags=re.M)[0]
+    lines = [ln.strip() for ln in body.splitlines()
+             if ln.strip() and not ln.strip().startswith("#")]
+    if not lines:
+        return False
+    last = lines[-1]
+    return (len(last) > 40
+            and not last.endswith((".", "!", "?", '"', "\u2019"))
+            and not last.startswith(("-", "|", ">", "1.", "*"))
+            and not re.match(r"^\d+\.\s*https?://", last))
+
+
+def complete_truncated(writer_system, md, research=None, findings=None,
+                       rejects=None, tier="free"):
+    """Fresh continuation call: hand the truncated draft back to the writer
+    in a NEW session and ask it to finish from exactly where it stopped.
+    Returns the completed markdown, or '' when the continuation fails."""
+    import unsloth_client as uc
+    prompt = (
+        "Your previous output was cut off mid-sentence by the token limit. "
+        "Continue the dispatch EXACTLY from where it stopped — do not "
+        "restart, do not repeat any sentence already written, do not add a "
+        "preamble. Finish the final paragraph, write the closing 'what it "
+        "means / what to watch' paragraph, then output the complete numbered "
+        "Sources list ('## Sources' heading with '1. URL' lines) for every "
+        "source cited in the piece.\n\n"
+        "DRAFT SO FAR (truncated):\n\n" + md + "\n\n"
+        "Output ONLY the missing continuation: the rest of the final "
+        "paragraph, the closing paragraph, and the Sources list.")
+    try:
+        reply = uc.chat(writer_system, prompt + FORMAT_CONTRACT,
+                        max_tokens=8000, temperature=0.3)
+    except Exception as e:
+        print(f"[draft] truncation continuation failed: {e}")
+        return ""
+    cont = _clean_writer_reply(reply)
+    if not cont:
+        print("[draft] continuation malformed; draft stays truncated")
+        return ""
+    # merge: everything already written, then the continuation. If the
+    # continuation restarted the piece (has its own H1 and a Sources list),
+    # prefer the complete restart over a stitched fragment.
+    if re.search(r"^# .+$", cont, flags=re.M) and "## Sources" in cont:
+        merged = cont
+    else:
+        merged = md.rstrip() + "\n" + cont.lstrip()
+    if _is_truncated(merged):
+        print("[draft] continuation still truncated; the gate will catch it")
+    return merged
+
+
+def _clean_writer_reply(reply):
+    """Normalize a writer reply: strip code fences and any prose preamble
+    before the markdown H1. Returns '' only when no heading exists at all."""
+    reply = re.sub(r"^```(?:markdown|md)?\s*", "", reply.strip())
+    reply = re.sub(r"\s*```$", "", reply)
+    if reply.startswith("#"):
+        return reply
+    # models sometimes preface the dispatch with a sentence ("Here is the
+    # dispatch:"). Recover by finding the first markdown H1 line.
+    m = re.search(r"^# .+$", reply, flags=re.M)
+    if m:
+        print("[draft] writer preamble stripped; recovered H1")
+        return reply[m.start():]
+    print(f"[draft] writer output malformed (no H1 found); "
+          f"head: {reply[:120]!r}")
+    return ""
+
+
+def write_two_shots(research, findings, tier="free", rejects=None):
+    """Point-4: two independent drafts, the editor picks the stronger.
+
+    One-shot + revise anchors the model on its own structure — a stacked
+    draft rarely un-stacks under revision. Two independent draws at higher
+    temperature, judged once, converts 'fix this weak draft' into 'pick the
+    better of two'. Returns (best_markdown, best_judgment) or ('', None).
+    """
+    import unsloth_client as uc
+    persona = (uc.PERSONA_CORRELATIONS_WRITER if tier == "paid"
+               else uc.PERSONA_WRITER)
+    writer = uc.persona_description(persona)
+    drafts = []
+    for i, temp in enumerate((0.5, 0.8), 1):
+        try:
+            reply = uc.chat(writer,
+                            build_writer_input(research, findings, rejects)
+                            + FORMAT_CONTRACT,
+                            max_tokens=12000, temperature=temp)
+        except Exception as e:
+            print(f"[draft] two-shot: draw {i} unreachable: {e}")
+            continue
+        cleaned = _clean_writer_reply(reply)
+        if cleaned:
+            if _is_truncated(cleaned):
+                # fresh-session continuation: finish the piece from exactly
+                # where the writer stopped, instead of judging a stub
+                print(f"[draft] two-shot: draw {i} truncated; completing "
+                      f"it in a fresh continuation call")
+                cleaned = complete_truncated(writer, cleaned, research,
+                                             findings, rejects,
+                                             tier=tier) or cleaned
+            drafts.append(cleaned)
+        else:
+            print(f"[draft] two-shot: draw {i} malformed; continuing with "
+                  f"the others")
+    if not drafts:
+        return "", None
+    if len(drafts) == 1:
+        # one draw only — judge it through the normal loop downstream
+        return drafts[0], None
+    # judge both, keep the higher score (tie -> first draw)
+    best, best_j = "", None
+    for i, d in enumerate(drafts, 1):
+        j = judge_dispatch(d, research, tier=tier)
+        score = (j or {}).get("score") or 0
+        print(f"[draft] two-shot: draw {i} scored {score}/14")
+        if best_j is None or score > (best_j.get("score") or 0):
+            best, best_j = d, j
+    return best, best_j
+
+
+def write_with_writer(research, findings, tier="free", rejects=None,
+                      attempts=2):
     """Ask the writer persona for the dispatch prose. Returns markdown or ''.
 
     free -> first-friction-writer (daily signals story)
-    paid -> first-friction-correlations-writer (weekly Correlations piece)"""
+    paid -> first-friction-correlations-writer (weekly Correlations piece)
+
+    A malformed reply is retried once (the Splash model occasionally returns
+    a preamble or a truncated draft); the error message distinguishes
+    'persona unreachable' from 'output malformed' so the log tells the truth.
+    """
+    last = ""
+    for attempt in range(1, attempts + 1):
+        try:
+            import unsloth_client as uc
+            persona = (uc.PERSONA_CORRELATIONS_WRITER if tier == "paid"
+                       else uc.PERSONA_WRITER)
+            writer = uc.persona_description(persona)
+            reply = uc.chat(writer, build_writer_input(research, findings,
+                                                       rejects)
+                            + FORMAT_CONTRACT,
+                            max_tokens=12000, temperature=0.5)
+        except Exception as e:
+            print(f"[draft] writer persona unreachable "
+                  f"(attempt {attempt}/{attempts}): {e}")
+            last = ""
+            continue
+        cleaned = _clean_writer_reply(reply)
+        if cleaned:
+            if _is_truncated(cleaned):
+                print(f"[draft] writer truncated (attempt {attempt}); "
+                      f"completing in a fresh continuation call")
+                cleaned = complete_truncated(writer, cleaned, research,
+                                             findings, rejects,
+                                             tier=tier) or cleaned
+            return cleaned
+        last = "malformed"
+        print(f"[draft] retrying writer (attempt {attempt}/{attempts})")
+    if last == "malformed":
+        print("[draft] writer output malformed after retries; "
+              "this cycle publishes nothing")
+    return ""
+
+
+def revise_with_writer(draft, judgment, tier="free"):
+    """One judge->revise round: hand the draft + fixes back to the writer.
+    Returns revised markdown or '' when the writer is unavailable."""
     try:
         import unsloth_client as uc
         persona = (uc.PERSONA_CORRELATIONS_WRITER if tier == "paid"
                    else uc.PERSONA_WRITER)
         writer = uc.persona_description(persona)
-        reply = uc.chat(writer, build_writer_input(research, findings),
-                        max_tokens=12000, temperature=0.5)
+        reply = uc.chat(writer, build_revise_input(draft, judgment)
+                        + FORMAT_CONTRACT,
+                        max_tokens=12000, temperature=0.4)
     except Exception as e:
-        print(f"[draft] writer unavailable: {e}")
+        print(f"[draft] writer unavailable for revise: {e}")
         return ""
-    # strip code fences if the model added them
-    reply = re.sub(r"^```(?:markdown|md)?\s*", "", reply.strip())
-    reply = re.sub(r"\s*```$", "", reply)
-    if not reply.startswith("#"):
-        print("[draft] writer output malformed; falling back")
-        return ""
-    return reply
+    cleaned = _clean_writer_reply(reply)
+    if cleaned and _is_truncated(cleaned):
+        print("[draft] revision truncated; completing in a fresh "
+              "continuation call")
+        cleaned = complete_truncated(writer, cleaned, None, None, None,
+                                     tier=tier) or cleaned
+    return cleaned
 
 
 def front_matter(num, research, tier="free"):
@@ -106,6 +358,67 @@ def _record(con, run_id, score, verdict, reason, axes, fixes, *,
         print(f"[draft] db record failed: {e}")
 
 
+# Story-identity tokens: the entities a re-titled dispatch about the SAME
+# event keeps sharing. Title word-overlap alone is too weak (the same
+# DeepMind cryptanalysis story was titled five different ways), and single
+# generic words over-match ('memory' appears in unrelated AI-econ stories).
+# The mechanical signal is an EVENT CLUSTER: a story about one event keeps
+# naming the same objects/actions even when the headline is reworded and the
+# vendor is named by different brands (DeepMind vs Google) or not at all.
+EVENT_CLUSTERS = {
+    # the Dec 2026 cryptanalysis-guardrail event, titled five ways
+    "crypto-guardrail": {"cryptanalysis", "gemini", "encryption",
+                         "guardrail", "prohibited-use", "deepmind",
+                         "google", "safeguard", "ban"},
+    # the DRAM/memory-supply event — requires a supply-side term, so
+    # 'Memory inflates, capability deflates' (a model-behaviour story)
+    # does NOT collide with 'The Memory Turn: a DRAM price forecast'
+    "memory-supply": {"dram", "export-control", "memory bill",
+                      "memory prices", "memory scarcity"},
+    # the safety-eval event (Reflection ISE + AA index)
+    "safety-evals": {"safety-eval", "safety eval"},
+    # the LM Studio agent event
+    "lm-studio": {"lm-studio"},
+}
+
+
+def _clusters(title):
+    t = (title or "").lower()
+    return {c for c, kws in EVENT_CLUSTERS.items()
+            if any(kw in t for kw in kws)}
+
+
+def _same_story(a, b):
+    """Do two proposed titles describe the same story? Two signals, either
+    of which is decisive:
+      1. a shared EVENT CLUSTER — both titles name objects/actions from the
+         same real-world event (cryptanalysis/gemini/guardrail/...);
+      2. significant-word overlap >= 0.45 of the smaller title (rewordings
+         of the same headline)."""
+    import unicodedata
+    def words(s):
+        s = unicodedata.normalize("NFKD", s.lower())
+        return {w for w in re.findall(r"[a-z0-9]+", s) if len(w) > 4}
+    if _clusters(a) & _clusters(b):
+        return True
+    wa, wb = words(a), words(b)
+    if not wa or not wb:
+        return False
+    return len(wa & wb) / min(len(wa), len(wb)) >= 0.45
+
+
+def duplicate_of(ledger, title, kind):
+    """The published story this title duplicates, if any. CONTINUE dispatches
+    are exempt — a CONTINUE with a real delta is the legal way to re-cover a
+    story; a NEW verdict for the same story is the bug this guards against."""
+    if (kind or "new").lower() == "continue":
+        return None
+    for s in ledger.get("stories", []):
+        if _same_story(s.get("title") or "", title or ""):
+            return s
+    return None
+
+
 def main():
     """Draft from the research verdict (data/research-latest.json).
 
@@ -137,31 +450,112 @@ def main():
 
     findings = research.get("findings") or []
     if not findings:
-        print("[draft] story verdict but zero findings with receipts; skipping")
+        print("[draft] story verdict but zero findings with source URLs; skipping")
         return
 
-    num = len(list(DRAFTS.glob("*.md"))) + 1
+    # dispatch numbers count PUBLISHED dispatches. The old code counted the
+    # drafts folder, which the gate empties every cycle — so every dispatch
+    # was numbered 001 and the ledger's dedup memory was meaningless.
+    pub_nums = [int(p.stem.split("-", 1)[0])
+                for p in (ROOT / "content" / "published").glob("*.md")
+                if p.stem.split("-", 1)[0].isdigit()]
+    num = (max(pub_nums) if pub_nums else 0) + 1
     title = research.get("title") or "Untitled story"
     kind = research.get("kind") or "new"
     slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:48] or "story"
     out = DRAFTS / f"{num:03d}-{slug}.md"
 
-    body = write_with_writer(research, findings, tier=args.tier)
-    if not body:
-        print("[draft] writer persona unavailable — no mechanical fallback; "
-              "this cycle publishes nothing")
+    # mechanical duplicate guard: persona dedup is advisory. A story already
+    # published under a similar title ships ONLY as CONTINUE — a NEW verdict
+    # for the same story is a pipeline bug, never a dispatch. (This is the
+    # belt-and-braces under the scout/correlator: five DeepMind cryptanalysis
+    # dispatches shipped because the ledger the personas saw was broken.)
+    dup = duplicate_of(db.ledger(con), title, kind)
+    if dup:
+        print(f"[draft] DUPLICATE GUARD: '{title}' matches published "
+              f"dispatch {dup.get('dispatch')} '{dup.get('title')}' — "
+              "skipping (the same story ships only as CONTINUE with a delta)")
+        research["verdict"] = "none"
+        research["reason_if_none"] = (
+            f"duplicate of published dispatch {dup.get('dispatch')}: "
+            f"{dup.get('title')}")
+        (DATA / "research-latest.json").write_text(
+            json.dumps(research, indent=1))
         return
 
-    # the Editor judge checks the WRITTEN text before it may publish
-    judgment = judge_dispatch(body, research, tier=args.tier)
-    if not judgment or (judgment.get("verdict") or "").lower() != "publish":
+    rejects = db.recent_rejects(con, limit=4)
+
+    # --- continue-from-saved-draft: if a REJECTED story in the db matches
+    # this verdict (same title thread), resume from the saved draft + its
+    # fix-list instead of re-rolling the writer from scratch. The deep
+    # research cost is already paid; the fixes are the map.
+    prior = None
+    for rj in rejects:
+        if (rj.get("draft_path") and pathlib.Path(rj["draft_path"]).exists()
+                and _same_story(rj.get("title", ""), title)):
+            prior = rj
+            break
+    if prior:
+        body = pathlib.Path(prior["draft_path"]).read_text()
+        print(f"[draft] continuing rejected draft {prior['draft_path']} "
+              f"({prior.get('score')}/14) with its fix-list")
+    else:
+        # point-4: two independent draws, the editor picks the stronger —
+        # converts 'revise this stacked draft' into 'pick the better one'.
+        # Falls back to the single-draw path when a draw is malformed.
+        body, pre_judgment = write_two_shots(research, findings,
+                                             tier=args.tier, rejects=rejects)
+        if not body:
+            print("[draft] no dispatch written (see writer messages above) "
+                  "— no mechanical fallback; this cycle publishes nothing")
+            return
+
+    # --- judge -> revise loop. A 11/14 with five surgical fixes is one
+    # revision away from publishable; discarding it (the old behaviour) is
+    # why cycles produced nothing. Max MAX_REVISE_ROUNDS revise rounds.
+    # point-4: when the two-shot pick already produced a judgment, reuse it
+    # as round 1 instead of re-judging the same text.
+    round_no = 1
+    judgment = pre_judgment if 'pre_judgment' in dir() else None
+    while True:
+        if judgment is None:
+            judgment = judge_dispatch(body, research, tier=args.tier)
+        pub = bool(judgment) and (judgment.get("verdict") or "").lower() == "publish"
+        if pub:
+            break
+        score = (judgment or {}).get("score", "?")
+        reason = (judgment or {}).get("reason", "judge unparseable")
+        fixes = judgment.get("fixes") if judgment else []
+        print(f"[draft] JUDGE REJECT round {round_no} ({score}): {reason}")
+        for f in (fixes or [])[:6]:
+            print(f"[draft]   fix: {f}")
+        if round_no > MAX_REVISE_ROUNDS:
+            print(f"[draft] revise budget exhausted after {round_no} round(s)")
+            break
+        revised = revise_with_writer(body, judgment or {}, tier=args.tier)
+        if not revised:
+            print("[draft] revise unavailable; stopping the loop")
+            break
+        round_no += 1
+        print(f"[draft] revise round {round_no - 1} applied; re-judging")
+        body = revised
+        judgment = None   # force a fresh judge of the REVISED text; otherwise
+                          # the loop re-prints the stale pre-revision judgment
+
+    if not (judgment and (judgment.get("verdict") or "").lower() == "publish"):
         score = (judgment or {}).get("score", "?")
         reason = (judgment or {}).get("reason", "judge unparseable")
         fixes = judgment.get("fixes") if judgment else []
         axes = (judgment or {}).get("axis_scores") or {}
-        print(f"[draft] JUDGE REJECT ({score}): {reason}")
-        for f in (fixes or [])[:6]:
-            print(f"[draft]   fix: {f}")
+        # never trash a near-miss: the draft + its fix-list are archived and
+        # recorded, so the next cycle can continue from them
+        rej_path = REJECTED / f"{num:03d}-{slug}.md"
+        rej_path.write_text(front_matter(num, research, tier=args.tier)
+                            + body + "\n")
+        pool_signals = research.get("picked") or []
+        db.add_rejected_story(con, title=title, tier=args.tier, score=score,
+                              reason=reason, fixes=fixes or [],
+                              draft_path=str(rej_path), signals=pool_signals)
         _record(con, args.run_id, score, "reject", reason, axes, fixes,
                 title=title, tier=args.tier)
         research["verdict"] = "none"
@@ -169,6 +563,12 @@ def main():
         research["reason_if_none"] = f"editor reject: {reason}"
         (DATA / "research-latest.json").write_text(
             json.dumps(research, indent=1))
+        try:
+            shown = rej_path.relative_to(ROOT)
+        except ValueError:
+            shown = rej_path
+        print(f"[draft] archived rejected draft -> {shown} "
+              f"(recorded in db for the next cycle)")
         return
     if judgment.get("title"):
         # editor renamed the title: rewrite the H1 and the slug
@@ -182,8 +582,12 @@ def main():
             judgment.get("reason", ""), judgment.get("axis_scores") or {},
             judgment.get("fixes") or [], title=judgment.get("title") or title,
             tier=args.tier, num=num, dispatch=str(out))
-    print(f"[draft] wrote {out.relative_to(ROOT)} via writer persona "
-          f"(tier={args.tier}), JUDGE PUBLISH ({judgment.get('score')}/16): "
+    try:
+        shown = out.relative_to(ROOT)
+    except ValueError:
+        shown = out
+    print(f"[draft] wrote {shown} via writer persona "
+          f"(tier={args.tier}), JUDGE PUBLISH ({judgment.get('score')}/14): "
           f"{research.get('title')}")
 
 

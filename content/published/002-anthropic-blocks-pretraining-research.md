@@ -1,5 +1,5 @@
 ---
-dispatch: friction 003
+dispatch: friction 002
 tier: free
 status: draft
 story_kind: new

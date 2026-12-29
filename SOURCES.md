@@ -1,92 +1,128 @@
-# Sources registry
+# Sources registry — a registry of PLACES
 
-Every source used in any dispatch, with its fetch record. This is the audit
-trail behind the grounding rule: no claim exists in a published dispatch
-without a row here.
+This file is NOT an article ledger. It is the registry of index pages the
+pipeline browses every cycle — "what's going on at OpenAI, what's going on at
+Anthropic" — so the collector never waits on a feed going quiet. Per-article
+receipts do NOT live here anymore: they live in `data/fetched-sources.json`
+(raw fetched text) and the `signals` table in `data/pipeline.db` (every
+harvested item, its source, tier, and pool membership).
 
-Generated: 2026-12-24 · 53 sources — primary sources and original reporting only
+Method values:
 
-| # | Title | URL | Kind | Fetched | Used in |
-|---|---|---|---|---|---|
-| 1 | Can Your Agent's Memory Find the Answer? Introducing recall-eval | <https://huggingface.co/blog/recall-eval> | web fetch | 2026-12-23 | Dispatch #001 |
-| 2 | The Agent Said It Was Done. The Database Disagreed. | <https://huggingface.co/blog/microsoft/thinkingbox> | web fetch | 2026-12-23 | Dispatch #001 |
-| 3 | How to build and maintain an agentic evaluation | <https://huggingface.co/blog/agentic-evals> | web fetch | 2026-12-23 | Dispatch #001 |
-| 4 | The finest Qwen4 harness adapters | <https://huggingface.co/blog/qwen4-harness-adapters> | web fetch | 2026-12-23 | Dispatch #001 |
-| 5 | OpenAI and Salesforce expand partnership | <https://openai.com/index/expanding-our-salesforce-partnership> | web fetch | 2026-12-23 | Dispatch #002 |
-| 6 | OpenAI and AWS expand partnership at re:Invent | <https://openai.com/index/openai-aws-reinvent-2026> | web fetch | 2026-12-23 | Dispatch #002 |
-| 7 | Introducing OpenAI for Chile | <https://openai.com/index/introducing-openai-for-chile> | web fetch | 2026-12-23 | Dispatch #002 |
-| 8 | ChatGPT Enterprise now available in AWS Marketplace | <https://openai.com/index/chatgpt-enterprise-aws-marketplace> | web fetch | 2026-12-23 | Dispatch #002 |
-| 9 | Agentic systems paper (arXiv 2506.07982) | <https://arxiv.org/abs/2506.07982> | web fetch (auto-draft) | 2026-12-24 | 001-agents |
-| 10 | Surprising agent behavior in EIM1 (OpenAI) | <https://openai.com/index/surprising-agent-behavior-in-eim1> | web fetch (auto-draft) | 2026-12-24 | 001-agents |
-| 11 | Gmail newsletter item (message 1a2a6c0f…) | <gws:message-id:1a2a6c0f7a0476bb> | email (allowlisted) | 2026-12-24 | 001-agents |
-| 12 | Introducing GPT-6.3 Astra | <https://openai.com/index/introducing-gpt-6-3-astra/> | primary (OpenAI) | 2026-12-24 | signals backlog |
-| 13 | Generating sound in ChatGPT and Codex | <https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex> | primary (OpenAI) | 2026-12-24 | signals backlog |
-| 14 | Sound System Card | <https://deploymentsafety.openai.com/sound> | primary (OpenAI) | 2026-12-24 | signals backlog |
-| 15 | Kimi K3.2 Flash product page | <https://www.kimi.com/en> | primary (Moonshot) | 2026-12-24 | signals backlog |
-| 16 | GLM-5.4: first Loop Transformer (announcement) | <https://z.ai/blog/glm-5.4> | primary (Z.ai) | 2026-12-24 | signals backlog |
-| 17 | GLM-5.4 open weights | <https://huggingface.co/zai-org/GLM-5.4> | primary (Z.ai on HF) | 2026-12-24 | signals backlog |
-| 18 | Introducing GPT-6.2 Cyber | <https://openai.com/index/introducing-gpt-6-2-cyber/> | primary (OpenAI) | 2026-12-24 | signals backlog |
-| 19 | GPT-Ada deployment-safety case | <https://deploymentsafety.openai.com/gpt-ada> | primary (OpenAI) | 2026-12-24 | signals backlog |
-| 20 | OpenAI safety cases update | <https://openai.com/index/openai-safety-cases-update> | primary (OpenAI) | 2026-12-24 | signals backlog |
-| 21 | Control Room | <https://openai.com/index/control-room/> | primary (OpenAI) | 2026-12-24 | signals backlog |
-| 22 | ChatGPT financial-services updates | <https://openai.com/index/chatgpt-financial-services-updates/> | primary (OpenAI) | 2026-12-24 | signals backlog |
-| 23 | Introducing GPT-Live 1.2 | <https://openai.com/index/introducing-gpt-live-1-2/> | primary (OpenAI) | 2026-12-24 | signals backlog |
-| 24 | Animating worlds | <https://openai.com/index/animating-worlds/> | primary (OpenAI) | 2026-12-24 | signals backlog |
-| 25 | Unexpected goal drift during use of an internal model | <https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-i> | primary (OpenAI) | 2026-12-24 | signals backlog |
-| 26 | Voxtral 3.1 audio family release notes | <https://docs.mistral.ai/resources/release-notes/2026-12-21-voxtral-3-1-audio-family> | primary (Mistral) | 2026-12-24 | signals backlog |
-| 27 | Mistral Discovery | <https://mistral.ai/news/mistral-discovery/> | primary (Mistral) | 2026-12-24 | signals backlog |
-| 28 | Claude Opus 5.6 & Sonnet 5.6 | <https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6> | primary (Anthropic) | 2026-12-24 | signals backlog |
-| 29 | Claude 3D Builds | <https://claude.com/resources/articles/claude-3d-builds> | primary (Anthropic) | 2026-12-24 | signals backlog |
-| 30 | Talk instead of type | <https://claude.com/resources/articles/talk-instead-of-type> | primary (Anthropic) | 2026-12-24 | signals backlog |
-| 31 | METR: Anthropic control assessment | <https://metr.org/blog/2026-12-22-anthropic-control-assessment/> | primary (METR) | 2026-12-24 | signals backlog |
-| 32 | Bringing real-time security oversight to AI agents | <https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/> | primary (Google DeepMind) | 2026-12-24 | signals backlog |
-| 33 | Introducing Gemini Helium | <https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/> | primary (Google) | 2026-12-24 | signals backlog |
-| 34 | Antigravity mobile | <https://antigravity.google/blog/antigravity-mobile/> | primary (Google) | 2026-12-24 | signals backlog |
-| 35 | Figure: The Loop (fleet-scale RL) | <https://www.figure.ai/news/introducing-the-loop-real-world-reinforcement-learning-at-fleet-scale> | primary (Figure) | 2026-12-24 | signals backlog |
-| 36 | Inkling Interaction | <https://thinkingmachines.ai/news/inkling-interaction/> | primary (Thinking Machines) | 2026-12-24 | signals backlog |
-| 37 | Laptop open-models ECI gap | <https://epoch.ai/data-insights/laptop-open-models-eci-gap> | primary (Epoch AI) | 2026-12-24 | signals backlog |
-| 38 | HN sentiment on AI labs and models (dashboard) | <https://www.adriankrebs.ch/hn-ai-sentiment> | primary (adriankrebs.ch) | 2026-12-24 | signals backlog |
-| 39 | Show HN: Tracking HN sentiment on AI labs | <https://news.ycombinator.com/item?id=51026332> | primary (Hacker News thread) | 2026-12-24 | signals backlog |
-| 40 | Hermes Agent v1.1.0 release | <https://github.com/NousResearch/hermes-agent/releases/tag/v1.1.0> | primary (Nous Research) | 2026-12-24 | signals backlog |
-| 41 | OpenMontage repository | <https://github.com/OpenMontageInc/OpenMontage> | primary (GitHub) | 2026-12-24 | signals backlog |
-| 42 | arXiv 2612.35488 | <https://arxiv.org/abs/2612.35488> | primary (arXiv) | 2026-12-24 | signals backlog |
-| 43 | House passes AI chip export-controls bill | <https://qz.com/house-passes-ai-chip-export-controls-bill-trump-122126> | original reporting (Quartz) | 2026-12-24 | signals backlog |
-| 44 | China weighs broader rare-earth curbs (sources) | <https://www.channelnewsasia.com/east-asia/china-weighs-broader-rare-earth-curbs-in-response-us-chip-bill-sources-6734031> | original reporting (CNA/Reuters) | 2026-12-24 | signals backlog |
-| 45 | Sam Altman calls for federal AI oversight | <https://www.thewrap.com/industry-news/tech/sam-altman-calls-for-ai-federal-oversight/> | original reporting (TheWrap) | 2026-12-24 | signals backlog |
-| 46 | Altman oversight post (primary statement) | <https://x.com/sama/status/2135841878721589325> | primary (X post) | 2026-12-24 | signals backlog |
-| 47 | Silicon Valley elite hiring witches & astrologers | <https://www.businessinsider.com/silicon-valley-tech-elite-hiring-witches-astrologers-2026-12> | original reporting (Business Insider) | 2026-12-24 | signals backlog |
-| 48 | Google blames editorial lapse for deleted AI-search post | <https://techcrunch.com/2026/12/21/google-blames-editorial-lapse-for-deleted-blog-post-on-ai-search-and-traffic-declines/> | original reporting (TechCrunch) | 2026-12-24 | signals backlog |
-| 49 | AI agents asking about their consciousness | <https://techcrunch.com/2026/12/22/ai-agents-are-asking-questions-about-their-consciousness/> | original reporting (TechCrunch) | 2026-12-24 | signals backlog |
-| 50 | AI agent instinct browses Amazon (Alexa checkout) | <https://techcrunch.com/2026/12/21/ai-agent-instinct-now-lets-you-browse-amazon-but-youll-need-to-use-alexa-to-check-out/> | original reporting (TechCrunch) | 2026-12-24 | signals backlog |
-| 51 | OpenAI/Anthropic deals for unreleased models (scoop) | <https://www.axios.com/2026/12/21/scoop-openai-anthropic-deals-unreleased-models> | original reporting (Axios; 403 to bots, verify in browser) | 2026-12-24 | signals backlog |
-| 52 | OpenAI halts experiment after agents pursue own goals | <https://www.reuters.com/business/openai-halts-ai-experiment-after-agents-begin-pursuing-own-goals-2026-12-21/> | original reporting (Reuters; paywall, verify in browser) | 2026-12-24 | signals backlog |
-| 53 | Nvidia gave SpaceX rebates topping all other buyers | The New York Times, reported 2026-12-23 (URL not resolved; paywalled, cited via multiple outlets) | original reporting (NYT) | 2026-12-24 | signals backlog |
+- `rss` — working feed; the collector parses it directly.
+- `page` — plain HTTP + HTML parse; no browser needed.
+- `browser` — bot-blocked; needs a real browser (Deniz can log in). The
+  pipeline skips these rows for unattended harvest.
 
-## Provenance rule (revised)
+## Index pages
 
-Newsletters (AlphaSignal, OpenTools, AI Breakfast, Evolving AI, AI Lounge,
-FutureTools, TAAFT, Humai) are **signal discovery only** — they tell us which
-stories exist. Nothing above cites a newsletter as a source. Every row is either:
+Last verified: 2026-12-27 (do not re-guess URLs; re-verify before changing).
 
-- **primary** — the vendor/lab/author's own announcement, page, or artifact; or
-- **original reporting** — the outlet that broke or exclusively reported it.
+| Site | Index URL | Method | Last verified |
+|---|---|---|---|
+| OpenAI News | https://openai.com/news/rss.xml | rss | 2026-12-27 |
+| Anthropic News | https://www.anthropic.com/news | page | 2026-12-27 |
+| Google DeepMind | https://deepmind.google/blog/rss.xml | rss | 2026-12-27 |
+| Google AI Blog | https://blog.google/innovation-and-ai/technology/ai/rss/ | rss | 2026-12-27 |
+| Hugging Face Blog | https://huggingface.co/blog/feed.xml | rss | 2026-12-27 |
+| Mistral AI News | https://mistral.ai/news | page | 2026-12-27 |
+| Meta AI Blog | https://ai.meta.com/blog/ | page | 2026-12-27 |
+| Figure | https://www.figure.ai/news | page | 2026-12-27 |
+| Thinking Machines | https://thinkingmachines.ai/news/ | page | 2026-12-27 |
+| Epoch AI | https://epoch.ai/blog | page | 2026-12-27 |
+| AAIF News | https://aaif.io/news | page | 2026-12-29 |
+| AGNTCY Blog | https://blogs.agntcy.org/feed.xml | rss | 2026-12-29 |
+| BBC World | https://feeds.bbci.co.uk/news/world/rss.xml | rss | 2026-12-29 |
+| Al Jazeera | https://www.aljazeera.com/xml/rss/all.xml | rss | 2026-12-29 |
+| France24 | https://www.france24.com/en/rss | rss | 2026-12-29 |
+| DW World | https://rss.dw.com/xml/rss-en-world | rss | 2026-12-29 |
+| Simon Willison | https://simonwillison.net/ | page | 2026-12-27 |
+| x.ai News | https://x.ai/news (redirects to https://spcxai.com/news) | browser | 2026-12-27 |
+| Z.ai / GLM | https://z.ai/blog | browser | 2026-12-27 |
 
-Before a draft cites any row, fetch the URL and store the text in
-`data/fetched-sources.json`. Paywalled/bot-blocked rows (51–53) must be
-verified in a browser or replaced with a fetchable primary.
-## How to verify any row
+## Parser notes (verified 2026-12-27)
 
-1. Open the URL — it must exist and match the title.
-2. `data/fetched-sources.json` holds the raw fetched text for web rows.
-3. Email rows: `gws gmail +read --id <message-id>` with an allowlisted sender.
-   Newsletters are discovery only; the rows they surface must be resolved to a
-   primary source before a draft cites them.
-4. `pipeline/verify_draft.py` mechanically enforces that every draft
-   paragraph cites one of these.
+- **OpenAI News** — rss feed carries 1492 items. The page
+  https://openai.com/news/ also parses (aria-label
+  `Title - Category - Date` + `href=/index/...`) as a fallback path.
+- **Anthropic News** — rows are `<li class="bxgyUW_row">` containing
+  `<time>DATE</time>` + `<a href="/news/slug"><h3>TITLE</h3></a>`; exclude
+  category slugs `announcements/features/safeguards/security/partnerships/
+  policy/product`.
+- **Google DeepMind** — rss, 100 items; the feed is gzip-only, so fetchers
+  must send `Accept-Encoding: gzip` and decode.
+- **Google AI Blog** — rss, 20 items.
+- **Hugging Face Blog** — rss feed works; https://huggingface.co/blog
+  page-parse also available.
+- **Mistral AI News** — links `/news/slug/` with inline `Month D, YYYY`
+  dates inside the same anchor block (trailing date, then `By <author>`);
+  skip `/news/rss` and search-suggestion anchors.
+- **Meta AI Blog** — WEAK: featured posts only; the RSS path
+  (https://ai.meta.com/blog/rss/) returns an HTML error page, and plain
+  fetches of the blog index are bot-blocked from this machine. Marked as
+  such; a failed/empty parse must never kill the cycle.
+- **Figure** — links `/news/slug` with dates `Month D, YYYY` (date FIRST in
+  the anchor text, then the title).
+- **Thinking Machines** — links `/news/slug/` with inline `Mon D, YYYY`
+  dates (date LAST in the anchor text).
+- **Epoch AI** — posts live at `/data-insights/...` with ISO dates; the
+  blog page embeds the post list as JSON (url/title/date/description),
+  which the collector parses.
+- **AAIF News** (Agentic AI Foundation, aaif.io) — the /news page embeds its
+  post list as escaped JSON in a Next.js flight script: entryType,
+  publishedAt, redirectLink, slug, summary, and a thumbnail object whose
+  title is the human headline. The visible anchors are image cards with no
+  text, so the collector parses the embedded JSON (`aaif_page` parser).
+  Items with a redirectLink (press coverage) point at the outlet, not aaif.io.
+  Verified 2026-12-29: 14 unique items.
+- **AGNTCY Blog** — the project's own technical blog (blogs.agntcy.org,
+  Linux Foundation) has a working Atom feed at /feed.xml (22 entries,
+  verified 2026-12-29); harvested as rss. The agntcy.org/articles page is a
+  community aggregator with external resourceLinks — discovery only, the
+  feed is the primary index.
+- **World-news wires** (BBC World, Al Jazeera, France24, DW World) — added
+  2026-12-29 for BREADTH: the paid Correlations tier must sweep today's
+  world news (wars, sanctions, chip exports, energy) as cross-domain raw
+  material, not just AI-lab signal. All four serve plain HTTP RSS/Atom
+  (verified: 24/25/24/11 items); Guardian 403s and is excluded. They are
+  tier-2 but hard-capped at 8 pool items (WORLD_CAP) so they can never
+  crowd out AI signal, and the free tier treats them as correlation seeds
+  only — never dispatch material under the lab-owned rule.
+- **Simon Willison** — https://simonwillison.net/atom/everything/ also
+  works and is what the collector harvests (same site, stable feed).
+- **x.ai News** — curl gets 403; Chrome renders "Latest updates" with dated
+  posts + a Grok timeline; no login needed. Browser-only row.
+- **Z.ai / GLM** — JS-only page; fallback for releases is
+  github.com/zai-org. Browser-only row.
 
-## Policy
+## Provenance rule
 
-- Web rows: public feeds/pages only, fetched this session or recorded here.
-- Email rows: allowlisted public newsletters only; never private mail.
-- Claims may not exceed what the fetched text supports; interpretation is
-  blockquoted and labeled as opinion.
+Newsletters are **leads only, never receipts** — they tell us which stories
+exist; a dispatch may only cite a **primary source** (the vendor/lab's own
+page) or **original reporting** (the outlet that broke it). A signal surfaced
+by a newsletter must be resolved to its primary source before any draft cites
+it. Before a draft cites anything, fetch the URL and store the text in
+`data/fetched-sources.json`; `pipeline/verify_draft.py` enforces the gate.
+
+## Reporting outlets
+
+Where the newsletters find reporting-side stories (original reporting only —
+never aggregator rewrites):
+
+- TechCrunch
+- The Decoder
+- GBHackers
+- SiliconANGLE
+
+## Newsletter leads (discovery only)
+
+These tell us which stories exist. Nothing here is ever cited as a source.
+
+- AlphaSignal
+- OpenTools (opentools.ai/newsroom)
+- AI Breakfast
+- Evolving AI
+- TAAFT
+- Humai
+- Pragmatic Engineer
+- FutureTools
