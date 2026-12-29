@@ -289,8 +289,9 @@ def test_same_story_event_cluster_matching():
 
 
 def test_duplicate_guard_blocks_new_verdict(sandbox, draft_mod, monkeypatch):
-    """A NEW verdict for a story already in the ledger is skipped; a
-    CONTINUE is exempt."""
+    """A NEW verdict for a story already in the ledger is skipped. A CONTINUE
+    is NO LONGER auto-exempt: duplicate_of() now flags the match regardless of
+    kind, and the caller (main) decides via _has_real_delta + CONTINUE_MAX."""
     import draft as D
     ledger = {"stories": [
         {"dispatch": 7, "title": "Google makes cryptanalysis a prohibited "
@@ -299,6 +300,54 @@ def test_duplicate_guard_blocks_new_verdict(sandbox, draft_mod, monkeypatch):
     dup = D.duplicate_of(ledger, "DeepMind made \"don't help break "
                                  "encryption\" a model-level rule.", "new")
     assert dup is not None and dup["dispatch"] == 7
+    # CONTINUE is no longer exempt at the duplicate_of level — the match is
+    # returned so main() can apply the delta + cap checks.
     assert D.duplicate_of(ledger, "DeepMind made \"don't help break "
                                   "encryption\" a model-level rule.",
-                          "continue") is None
+                          "continue") is not None
+
+
+def test_continue_requires_real_delta(sandbox, draft_mod):
+    """_has_real_delta: a CONTINUE must name what changed. Empty, tiny, or
+    'nothing new' placeholders are not deltas."""
+    import draft as D
+    assert D._has_real_delta({"delta": ""}) is False
+    assert D._has_real_delta({"delta": "same"}) is False
+    assert D._has_real_delta({"delta": "no new information available"}) is False
+    assert D._has_real_delta(
+        {"delta": "DeepMind published an explicit admission that its "
+                  "guardrails produce unnecessary refusals for defensive "
+                  "cryptanalysis work."}) is True
+
+
+def test_continue_cap_counts_prior_covering_dispatches(sandbox, draft_mod):
+    """continue_count counts every published dispatch covering the same event,
+    so main() can refuse a CONTINUE beyond CONTINUE_MAX."""
+    import draft as D
+    ledger = {"stories": [
+        {"dispatch": 7, "title": "Google makes cryptanalysis a prohibited "
+         "use — and begins rolling out model-level guardrails", "kind": "new"},
+        {"dispatch": 9, "title": "DeepMind made \"don't help break "
+         "encryption\" a model-level rule", "kind": "continue"},
+        {"dispatch": 10, "title": "DeepMind ships a named guardrail against "
+         "using Gemini to break widely used encryption", "kind": "continue"}]}
+    n = D.continue_count(ledger, "The 22 days between a lab finding a crypto "
+                                 "weakness in-house and shipping a guardrail")
+    assert n == 3
+    assert n > D.CONTINUE_MAX  # so a further CONTINUE would be refused
+
+
+def test_recover_findings_from_sources(sandbox, draft_mod):
+    """When the verdict JSON loses its findings but the run fetched sources,
+    _recover_findings rebuilds grounded findings from those sources."""
+    import draft as D
+    research = {"findings": [], "sources": [
+        {"url": "https://deepmind.google/blog/x", "title": "Safeguards post",
+         "snippet": "..."},
+        {"url": "https://example.com/y", "title": "", "snippet": "short"},
+        {"url": "", "title": "no url", "snippet": "skip me"}]}
+    rec = D._recover_findings(research)
+    assert len(rec) == 2
+    assert rec[0] == {"claim": "Safeguards post",
+                      "url": "https://deepmind.google/blog/x"}
+    assert rec[1]["url"] == "https://example.com/y"

@@ -6,3 +6,8 @@ __pycache__/
 .DS_Store
 social-inbox/
 .browser-profile/
+
+# pi agent runtime — session transcripts and local config are not source
+agents/*/sessions/
+agents/*/.pi/
+*.bak

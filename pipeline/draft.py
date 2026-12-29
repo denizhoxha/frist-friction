@@ -408,15 +408,79 @@ def _same_story(a, b):
 
 
 def duplicate_of(ledger, title, kind):
-    """The published story this title duplicates, if any. CONTINUE dispatches
-    are exempt — a CONTINUE with a real delta is the legal way to re-cover a
-    story; a NEW verdict for the same story is the bug this guards against."""
-    if (kind or "new").lower() == "continue":
-        return None
+    """The published story this title duplicates, if any.
+
+    HARDENED: a CONTINUE is no longer automatically exempt. The old rule let
+    the same story re-ship forever as CONTINUE (five DeepMind cryptanalysis
+    dispatches shipped because the correlator kept labelling the same event
+    'continue'). A CONTINUE is now allowed ONLY when it carries a real delta
+    AND the story has not already been continued more than CONTINUE_MAX times.
+    A NEW verdict for the same story is always the bug this guards against."""
     for s in ledger.get("stories", []):
         if _same_story(s.get("title") or "", title or ""):
             return s
     return None
+
+
+# A single story may ship as CONTINUE at most this many times. Beyond that the
+# event is exhausted for the newsletter's cadence — re-covering it again is
+# noise, not reporting. Set generously: a genuinely evolving story (a regulation
+# that moves through drafts) can continue a few times; five ways to say the same
+# announcement cannot.
+CONTINUE_MAX = 2
+
+
+def continue_count(ledger, title):
+    """How many published dispatches already cover this same story (by event
+    cluster / title overlap)? Used to cap CONTINUEs mechanically."""
+    n = 0
+    for s in ledger.get("stories", []):
+        if _same_story(s.get("title") or "", title or ""):
+            n += 1
+    return n
+
+
+def _has_real_delta(research):
+    """A CONTINUE must name what changed. A delta that is empty, a placeholder,
+    or merely re-states the thesis is not a delta."""
+    delta = (research.get("delta") or "").strip()
+    if len(delta) < 40:
+        return False
+    low = delta.lower()
+    # a delta that just says 'nothing new' or 'same as before' is not a delta
+    if low.startswith(("no ", "none", "same", "unchanged", "n/a", "null")):
+        return False
+    return True
+
+
+def _recover_findings(research):
+    """When the verdict JSON lost its findings array but the run still fetched
+    real sources, rebuild findings from those sources instead of dropping a
+    genuine story. The deep-research run records every page it actually
+    fetched (url + title + snippet); a finding is a claim the piece can make
+    that a fetched source supports. We synthesise one finding per fetched
+    source, using the source's own title/snippet as the claim text, so the
+    writer has grounded material with real URLs — the grounding gate still
+    requires each to be cited in the prose.
+
+    Returns a list of {claim, url} dicts, or [] when there is nothing to
+    recover from."""
+    sources = research.get("sources") or []
+    out = []
+    for s in sources:
+        if isinstance(s, dict):
+            url = (s.get("url") or "").strip()
+            if not url:
+                continue
+            title = (s.get("title") or "").strip()
+            snippet = (s.get("snippet") or "").strip()
+            claim = title or snippet[:160]
+            if not claim:
+                continue
+            out.append({"claim": claim, "url": url})
+        elif isinstance(s, str) and s.strip():
+            out.append({"claim": s.strip()[:160], "url": s.strip()})
+    return out
 
 
 def main():
@@ -450,8 +514,22 @@ def main():
 
     findings = research.get("findings") or []
     if not findings:
-        print("[draft] story verdict but zero findings with source URLs; skipping")
-        return
+        # The verdict JSON can lose its findings array (truncation / malformed
+        # block) even when the run fetched real sources. Recover findings from
+        # the fetched sources rather than silently dropping a genuine story;
+        # only skip when there is genuinely nothing grounded to write from.
+        recovered = _recover_findings(research)
+        if recovered:
+            print(f"[draft] verdict had 0 findings but {len(recovered)} fetched "
+                  "sources — recovering findings from the run's sources")
+            findings = recovered
+            research["findings"] = recovered
+            (DATA / "research-latest.json").write_text(
+                json.dumps(research, indent=1))
+        else:
+            print("[draft] story verdict but zero findings and no fetchable "
+                  "sources; skipping")
+            return
 
     # dispatch numbers count PUBLISHED dispatches. The old code counted the
     # drafts folder, which the gate empties every cycle — so every dispatch
@@ -466,22 +544,40 @@ def main():
     out = DRAFTS / f"{num:03d}-{slug}.md"
 
     # mechanical duplicate guard: persona dedup is advisory. A story already
-    # published under a similar title ships ONLY as CONTINUE — a NEW verdict
-    # for the same story is a pipeline bug, never a dispatch. (This is the
-    # belt-and-braces under the scout/correlator: five DeepMind cryptanalysis
-    # dispatches shipped because the ledger the personas saw was broken.)
+    # published under a similar title ships ONLY as CONTINUE — and only when
+    # the CONTINUE carries a real delta and the story is not already exhausted
+    # (CONTINUE_MAX). A NEW verdict for the same story is a pipeline bug, never
+    # a dispatch. (This is the belt-and-braces under the scout/correlator: five
+    # DeepMind cryptanalysis dispatches shipped because the ledger the personas
+    # saw was broken and CONTINUEs were uncapped.)
     dup = duplicate_of(db.ledger(con), title, kind)
     if dup:
-        print(f"[draft] DUPLICATE GUARD: '{title}' matches published "
-              f"dispatch {dup.get('dispatch')} '{dup.get('title')}' — "
-              "skipping (the same story ships only as CONTINUE with a delta)")
-        research["verdict"] = "none"
-        research["reason_if_none"] = (
-            f"duplicate of published dispatch {dup.get('dispatch')}: "
-            f"{dup.get('title')}")
-        (DATA / "research-latest.json").write_text(
-            json.dumps(research, indent=1))
-        return
+        is_continue = (kind or "new").lower() == "continue"
+        real_delta = _has_real_delta(research)
+        n_prior = continue_count(db.ledger(con), title)
+        if is_continue and real_delta and n_prior <= CONTINUE_MAX:
+            print(f"[draft] CONTINUE allowed: '{title}' continues dispatch "
+                  f"{dup.get('dispatch')} ({n_prior} prior covering "
+                  f"dispatches, cap {CONTINUE_MAX})")
+        else:
+            why = []
+            if not is_continue:
+                why.append("NEW verdict for an already-published story")
+            if not real_delta:
+                why.append("no real delta named")
+            if n_prior > CONTINUE_MAX:
+                why.append(f"story already continued {n_prior}x (cap "
+                           f"{CONTINUE_MAX})")
+            print(f"[draft] DUPLICATE GUARD: '{title}' matches published "
+                  f"dispatch {dup.get('dispatch')} '{dup.get('title')}' — "
+                  f"skipping ({'; '.join(why)})")
+            research["verdict"] = "none"
+            research["reason_if_none"] = (
+                f"duplicate of published dispatch {dup.get('dispatch')}: "
+                f"{dup.get('title')} ({'; '.join(why)})")
+            (DATA / "research-latest.json").write_text(
+                json.dumps(research, indent=1))
+            return
 
     rejects = db.recent_rejects(con, limit=4)
 
