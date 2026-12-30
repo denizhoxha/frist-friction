@@ -11,3 +11,6 @@ social-inbox/
 agents/*/sessions/
 agents/*/.pi/
 *.bak
+
+# Ghost runtime data (the live SQLite DB + uploads) — compose file is tracked, content is not
+ghost/content/

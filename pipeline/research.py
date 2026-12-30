@@ -344,7 +344,10 @@ def stage_research(signals, cands, tier="free"):
     if len(question_full) > QUESTION_MAX:
         # truncate whole seed lines, newest-first order is already set by the
         # pool sort; append a marker so the cut is visible in the thread
-        budget = QUESTION_MAX - len(q_header) - 60
+        marker = ("\n- … ({n} more seeds omitted for the API field; the "
+                  "full list is in the thread message)")
+        # reserve the marker's real length (plus slack for the digit count)
+        budget = QUESTION_MAX - len(q_header) - len(marker) - 20
         cut, used = [], 0
         for ln in lines:
             if used + len(ln) + 1 > budget:
@@ -352,9 +355,8 @@ def stage_research(signals, cands, tier="free"):
             cut.append(ln)
             used += len(ln) + 1
         question = (q_header + "\n".join(cut)
-                    + f"\n- … ({len(lines) - len(cut)} more seeds omitted "
-                      "for the API field; the full list is in the thread "
-                      "message)")
+                    + marker.format(n=len(lines) - len(cut)))
+        assert len(question) <= QUESTION_MAX, "question still over API cap"
     else:
         question = question_full
 

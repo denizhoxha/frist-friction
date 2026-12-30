@@ -1,0 +1,24 @@
+services:
+  ghost:
+    image: ghost:6-alpine
+    container_name: ghost
+    restart: unless-stopped
+
+    ports:
+      - "3080:2368"
+
+    environment:
+      NODE_ENV: production
+      url: https://firstfriction.com
+
+      database__client: sqlite3
+      database__connection__filename: /var/lib/ghost/content/data/ghost.db
+      database__useNullAsDefault: "true"
+
+      logging__transports: '["stdout"]'
+
+    volumes:
+      - ./content:/var/lib/ghost/content
+
+    mem_limit: 768m
+    cpus: 1.0

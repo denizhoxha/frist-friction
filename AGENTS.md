@@ -40,10 +40,9 @@ Working style follows pi coding-agent conventions: concise, direct, no fluff.
 | `ledger_update.py` | Record freshly drafted stories in `data/story-ledger.json` — the dedup memory scout/correlator read |
 | `draft.py` | Writer path: `--tier free` -> `first-friction-writer`, `--tier paid` -> `first-friction-correlations-writer`; `--verdict path` picks the verdict JSON. Editor judge is tier-aware. Quiet no-op when verdict is none. No themes, no templates, no mechanical fallback |
 | `verify_draft.py` | Grounding gate: fail any paragraph without a citation (URL or gws id) |
-| `render_site.py` | Render reviewed drafts to `dispatches/*.html` using `design/brand.css` |
-| `serve.py` | Static server with security headers (HSTS, CSP, frame-block) on :3080 |
+| `publish_ghost.py` | Mirror gate-passed dispatches to the Ghost site (firstfriction.com) via the Admin API — the publishing channel |
 | `publish.py` | Push an approved dispatch to Buttondown as a draft (key from keychain; re-runs the gate first) |
-| `cycle.sh` | Orchestrator: collect -> research -> draft -> ledger -> verify -> render. The 2h unit. |
+| `cycle.sh` | Orchestrator: collect -> research -> draft -> ledger -> verify -> release. The 2h unit. |
 
 ### Personas (stored in Unsloth Studio, fetched at runtime — never hardcoded)
 
@@ -64,8 +63,9 @@ pipeline contract.
 
 ### Delivery
 
-- Site: static files at repo root (`index.html`, `archive.html`, `dispatches/`,
-  `design/brand.css`). Served by `serve.py` through the gitrealm Cloudflare tunnel.
+- Site: **Ghost** at `firstfriction.com` (Docker container `ghost`, defined in
+  `ghost/docker-compose.yml`, content in `ghost/content/`). Dispatches are mirrored
+  there by `publish_ghost.py` each cycle. The handcrafted static site is sunset.
 - Subscriptions: Buttondown embed form (`first-friction` list).
 - Sending: `publish.py` creates Buttondown drafts from approved dispatches.
   Buttondown newsletter id `news_4vj9mmdgab89tan8ewgn1cb36x`, slug `first-friction`.
@@ -79,7 +79,7 @@ pipeline contract.
 |---|---|---|
 | free signals cycle | **Unsloth scheduled task** (Studio UI — the API refuses key-based writes: "can only be changed from the Unsloth app") | every 2h, prompt runs `cycle.sh free` |
 | paid Correlations piece | **Unsloth scheduled task** (Studio UI) | daily 06:00 Europe/Vienna, prompt runs `cycle.sh paid` |
-| static server | `com.firstfriction.serve` (launchd, KeepAlive) | runs `serve.py` |
+| Ghost site | `ghost/docker-compose.yml` (Docker, `restart: unless-stopped`) | serves firstfriction.com on :3080 |
 
 Scheduled-task constraints learned the hard way: `maxRunMinutes` must be 180
 (deep research runs 10-30+ min; the 30 default kills it), `tools: ["code"]`,
@@ -96,7 +96,7 @@ are harvested).
 
 ```
 data/candidates.json -> content/drafts/ -> [verify gate]
-   pass -> content/published/ -> dispatches/*.html  (SITE: automatic, every 2h)
+   pass -> content/published/ -> Ghost (firstfriction.com)  (automatic, every 2h)
    fail -> content/quarantine/
 ```
 
@@ -141,8 +141,8 @@ lead, not a fact.
 the written text. The style rules live in the writer's persona instructions
 (numbered citations, no `[source]` spam, no LLM-reasoning voice, no filler,
 no "read the receipts and decide" disclaimers, inferences labeled as
-judgment). `render_site.py` turns `[n]` markers into superscript anchors into
-the numbered Sources list at the bottom of the page.
+judgment). `publish_ghost.py` turns `[n]` markers into superscript anchors into
+the numbered Sources list when it mirrors a dispatch to Ghost.
 
 ## Publishing strategy (the story gate)
 

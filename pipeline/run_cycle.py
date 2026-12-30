@@ -206,13 +206,32 @@ def _run(args):
                     f"to Buttondown drafts (send is manual)")
         else:
             logline(f"[cycle({c.tier})] quiet release: nothing new to ship")
+        # second channel: mirror gate-passed dispatches to the Ghost site
+        # (firstfriction.com). Idempotent — updates existing posts, never
+        # duplicates. Failure here must not fail the cycle.
+        try:
+            g = subprocess.run(
+                [PY, str(HERE / "publish_ghost.py")],
+                capture_output=True, text=True,
+                env={**os.environ, "HOME": "/Users/bluebirddoodle"})
+            for ln in g.stdout.splitlines():
+                logline(ln)
+            if g.returncode != 0:
+                logline(f"[cycle({c.tier})] ghost sync failed: "
+                        f"{g.stderr.strip()[-200:]}")
+        except Exception as e:
+            logline(f"[cycle({c.tier})] ghost sync error: {e}")
         return {"info": {"released": released}}
 
     @cyc.stage("render")
     def s_render(c):
         if dry:
             return "SKIP"
-        run_script("render_site.py")
+        # The handcrafted static site is sunset: Ghost (firstfriction.com) is the
+        # publishing channel now. The render stage is retained (stages.ORDER still
+        # lists it) but is a no-op — there is no static site to regenerate.
+        logline("[cycle] render stage skipped — handcrafted site sunset "
+                "(Ghost is the channel)")
         return {}
 
     state = cyc.run(max_stage=args.max_stage)
