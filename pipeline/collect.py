@@ -327,36 +327,86 @@ ISO_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 # Anthropic news index: category slugs that are navigation, not posts.
 ANTHROPIC_CATEGORY_SLUGS = {
     "announcements", "features", "safeguards", "security",
-    "partnerships", "policy", "product",
+    "partnerships", "policy", "product", "science", "research",
+    "news", "company", "institute", "team",
 }
+# Anthropic path prefixes that are never article posts.
+ANTHROPIC_SKIP_PREFIXES = (
+    "/careers", "/company", "/legal", "/privacy", "/terms", "/help",
+    "/press-kit", "/climate", "/learn", "/students",
+)
+
+def _anthropic_iso_to_page(iso):
+    """'2026-12-17' -> 'Dec 17, 2026' (the format item_age_hours parses)."""
+    try:
+        d = datetime.date.fromisoformat(iso)
+        return d.strftime("%b %d, %Y").replace(" 0", " ")
+    except Exception:
+        return ""
 
 def parse_anthropic_page(data):
-    """<li class="bxgyUW_row"> rows -> {title, link, published}.
+    """Anthropic /news index -> {title, link, published}.
 
-    Each row carries <time>DATE</time> and a title anchor
-    <a class="bxgyUW_title-link" href="/news/slug">...<h3>TITLE</h3></a>.
-    Category rows (/news/<slug>) are excluded."""
+    The page is a Next.js app; article tiles live in two places and the
+    markup has changed before, so we read BOTH and merge:
+      1. the server-rendered <article> tiles (title <h2>/<h3>, <time> date,
+         and a media anchor whose href is the post — sometimes a bare slug
+         like /conjectures, sometimes /news/<slug>);
+      2. the embedded self.__next_f flight data, which carries the freshest
+         items as "text":"TITLE","linkHref":"HREF" pairs with a nearby
+         "date":"YYYY-MM-DD".
+    Category rows (/news/<slug> where slug is a category) are excluded."""
     base = "https://www.anthropic.com"
-    items, seen = [], set()
     text = data.decode("utf-8", "ignore")
-    for row in re.findall(r'<li class="bxgyUW_row[^"]*"[^>]*>(.*?)</li>',
-                          text, re.S):
-        am = re.search(r'<a[^>]*href="(/news/[^"]+)"', row)
-        if not am:
-            continue
-        href = am.group(1)
-        slug = href.rstrip("/").rsplit("/", 1)[-1]
-        if slug in ANTHROPIC_CATEGORY_SLUGS or href in seen:
-            continue
-        h3 = re.search(r"<h3[^>]*>(.*?)</h3>", row, re.S)
-        title = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", h3.group(1))).strip() \
-            if h3 else ""
-        if not title:
-            continue
-        tm = re.search(r"<time[^>]*>([^<]+)</time>", row)
-        seen.add(href)
+    items, seen = [], set()
+
+    def add(href, title, date):
+        if not href or not title:
+            return
+        parts = [p for p in href.split("/") if p]
+        if not parts or parts[-1] in ANTHROPIC_CATEGORY_SLUGS:
+            return
+        if any(href.startswith(s) for s in ANTHROPIC_SKIP_PREFIXES):
+            return
+        if len(parts[-1]) <= 6:          # too short to be a real slug
+            return
+        canon = "/" + parts[-1]          # dedupe bare-slug vs /news/slug
+        if canon in seen:
+            return
+        seen.add(canon)
         items.append({"title": title, "link": base + href, "summary": "",
-                      "published": tm.group(1).strip() if tm else ""})
+                      "published": date})
+
+    # 1) server-rendered <article> tiles
+    for art in re.findall(r"<article[^>]*>(.*?)</article>", text, re.S):
+        h = re.search(r"<h[23][^>]*>(.*?)</h[23]>", art, re.S)
+        title = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", h.group(1))).strip() \
+            if h else ""
+        tm = re.search(r"<time[^>]*>([^<]+)</time>", art)
+        href = ""
+        for cand in re.findall(r'href="(/[^"]+)"', art):
+            parts = [p for p in cand.split("/") if p]
+            if parts and parts[-1] not in ANTHROPIC_CATEGORY_SLUGS \
+                    and len(parts[-1]) > 6:
+                href = cand
+                break
+        add(href, title, tm.group(1).strip() if tm else "")
+
+    # 2) Next.js flight data (freshest items)
+    chunks = re.findall(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)</script>',
+                        text, re.S)
+    blob = "".join(chunks)
+    try:
+        blob = blob.encode("latin-1", "ignore").decode("unicode_escape")
+    except Exception:
+        pass
+    for m in re.finditer(r'"text":"([^"]{5,90})","linkHref":"(/[^"]+)"',
+                         blob):
+        title = m.group(1).replace("\u00c2", " ").strip()
+        pre = blob[max(0, m.start() - 700):m.start()]
+        d = re.findall(r'"date":"(\d{4}-\d{2}-\d{2})"', pre)
+        add(m.group(2), title, _anthropic_iso_to_page(d[-1]) if d else "")
+
     return items
 
 
