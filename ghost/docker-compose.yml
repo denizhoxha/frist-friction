@@ -7,6 +7,12 @@ services:
     ports:
       - "3080:2368"
 
+    # Mailgun config (incl. the API key) lives in .env.mailgun (gitignored,
+    # never committed) and is injected wholesale via env_file below — Ghost's
+    # nconf reads mail__* env vars directly, so no ${...} interpolation here.
+    env_file:
+      - .env.mailgun
+
     environment:
       NODE_ENV: production
       url: https://firstfriction.com

@@ -14,3 +14,6 @@ agents/*/.pi/
 
 # Ghost runtime data (the live SQLite DB + uploads) — compose file is tracked, content is not
 ghost/content/
+
+# Mailgun secrets for the Ghost container — never commit
+ghost/.env.mailgun
