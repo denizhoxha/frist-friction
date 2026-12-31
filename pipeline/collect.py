@@ -23,6 +23,11 @@ CANDIDATES = DATA / "candidates.json"   # derived export for the persona prompts
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import db
 
+# Google News search-feed template (the machine-readable twin of the
+# notifications page). %s takes the URL-encoded query.
+GOOGLE_NEWS_SEARCH = ("https://news.google.com/rss/search?q=%s"
+                      "&hl=en-US&gl=US&ceid=US:en")
+
 # --- registry-driven harvest (SOURCES.md is the source of truth) ----------
 # Every machine-harvestable row of the SOURCES.md registry (rss + page
 # methods). `browser` rows (x.ai, Z.ai) are NOT here — they need a real
@@ -75,6 +80,17 @@ INDEX_SOURCES = [
     {"name": "Simon Willison", "url": "https://simonwillison.net/atom/everything/",
      "method": "rss", "parser": "rss"},
     {"name": "Geoffrey Huntley", "url": "https://ghuntley.com/rss/",
+     "method": "rss", "parser": "rss"},
+    # Google News topic/search feeds — the machine-readable twin of the
+    # Google News notifications page (which is browser-only and mobile-app
+    # scoped). These queries are the AI-news net the lab feeds miss: vendor
+    # announcements, model releases, export-control politics, open weights.
+    # Verified 2026-12-31: TECHNOLOGY topic ~70 items, AI queries 25-60.
+    {"name": "Google News: AI", "url": GOOGLE_NEWS_SEARCH % "AI%20model%20OR%20LLM%20OR%20%22open%20weights%22%20when:48h",
+     "method": "rss", "parser": "rss"},
+    {"name": "Google News: AI regulation", "url": GOOGLE_NEWS_SEARCH % "%22AI%20regulation%22%20OR%20%22AI%20act%22%20OR%20%22AI%20policy%22%20when:48h",
+     "method": "rss", "parser": "rss"},
+    {"name": "Google News: chips & export", "url": GOOGLE_NEWS_SEARCH % "%22export%20control%22%20OR%20%22chip%20supply%22%20OR%20semiconductor%20when:48h",
      "method": "rss", "parser": "rss"},
     # tier-3 firehose (kept from the old feed set; arXiv's RSS channel is
     # currently quiet — an empty parse is a no-op, never a crash)
@@ -613,6 +629,11 @@ SOURCE_TIER = {
     "OpenAI News": 1, "Anthropic News": 1, "Google DeepMind": 1,
     "Google AI Blog": 1, "Hugging Face Blog": 1, "Mistral AI News": 1,
     "Meta AI Blog": 1, "Figure": 1, "Thinking Machines": 1, "Epoch AI": 1,
+    # Google News AI queries are primary-reporting leads (vendor coverage,
+    # original reporting) — tier 1 so they compete with lab feeds, with the
+    # world-news cap below keeping breadth wires from crowding them.
+    "Google News: AI": 1, "Google News: AI regulation": 1,
+    "Google News: chips & export": 1,
     # tier 2: curated human signal (newsletters, social inbox, reading list,
     # Simon Willison)
     "email": 2, "x-public": 2, "x-inbox": 2, "linkedin-inbox": 2,
@@ -626,7 +647,16 @@ SOURCE_TIER = {
 TIER_CAPS = {1: 40, 2: 40, 3: 12}   # max items kept per tier in the pool
 WORLD_CAP = 8                       # max world-news items in the pool
 WORLD_SOURCES = {"BBC World", "Al Jazeera", "France24", "DW World"}
+# Google News feeds are search-result firehoses like arXiv: cap them so a
+# hot query week can't flood tier 1 and crowd out the lab feeds.
+GOOGLENEWS_CAP = 10                 # max items per Google News query in pool
+GOOGLENEWS_SOURCES = {"Google News: AI", "Google News: AI regulation",
+                      "Google News: chips & export"}
 POOL_WINDOW_H = 72                  # rolling window (labs post weekly)
+# tier-1 AI news gets a WIDER window: lab feeds publish weekly, and the
+# Anthropic-fixation diagnosis (2026-12-31) showed a 72h window leaves the
+# correlator with one strong signal and nothing to correlate it against.
+TIER1_WINDOW_H = 120                # tier-1 sources: 5 days
 POOL_MAX = 60                       # hard ceiling on the working pool
 
 
@@ -681,18 +711,34 @@ def build_pool(all_items, seen_keys, now):
     for it in all_items:
         key = hashlib.sha1((it["title"] + it["link"]).encode()).hexdigest()
         age = item_age_hours(it, now)
-        if age is not None and age > POOL_WINDOW_H:
+        tier = source_tier(it.get("source", ""))
+        # tier-1 AI news gets the wider window; everything else POOL_WINDOW_H
+        window = TIER1_WINDOW_H if tier == 1 else POOL_WINDOW_H
+        if age is not None and age > window:
             continue
-        it["tier"] = source_tier(it.get("source", ""))
+        it["tier"] = tier
         it["age_hours"] = age
         it["key"] = key
-        tier = it["tier"]
-        per_tier[tier].append((age if age is not None else POOL_WINDOW_H, it))
+        per_tier[tier].append((age if age is not None else window, it))
     kept = []
     for tier in (1, 2, 3):
         lst = per_tier[tier]
         lst.sort(key=lambda x: x[0])  # youngest first
-        kept.extend(it for _, it in lst[:TIER_CAPS[tier]])
+        # Google News feeds are capped PER QUERY so one hot query can't eat
+        # the whole tier-1 cap and crowd out the lab feeds
+        if tier == 1:
+            per_query = {}
+            picked = []
+            for _, it in lst:
+                src = it.get("source", "")
+                if src in GOOGLENEWS_SOURCES:
+                    if per_query.get(src, 0) >= GOOGLENEWS_CAP:
+                        continue
+                    per_query[src] = per_query.get(src, 0) + 1
+                picked.append(it)
+            kept.extend(picked[:TIER_CAPS[tier]])
+        else:
+            kept.extend(it for _, it in lst[:TIER_CAPS[tier]])
     # cap world-news wires separately so breadth seeds can't crowd out
     # AI signal inside the tier-2 cap
     world = [it for it in kept if it.get("source") in WORLD_SOURCES]

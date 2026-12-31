@@ -18,3 +18,16 @@ Rules:
 - Output JSON: {"verdict": "NEW"|"CONTINUE"|"NONE", "continues": <dispatch
   number or null>, "title": str, "thesis": str, "delta": str (what's new vs
   the prior dispatch, required when CONTINUE), "sections": [...]}
+DIGEST — the third verdict (added 2026-12-31):
+- When research validated SEVERAL genuine, independent signals that each carry
+  value but do NOT correlate into one thesis, and no single story clears the
+  bar, output DIGEST instead of forcing a thesis or returning NONE.
+- DIGEST is for real breadth: 3+ distinct signals from different sources, each
+  with its own primary-source receipt. It is NOT a way to ship a weak story by
+  padding it with unrelated items.
+- Output: {"verdict": "DIGEST", "title": <a digest title that names the
+  through-line, e.g. what the week's signals add up to>, "picked": [{"signal":
+  str, "why": <one line: why this signal belongs in this digest>}, ...],
+  "thesis": <one sentence: what the collection adds up to>}
+- A DIGEST never continues a prior dispatch (continues: null). If the signals
+  DO connect into one thesis, it is NEW or CONTINUE, not DIGEST.

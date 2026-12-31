@@ -99,6 +99,30 @@ flags index-page citations, so weak drafts die before burning 3 judge rounds.
 
 ---
 
+## 2026-12-31 — structural change: DIGEST verdict + wider AI-news net
+
+Diagnosis: the pipeline kept fixating on Anthropic because the 72h pool had
+~4 real AI-industry signals/day (48% arXiv, 36% world wires) — one strong
+signal + weak others = the correlator's only honest answers were "Anthropic
+again" or "none". Two fixes shipped:
+
+1. COLLECT: three Google News search feeds (AI / AI regulation / chips &
+   export) registered as tier-1 sources (the machine-readable twin of the
+   Google News notifications page, which is browser-only + mobile-app
+   scoped); tier-1 window widened 72h -> 120h; Google News capped at 10
+   items per query so a hot week can't flood tier 1.
+2. CORRELATOR: third verdict DIGEST — 3+ genuine independent signals that
+   don't correlate into one thesis ship as a multi-signal dispatch (one
+   section per signal, one connective judgment) instead of forcing a thesis
+   or returning none. Writer gets the shape contract; Editor judges the
+   shape; Ghost tags dispatches `digest`. DIGEST is exempt from the
+   per-title duplicate guard (its dedup is per-signal at the scout).
+
+Review criterion: within 2 weeks, single-story re-runs should drop and
+digest dispatches should appear when the pool is genuinely broad. If the
+correlator starts shipping digests as a way to pad weak stories (judge
+rejections clustering on "stapled" again), retract DIGEST.
+
 ## Review snippets (re-run these to refresh the evidence)
 
 ```bash

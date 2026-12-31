@@ -44,6 +44,21 @@ def build_writer_input(research, findings, rejects=None):
     if research.get("delta"):
         header += f"DELTA (what changed vs the prior dispatch): {research['delta']}\n"
     header += f"\nTHESIS: {research.get('thesis')}\n"
+    if research.get("verdict") == "digest":
+        # multi-signal dispatch: the shape contract for the writer
+        header += ("\nSHAPE: DIGEST — this dispatch covers SEVERAL independent "
+                   "signals, not one story. Structure: one short section per "
+                   "picked signal (## heading naming the signal, its own "
+                   "receipted facts, its own citation), then ONE closing "
+                   "paragraph with the connective judgment — what these "
+                   "signals add up to together. Each section must stand alone "
+                   "with its own primary-source receipts; do NOT force a "
+                   "single thesis across unrelated signals.\n"
+                   "PICKED SIGNALS (with why-they-belong-together):\n"
+                   + "\n".join(
+                       f"- {p.get('signal', p) if isinstance(p, dict) else p}"
+                       + (f" — {p.get('why')}" if isinstance(p, dict) and p.get('why') else "")
+                       for p in (research.get("picked") or [])) + "\n")
     if rejects:
         rlines = []
         for rj in rejects:
@@ -323,6 +338,8 @@ def revise_with_writer(draft, judgment, tier="free"):
 
 def front_matter(num, research, tier="free"):
     kind = research.get("kind") or "new"
+    if research.get("verdict") == "digest":
+        kind = "digest"   # multi-signal dispatch: distinct story_kind
     today = datetime.date.today().isoformat()
     return "\n".join([
         "---",
@@ -511,10 +528,14 @@ def main():
         return
     research = json.loads(research_path.read_text())
 
-    if research.get("verdict") != "story":
+    if research.get("verdict") not in ("story", "digest"):
         reason = research.get("reason_if_none") or research.get("reason") or "no story"
         print(f"[draft] research found no story ({reason}); skipping")
         return
+    is_digest = research.get("verdict") == "digest"
+    if is_digest:
+        print("[draft] DIGEST verdict: writing a multi-signal dispatch "
+              "(one section per picked signal, one connective judgment)")
 
     findings = research.get("findings") or []
     if not findings:
@@ -554,7 +575,9 @@ def main():
     # a dispatch. (This is the belt-and-braces under the scout/correlator: five
     # DeepMind cryptanalysis dispatches shipped because the ledger the personas
     # saw was broken and CONTINUEs were uncapped.)
-    dup = duplicate_of(db.ledger(con), title, kind)
+    # DIGEST is exempt: a multi-signal dispatch is not a re-run of any single
+    # story — its duplicate check is per-signal at the scout, not per-title here.
+    dup = None if is_digest else duplicate_of(db.ledger(con), title, kind)
     if dup:
         is_continue = (kind or "new").lower() == "continue"
         real_delta = _has_real_delta(research)

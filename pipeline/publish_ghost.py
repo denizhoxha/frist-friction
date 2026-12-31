@@ -38,6 +38,7 @@ UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
 TAG_SPECS = [
     ("signal", "Pipeline signal label — every first-friction dispatch"),
     ("correlation", "Dispatch continues a prior story (correlator: CONTINUE)"),
+    ("digest", "Multi-signal dispatch (correlator: DIGEST)"),
 ]
 _tag_cache = None
 
@@ -68,13 +69,16 @@ def ensure_tags():
 
 def tags_for(meta):
     """Label tags for a dispatch: signal always; correlation when the
-    story continues a prior dispatch (story_kind: continue)."""
+    story continues a prior dispatch (story_kind: continue); digest when
+    the dispatch is a multi-signal digest (story_kind: digest)."""
     ids = ensure_tags()
     tags = []
     if "signal" in ids:
         tags.append({"id": ids["signal"]})
     if meta.get("story_kind") == "continue" and "correlation" in ids:
         tags.append({"id": ids["correlation"]})
+    if meta.get("story_kind") == "digest" and "digest" in ids:
+        tags.append({"id": ids["digest"]})
     return tags
 
 

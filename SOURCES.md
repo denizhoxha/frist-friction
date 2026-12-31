@@ -38,6 +38,9 @@ Last verified: 2026-12-27 (do not re-guess URLs; re-verify before changing).
 | DW World | https://rss.dw.com/xml/rss-en-world | rss | 2026-12-29 |
 | Simon Willison | https://simonwillison.net/ | page | 2026-12-27 |
 | Geoffrey Huntley | https://ghuntley.com/rss/ | rss | 2026-12-31 |
+| Google News: AI | https://news.google.com/rss/search?q=AI+model+OR+LLM+OR+"open+weights"+when:48h | rss | 2026-12-31 |
+| Google News: AI regulation | https://news.google.com/rss/search?q="AI+regulation"+OR+"AI+act"+OR+"AI+policy"+when:48h | rss | 2026-12-31 |
+| Google News: chips & export | https://news.google.com/rss/search?q="export+control"+OR+"chip+supply"+OR+semiconductor+when:48h | rss | 2026-12-31 |
 | x.ai News | https://x.ai/news (redirects to https://spcxai.com/news) | browser | 2026-12-27 |
 | Z.ai / GLM | https://z.ai/blog | browser | 2026-12-27 |
 

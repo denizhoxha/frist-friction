@@ -459,8 +459,11 @@ def stage_correlator(research, ledger):
     user = (f"Past dispatches (story ledger):\n{ledger_summary(ledger)}\n\n"
             f"Deep research output:\n{report[:14000]}\n\n"
             f"Sources the research actually fetched:\n{src_lines}\n\n"
-            "Decide: NEW, CONTINUE, or NONE. Output ONLY the JSON described "
-            "in your instructions — no prose before or after it.")
+            "Decide: NEW, CONTINUE, DIGEST, or NONE. Output ONLY the JSON "
+            "described in your instructions — no prose before or after it. "
+            "DIGEST is for when several genuine, independent signals each "
+            "carry value but do NOT correlate into one thesis: list them in "
+            "'picked' with a one-line 'why together' and a digest title.")
     reply = uc.chat(corr, user, max_tokens=8192)
     data = extract_json(reply)
     if not data:
@@ -536,8 +539,9 @@ def main():
 
         v = (verdict.get("verdict") or "NONE").upper()
         # verdict vocabulary: the embedded research JSON says "story"/"none";
-        # the correlator persona says NEW/CONTINUE/NONE. Accept both.
+        # the correlator persona says NEW/CONTINUE/DIGEST/NONE. Accept both.
         is_story = v in ("NEW", "CONTINUE", "STORY")
+        is_digest = v == "DIGEST"
         kind_raw = (verdict.get("kind") or "").lower()
         if is_story:
             kind = "continue" if (v == "CONTINUE" or kind_raw == "continue"
@@ -545,8 +549,9 @@ def main():
         else:
             kind = None
         out = {
-            "verdict": "story" if is_story else "none",
+            "verdict": "story" if is_story else ("digest" if is_digest else "none"),
             "kind": kind,
+            "digest": is_digest,
             "continues": verdict.get("continues"),
             "title": verdict.get("title"),
             "thesis": verdict.get("thesis"),
@@ -561,7 +566,7 @@ def main():
         }
         OUT.write_text(json.dumps(out, indent=1))
         log(f"verdict: {out['verdict']} ({out['kind'] or '-'}) -> {OUT.name}")
-        db.finish_run(con, run_id, status="ok" if out["verdict"] == "story" else "no-story",
+        db.finish_run(con, run_id, status="ok" if out["verdict"] in ("story", "digest") else "no-story",
                       research_id=out.get("run_id"), thread_id=None,
                       verdict=out["verdict"], title=out.get("title"),
                       collected=cands.get("harvested"), pool=cands.get("count"))
