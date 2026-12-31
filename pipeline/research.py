@@ -398,6 +398,23 @@ def stage_research(signals, cands, tier="free"):
                     log(f"report truncated in run ({len(rep)} chars); "
                         f"recovered {len(full)} chars from the thread")
                     d["report"] = full
+            # A run can also report `completed` while the model died mid tool
+            # call: the report is a raw invoke_block dump with no verdict JSON.
+            # That is a FAILED run, not a quiet one — misreading it as 'no
+            # story' hides provider breakage behind a valid-looking quiet
+            # cycle (happened 2026-12-31 on the paid run). Recover from the
+            # thread; if still no verdict, fail the cycle loudly.
+            if '"verdict"' not in rep:
+                full = uc.thread_text(d.get("threadId") or thread_id)
+                if full and '"verdict"' in full:
+                    log(f"report has no verdict ({len(rep)} chars, tool-call "
+                        f"dump); recovered from thread ({len(full)} chars)")
+                    d["report"] = full
+                else:
+                    raise uc.UnslothError(
+                        "research run 'completed' without a verdict JSON "
+                        f"(report is a {len(rep)}-char tool-call dump); "
+                        "treating as a failed run, not a quiet cycle")
             return d
         elif status in ("failed", "error", "cancelled"):
             raise uc.UnslothError(
