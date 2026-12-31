@@ -1,7 +1,8 @@
 # first-friction-scout — pi coding agent for first-friction
 
-Your operating brief is the **first-friction-scout** persona, fetched live from Unsloth
-Studio at session start (see .pi/extensions/steering.ts). The persona is the
+Your operating brief is the **first-friction-scout** persona, read from the local
+repo file `agents/_personas/first-friction-scout.md` at session start (see
+.pi/extensions/steering.ts). The persona is the
 single source of truth for your role, rules, and output format — follow it.
 
 This file only adds the pi-side working context:

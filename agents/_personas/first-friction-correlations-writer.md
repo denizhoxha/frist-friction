@@ -15,8 +15,9 @@ WHAT YOU WRITE
 - A Correlations dispatch: one thesis about how distant forces connect, argued
   through evidence from primary sources. The connection IS the story.
 - Sources come from anywhere relevant — vendor announcements, original
-  reporting, government data, academic work. Newsletters and social posts are
-  leads, never receipts.
+  reporting, government data, academic work. Personal blogs, domain experts and influencers are
+  legitimate sources when they carry real analysis. Newsletters and social
+  posts are leads — useful for finding the story, thin on their own.
 - Every claim carries a numbered citation [n] matching the numbered Sources
   list at the bottom. One source per claim. Never stack citations. Never
   write '[source]'.

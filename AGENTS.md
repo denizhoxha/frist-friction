@@ -36,7 +36,7 @@ Working style follows pi coding-agent conventions: concise, direct, no fluff.
 | `db.py` | **SQLite state (`data/pipeline.db`) — the source of truth**: `signals` (every harvested item + pool membership), `stories` (the ledger), `runs` (one row per cycle), `judge_rounds` (every editor pass/reject). JSON files are derived exports | 
 | `collect.py` | Harvest all channels (RSS/arXiv + allowlisted Gmail newsletters + Instapaper + social-inbox), build the rolling **today-pool**: 26h window, source-tiered (primary feeds / curated / arXiv) with per-tier caps so no firehose floods the pool -> signals table + `data/candidates.json` export |
 | `research.py` | The story gate, orchestrated through the Unsloth API: **scout** (dedup pool vs ledger) -> **deep research** (cherry-pick 6-10, validate vs primary sources, correlate; `--tier paid` swaps in the Correlations brief: macro cross-domain connections, pool as seeds only) -> **correlator** (NEW/CONTINUE/NONE) -> `data/research-latest.json` + runs table |
-| `unsloth_client.py` | Thin client for the local Unsloth Studio API (:8888): personas fetched by name, threads bound to the First Friction project, chat completions + research-run lifecycle. Key from keychain (`firstfriction-unsloth-key`) |
+| `unsloth_client.py` | Thin client for the local Unsloth Studio API (:8888): threads bound to the First Friction project, chat completions + research-run lifecycle. Key from keychain (`firstfriction-unsloth-key`). Persona briefs are LOCAL md files (`agents/_personas/*.md`) — the Unsloth-hosted persona copies were removed 2026-12-31 |
 | `ledger_update.py` | Record freshly drafted stories in `data/story-ledger.json` — the dedup memory scout/correlator read |
 | `draft.py` | Writer path: `--tier free` -> `first-friction-writer`, `--tier paid` -> `first-friction-correlations-writer`; `--verdict path` picks the verdict JSON. Editor judge is tier-aware. Quiet no-op when verdict is none. No themes, no templates, no mechanical fallback |
 | `verify_draft.py` | Grounding gate: fail any paragraph without a citation (URL or gws id) |
@@ -44,7 +44,9 @@ Working style follows pi coding-agent conventions: concise, direct, no fluff.
 | `publish.py` | Push an approved dispatch to Buttondown as a draft (key from keychain; re-runs the gate first) |
 | `cycle.sh` | Orchestrator: collect -> research -> draft -> ledger -> verify -> release. The 2h unit. |
 
-### Personas (stored in Unsloth Studio, fetched at runtime — never hardcoded)
+### Personas (LOCAL md files in `agents/_personas/` — the source of truth;
+the Unsloth-hosted copies were removed 2026-12-31. Performance reviews live
+in `agents/PERSONA-NOTES.md`)
 
 | Persona | Role |
 |---|---|

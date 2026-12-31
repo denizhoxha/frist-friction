@@ -60,18 +60,22 @@ def call(method, path, body=None, timeout=120):
         return e.code, e.read().decode("utf-8", "ignore")[:600]
 
 
+PERSONA_DIR = pathlib.Path(__file__).resolve().parent.parent / "agents" / "_personas"
+
+
 def persona_description(name):
-    """Fetch a persona's description from Unsloth — personas are the single
-    source of truth for stage behaviour; this module never hardcodes them."""
-    st, data = call("GET", "/api/characters/personas")
-    if st != 200:
-        raise UnslothError(f"list personas failed {st}: {data}")
-    personas = data if isinstance(data, list) else data.get("personas", data.get("data", []))
-    for p in personas:
-        if p.get("name") == name:
-            return p.get("description") or ""
-    raise UnslothError(f"persona {name!r} not found in Unsloth "
-                       "(create it first — see AGENTS.md)")
+    """Persona briefs live in the repo: agents/_personas/<name>.md is the
+    single source of truth (edited in git, versioned, reviewed in
+    agents/PERSONA-NOTES.md). The old Unsloth-hosted copies were removed
+    2026-12-31; this function no longer calls the Studio API for personas.
+    Fails loudly when the md is missing — a persona must never be
+    improvised."""
+    path = PERSONA_DIR / f"{name}.md"
+    if not path.exists():
+        raise UnslothError(f"persona brief missing: {path} — restore it "
+                           "from git or recreate the file; personas are "
+                           "local md files now, not Unsloth-hosted")
+    return path.read_text()
 
 
 def ensure_thread(thread_id, title):
