@@ -398,18 +398,28 @@ def stage_research(signals, cands, tier="free"):
                     log(f"report truncated in run ({len(rep)} chars); "
                         f"recovered {len(full)} chars from the thread")
                     d["report"] = full
-            # A run can also report `completed` while the model died mid tool
-            # call: the report is a raw invoke_block dump with no verdict JSON.
-            # That is a FAILED run, not a quiet one — misreading it as 'no
-            # story' hides provider breakage behind a valid-looking quiet
-            # cycle (happened 2026-12-31 on the paid run). Recover from the
-            # thread; if still no verdict, fail the cycle loudly.
+            # A run can report `completed` while the model never emitted the
+            # JSON verdict block, in two shapes:
+            #  (a) a raw invoke_block tool-call dump (model died mid tool call)
+            #  (b) a full prose report that ignored the OUTPUT ORDER contract
+            #      and wrote prose only (happened 2026-12-31 15:46: a 20,916-char
+            #      report with 'Verdict up front' prose but no JSON object).
+            # Both are FAILED runs, not quiet ones — misreading them as 'no
+            # story' hides provider breakage behind a valid-looking quiet cycle.
+            # For (b) the prose IS the research: hand it to the correlator persona
+            # (stage_correlator already handles a verdict-less report) instead of
+            # killing the cycle. For (a) there is nothing to salvage: fail loudly.
             if '"verdict"' not in rep:
                 full = uc.thread_text(d.get("threadId") or thread_id)
                 if full and '"verdict"' in full:
                     log(f"report has no verdict ({len(rep)} chars, tool-call "
                         f"dump); recovered from thread ({len(full)} chars)")
                     d["report"] = full
+                elif len(rep) > 2000 and "invoke_block" not in rep:
+                    log(f"report has no verdict JSON but is a {len(rep)}-char "
+                        "prose report — passing it to the correlator persona "
+                        "for the NEW/CONTINUE/NONE decision")
+                    d["report"] = rep
                 else:
                     raise uc.UnslothError(
                         "research run 'completed' without a verdict JSON "
