@@ -17,3 +17,6 @@ ghost/content/
 
 # Mailgun secrets for the Ghost container — never commit
 ghost/.env.mailgun
+
+# archived per-cycle storm logs (Dec-28 retry storm) — local only
+data-logs-archive/

@@ -28,6 +28,16 @@ def story_key(path):
     return (int(m.group(1)), m.group(2)) if m else (None, stem)
 
 
+def story_key_str(path):
+    """Canonical story_key STRING: zero-padded num-slug ('015-the-permission-
+    layer-...'). MUST match publish_ghost._story_key — the two used to write
+    different formats ('15-...' vs '015-...'), so ghost_post_id lookups missed
+    and re-published the same dispatch as new posts every cycle."""
+    stem = pathlib.Path(path).stem
+    m = __import__("re").match(r"^(\d+)-(.+)$", stem)
+    return f"{int(m.group(1)):03d}-{m.group(2)}" if m else stem
+
+
 def _match(con, key):
     """Find the story row for a dispatch key. story_key column was added
     after several stories were recorded (all NULL), so match on num OR the
@@ -35,9 +45,13 @@ def _match(con, key):
     num, slug = key
     # Exact stem first: story_key is num-slug, the true identity of a
     # dispatch. Matching on num alone conflates every dispatch numbered 001.
+    # The stored key is the CANONICAL zero-padded form ('015-slug'), matching
+    # publish_ghost._story_key — an unpadded lookup silently missed and let
+    # the same dispatch re-publish every cycle.
+    canonical = f"{num:03d}-{slug}" if num is not None else slug
     row = con.execute(
         "SELECT id, released_at FROM stories WHERE story_key=? "
-        "ORDER BY id DESC LIMIT 1", ("-".join(str(x) for x in key),)).fetchone()
+        "ORDER BY id DESC LIMIT 1", (canonical,)).fetchone()
     if row:
         return row
     if num is not None:
@@ -71,9 +85,11 @@ def mark_released(con, key, buttondown_id):
               "release not recorded (will retry next cycle)")
         return False
     con.execute("UPDATE stories SET released_at=? WHERE id=?", (now, row["id"]))
-    # persist the key so future lookups are exact
-    stem = "-".join(str(x) for x in key)
-    con.execute("UPDATE stories SET story_key=? WHERE id=? AND story_key IS NULL",
+    # persist the key so future lookups are exact (canonical padded form;
+    # never overwrite an existing key — rows may already carry one)
+    stem = "-".join(f"{x:03d}" if isinstance(x, int) else str(x) for x in key)
+    con.execute("UPDATE stories SET story_key=? WHERE id=? "
+                "AND (story_key IS NULL OR story_key='')",
                 (stem, row["id"]))
     con.commit()
     return True

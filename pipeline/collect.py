@@ -74,6 +74,8 @@ INDEX_SOURCES = [
      "method": "rss", "parser": "rss"},
     {"name": "Simon Willison", "url": "https://simonwillison.net/atom/everything/",
      "method": "rss", "parser": "rss"},
+    {"name": "Geoffrey Huntley", "url": "https://ghuntley.com/rss/",
+     "method": "rss", "parser": "rss"},
     # tier-3 firehose (kept from the old feed set; arXiv's RSS channel is
     # currently quiet — an empty parse is a no-op, never a crash)
     {"name": "arXiv cs.AI (new)", "url": "https://rss.arxiv.org/rss/cs.AI",

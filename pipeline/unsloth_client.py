@@ -111,11 +111,28 @@ def chat(system, user, max_tokens=8192, temperature=0.4):
         "max_tokens": max_tokens, "temperature": temperature,
         "stream": False,
         "chat_template_kwargs": {"enable_thinking": False}},
-        timeout=600)
+        timeout=900)
     if st != 200:
         raise UnslothError(f"chat completion {st}: {data}")
     choice = (data.get("choices") or [{}])[0]
-    return (choice.get("message", {}).get("content") or "").strip()
+    content = (choice.get("message", {}).get("content") or "").strip()
+    # Belt-and-braces: the provider ignores enable_thinking:false, so a
+    # budget-starved call comes back empty with finish_reason 'length'.
+    # Retry ONCE at double the budget instead of returning '' (which the
+    # callers read as 'malformed' and the cycle publishes nothing).
+    if not content and choice.get("finish_reason") == "length":
+        st, data = call("POST", "/v1/chat/completions", {
+            "model": EXT_MODEL,
+            "messages": [{"role": "system", "content": system},
+                         {"role": "user", "content": user}],
+            "max_tokens": max_tokens * 2, "temperature": temperature,
+            "stream": False,
+            "chat_template_kwargs": {"enable_thinking": False}},
+            timeout=900)
+        if st == 200 and isinstance(data, dict):
+            choice = (data.get("choices") or [{}])[0]
+            content = (choice.get("message", {}).get("content") or "").strip()
+    return content
 
 
 def research_run(question, instructions, thread_id, user_message_id,

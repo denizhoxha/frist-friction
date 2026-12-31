@@ -37,6 +37,7 @@ Last verified: 2026-12-27 (do not re-guess URLs; re-verify before changing).
 | France24 | https://www.france24.com/en/rss | rss | 2026-12-29 |
 | DW World | https://rss.dw.com/xml/rss-en-world | rss | 2026-12-29 |
 | Simon Willison | https://simonwillison.net/ | page | 2026-12-27 |
+| Geoffrey Huntley | https://ghuntley.com/rss/ | rss | 2026-12-31 |
 | x.ai News | https://x.ai/news (redirects to https://spcxai.com/news) | browser | 2026-12-27 |
 | Z.ai / GLM | https://z.ai/blog | browser | 2026-12-27 |
 

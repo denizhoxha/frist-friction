@@ -159,8 +159,12 @@ def complete_truncated(writer_system, md, research=None, findings=None,
         "Output ONLY the missing continuation: the rest of the final "
         "paragraph, the closing paragraph, and the Sources list.")
     try:
+        # NOTE: the Splash provider ignores enable_thinking:false — reasoning
+        # tokens count against max_tokens and routinely exceed 10k, which is
+        # why 8000/12000 budgets returned empty content (finish_reason:
+        # length). Budgets sized for reasoning + answer.
         reply = uc.chat(writer_system, prompt + FORMAT_CONTRACT,
-                        max_tokens=8000, temperature=0.3)
+                        max_tokens=20000, temperature=0.3)
     except Exception as e:
         print(f"[draft] truncation continuation failed: {e}")
         return ""
@@ -216,7 +220,7 @@ def write_two_shots(research, findings, tier="free", rejects=None):
             reply = uc.chat(writer,
                             build_writer_input(research, findings, rejects)
                             + FORMAT_CONTRACT,
-                            max_tokens=12000, temperature=temp)
+                            max_tokens=30000, temperature=temp)
         except Exception as e:
             print(f"[draft] two-shot: draw {i} unreachable: {e}")
             continue
@@ -271,7 +275,7 @@ def write_with_writer(research, findings, tier="free", rejects=None,
             reply = uc.chat(writer, build_writer_input(research, findings,
                                                        rejects)
                             + FORMAT_CONTRACT,
-                            max_tokens=12000, temperature=0.5)
+                            max_tokens=30000, temperature=0.5)
         except Exception as e:
             print(f"[draft] writer persona unreachable "
                   f"(attempt {attempt}/{attempts}): {e}")
@@ -304,7 +308,7 @@ def revise_with_writer(draft, judgment, tier="free"):
         writer = uc.persona_description(persona)
         reply = uc.chat(writer, build_revise_input(draft, judgment)
                         + FORMAT_CONTRACT,
-                        max_tokens=12000, temperature=0.4)
+                        max_tokens=30000, temperature=0.4)
     except Exception as e:
         print(f"[draft] writer unavailable for revise: {e}")
         return ""

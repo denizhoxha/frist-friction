@@ -420,6 +420,21 @@ def unique_title(title, path):
     return title
 
 
+def _remote_titles():
+    """(title, post_id) pairs for every live Ghost post. The NEW-vs-existing
+    gate checks this: a dispatch whose title already exists on Ghost under a
+    DIFFERENT post id is a re-publication of the same story (scout miss or
+    db desync) — publishing it would duplicate the site."""
+    try:
+        _st, res = ghost_request(
+            "GET", "/ghost/api/admin/posts/?limit=100&fields=id,title")
+        return [(p["title"], p["id"]) for p in res.get("posts", [])]
+    except Exception as e:
+        print(f"[ghost] WARNING: title gate could not fetch posts ({e}); "
+              "proceeding without remote check", file=sys.stderr)
+        return []
+
+
 def ghost_post_id(con, key):
     num, slug = story_key_for(key) if isinstance(key, str) else key
     row = con.execute(
@@ -480,6 +495,20 @@ def publish(path, status="published"):
                                 {"posts": [payload_post]})
         action = "updated"
     else:
+        # NEW-vs-existing gate: if this title is already live on Ghost under a
+        # different post, this dispatch is a duplicate story (scout mislabel or
+        # db drift). Creating it again is how the site got three identical
+        # 'permission layer' posts — refuse and log instead.
+        remote = _remote_titles()
+        clash = [pid for t, pid in remote
+                 if t.strip().lower() == payload_post["title"].strip().lower()
+                 and pid != post_id]
+        if clash:
+            print(f"[ghost] SKIP {stem}: title already live on Ghost "
+                  f"({', '.join(c[:8] for c in clash)}); story is not new — "
+                  "refusing to duplicate. Fix the ledger/dedup, not this.",
+                  file=sys.stderr)
+            return None
         st, res = ghost_request("POST", "/ghost/api/admin/posts/",
                                 {"posts": [payload_post]})
         action = "created"
