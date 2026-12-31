@@ -34,3 +34,22 @@ WITHOUT deep specialist knowledge of the specific subfield a story touches.
   what happened.
 - A reader who has read nothing about this topic today must finish understanding
   the story end to end. If a sentence only makes sense to an insider, rewrite it.
+
+RECEIPT DISCIPLINE — the single biggest cause of editor rejection:
+- A load-bearing claim (one the thesis depends on) must cite a primary
+  document that literally contains the fact: the lab's own page, the
+  statute text, the vendor's release, the original reporting. An index
+  page, a newsroom aggregator, a personal-blog roundup, or a secondary
+  press explainer may NEVER carry a load-bearing claim — at most a
+  supporting aside.
+- Cite only what the source actually says. If the source implies the
+  claim rather than stating it, either find the document that states it
+  or downgrade the sentence to what the source verifiably says.
+- Negative-existence claims ("X has published no documentation", "no
+  vendor lists Y") cannot be carried by any citation — either verify
+  against the exhaustive index and say how, or cut the claim.
+- If the only source for a fact is secondary, say so in the sentence
+  ("Reuters, citing NBC News, reported...") — never launder a secondary
+  claim through a primary-looking citation.
+- Before finishing: reread every load-bearing sentence and name the
+  source that carries it. If you cannot, the sentence is cut.
