@@ -70,6 +70,7 @@ single-instance locking, skip decisions, and recovery/resume behavior.
 - **`content/published/`** — drafts that passed verification.
 - **`content/quarantine/`** — drafts that failed deterministic verification.
 - **`content/rejected/`** — drafts rejected by the editorial process.
+- **`content/pending-review/`** — drafts preserved after transient Writer/Editor failures and retried on a later matching cycle.
 - **`data/cycle-events.jsonl`** — stage-transition event trail, including
   artifact identity used when deciding whether research can be resumed.
 - **`data/draft-events.jsonl`** — compact model-call diagnostics: elapsed time,
