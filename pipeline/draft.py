@@ -349,27 +349,6 @@ def revise_with_writer(draft, judgment, tier="free", attempts=2):
     raise RuntimeError(f"revision failed after {attempts} attempts: {last_error}")
 
 
-def judge_dispatch(markdown_text, research, tier="free", attempts=2):
-    """Run the Editor; transient and malformed responses are not rejections."""
-    import time
-    last_error = "unknown editor failure"
-    for attempt in range(1, attempts + 1):
-        started = time.monotonic()
-        _trace("editor_start", tier=tier, chars=len(markdown_text), attempt=attempt)
-        try:
-            import research as R
-            ledger = json.loads((DATA / "story-ledger.json").read_text())
-            result = R.stage_judge(markdown_text, research, ledger, max_tokens=16000, tier=tier)
-            _trace("editor_complete", tier=tier, attempt=attempt, elapsed_ms=int((time.monotonic()-started)*1000), parsed=True, verdict=result.get("verdict"), score=result.get("score"))
-            return result
-        except Exception as exc:
-            last_error = f"{type(exc).__name__}: {exc}"
-            _trace("editor_error", tier=tier, attempt=attempt, elapsed_ms=int((time.monotonic()-started)*1000), error=last_error[:500])
-            print(f"[draft] editor attempt {attempt}/{attempts} failed: {last_error}")
-    return {"_status": "error", "error": last_error}
-
-
-
 def front_matter(num, research, tier="free"):
     kind = research.get("kind") or "new"
     if research.get("verdict") == "digest":
@@ -387,26 +366,31 @@ def front_matter(num, research, tier="free"):
     ])
 
 
-def judge_dispatch(markdown_text, research, tier="free"):
-    """Run the Editor persona over the written dispatch (tier-aware)."""
+def judge_dispatch(markdown_text, research, tier="free", attempts=2):
+    """Run the Editor; transient and malformed responses are not rejections."""
     import time
-    started = time.monotonic()
-    _trace("editor_start", tier=tier, chars=len(markdown_text))
-    try:
-        import research as R
-        ledger = json.loads((DATA / "story-ledger.json").read_text())
-        result = R.stage_judge(markdown_text, research, ledger,
-                               max_tokens=16000, tier=tier)
-        _trace("editor_complete", tier=tier,
-               elapsed_ms=int((time.monotonic()-started)*1000),
-               parsed=bool(result), verdict=(result or {}).get("verdict"),
-               score=(result or {}).get("score"))
-        return result
-    except Exception as e:
-        _trace("editor_error", tier=tier,
-               elapsed_ms=int((time.monotonic()-started)*1000), error=str(e)[:500])
-        print(f"[draft] judge unavailable: {e}")
-        return None
+    last_error = "unknown editor failure"
+    for attempt in range(1, attempts + 1):
+        started = time.monotonic()
+        _trace("editor_start", tier=tier, chars=len(markdown_text), attempt=attempt)
+        try:
+            import research as R
+            ledger_path = DATA / "story-ledger.json"
+            ledger = json.loads(ledger_path.read_text()) if ledger_path.exists() else {"stories": []}
+            result = R.stage_judge(markdown_text, research, ledger,
+                                   max_tokens=16000, tier=tier)
+            _trace("editor_complete", tier=tier, attempt=attempt,
+                   elapsed_ms=int((time.monotonic()-started)*1000),
+                   parsed=True, verdict=result.get("verdict"),
+                   score=result.get("score"))
+            return result
+        except Exception as exc:
+            last_error = f"{type(exc).__name__}: {exc}"
+            _trace("editor_error", tier=tier, attempt=attempt,
+                   elapsed_ms=int((time.monotonic()-started)*1000),
+                   error=last_error[:500])
+            print(f"[draft] editor attempt {attempt}/{attempts} failed: {last_error}")
+    return {"_status": "error", "error": last_error}
 
 
 def _record(con, run_id, score, verdict, reason, axes, fixes, *,
@@ -615,6 +599,19 @@ def main():
     slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:48] or "story"
     out = DRAFTS / f"{num:03d}-{slug}.md"
 
+    # Resume a draft whose previous Writer/Editor call failed.
+    pending_resume_path = None
+    pending_body = None
+    for candidate in sorted(PENDING_REVIEW.glob(f"*-{slug}.md")):
+        raw = candidate.read_text()
+        candidate_body = re.sub(r"\A---\n.*?\n---\n\n", "", raw,
+                                count=1, flags=re.S)
+        candidate_title = re.search(r"^#\s+(.+)$", candidate_body, re.M)
+        if candidate_title and _same_story(candidate_title.group(1), title):
+            pending_resume_path, pending_body = candidate, candidate_body
+            print(f"[draft] resuming pending draft -> {candidate}")
+            break
+
     # mechanical duplicate guard: persona dedup is advisory. A story already
     # published under a similar title ships ONLY as CONTINUE — and only when
     # the CONTINUE carries a real delta and the story is not already exhausted
@@ -666,7 +663,9 @@ def main():
                 and _same_story(rj.get("title", ""), title)):
             prior = rj
             break
-    if prior:
+    if pending_body:
+        body = pending_body
+    elif prior:
         body = pathlib.Path(prior["draft_path"]).read_text()
         print(f"[draft] continuing rejected draft {prior['draft_path']} "
               f"({prior.get('score')}/14) with its fix-list")
@@ -692,7 +691,7 @@ def main():
         if judgment is None:
             judgment = judge_dispatch(body, research, tier=args.tier)
         if judgment and judgment.get("_status") == "error":
-            pending = PENDING_REVIEW / f"{num:03d}-{slug}.md"
+            pending = pending_resume_path or (PENDING_REVIEW / f"{num:03d}-{slug}.md")
             pending.write_text(front_matter(num, research, tier=args.tier) + body + "\n")
             _trace("dispatch_pending", tier=args.tier, reason="editor_error", path=str(pending), error=judgment.get("error", "")[:500])
             print(f"[draft] editor unavailable; preserved draft for retry -> {pending}")
@@ -724,6 +723,8 @@ def main():
                           # the loop re-prints the stale pre-revision judgment
 
     if not (judgment and (judgment.get("verdict") or "").lower() == "publish"):
+        if pending_resume_path and pending_resume_path.exists():
+            pending_resume_path.unlink()
         score = (judgment or {}).get("score", "?")
         reason = (judgment or {}).get("reason", "judge unparseable")
         fixes = judgment.get("fixes") if judgment else []
@@ -756,6 +757,8 @@ def main():
         body = re.sub(r"^# .+$", "# " + judgment["title"], body, count=1,
                       flags=re.M)
     out.write_text(front_matter(num, research, tier=args.tier) + body + "\n")
+    if pending_resume_path and pending_resume_path.exists():
+        pending_resume_path.unlink()
     research["judge"] = judgment
     research_path.write_text(
         json.dumps(research, indent=1))
