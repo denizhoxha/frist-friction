@@ -78,7 +78,7 @@ def build_writer_input(research, findings, rejects=None):
     if rejects:
         header += "\nRECENT EDITOR REJECTS — do not repeat these fault classes:\n" + "\n".join(
             f"- REJECTED ({rj.get('score')}/14) {rj.get('title', '?')}: {rj.get('reason', '')[:200]}\n  fixes: {'; '.join((rj.get('fixes') or [])[:4])}" for rj in rejects)
-    return header + "\nFINDINGS — STRUCTURED EVIDENCE BRIEF (absence of an excerpt means the claim is not fully evidenced):\n" + "\n".join(lines)
+    return header + "\nFINDINGS:\nSTRUCTURED EVIDENCE BRIEF (absence of an excerpt means the claim is not fully evidenced):\n" + "\n".join(lines)
 
 
 def build_revise_input(draft, judgment, max_fixes=3):
