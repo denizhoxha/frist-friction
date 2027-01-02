@@ -721,7 +721,7 @@ def main():
         try:
             revised = revise_with_writer(body, judgment or {}, tier=args.tier)
         except Exception as exc:
-            pending = PENDING_REVIEW / f"{num:03d}-{slug}.md"
+            pending = pending_resume_path or (PENDING_REVIEW / f"{num:03d}-{slug}.md")
             pending.write_text(front_matter(num, research, tier=args.tier) + body + "\n")
             _trace("dispatch_pending", tier=args.tier, reason="revision_error", path=str(pending), error=str(exc)[:500])
             print(f"[draft] revision failed; preserved current draft -> {pending}")
