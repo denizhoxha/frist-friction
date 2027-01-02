@@ -59,16 +59,26 @@ def build_writer_input(research, findings, rejects=None):
         limits = (f.get("limitations") or f.get("does_not_establish") or "").strip()
         lines.append(f"[{i}] CLAIM: {claim}\n    SOURCE TITLE: {title or '(not supplied)'}\n    PRIMARY URL: {url or '(missing)'}\n    SOURCE EXCERPT: {excerpt or '(no excerpt supplied in research artifact)'}\n    WHAT IT SUPPORTS: {supports or '(not separately specified; infer only from the excerpt)'}\n    LIMITS / NOT ESTABLISHED: {limits or '(not specified; do not infer beyond source text)'}")
     kind = research.get("kind") or "new"
-    header = f"TITLE (proposed, may be improved): {research.get('title')}\nKIND: {kind}\n"
+    header = f"TITLE (proposed, may be improved): {research.get('title')}\nKIND: {kind}"
+    if kind == "continue" and research.get("continues"):
+        header += f" (continues friction {int(research['continues']):03d})"
+    header += "\n"
     if research.get("delta"):
-        header += f"DELTA: {research['delta']}\n"
+        header += f"DELTA (what changed vs the prior dispatch): {research['delta']}\n"
     header += f"\nTHESIS: {research.get('thesis')}\n"
     if research.get("verdict") == "digest":
-        header += "\nSHAPE: DIGEST — one section per picked signal, each with its own receipts; one closing connective judgment. Do not force a thesis across unrelated signals.\n"
+        header += ("\nSHAPE: DIGEST — this dispatch covers SEVERAL independent signals, not one story. "
+                   "Structure: one short section per picked signal, each with its own primary-source receipts, "
+                   "then ONE closing paragraph with the connective judgment. Do NOT force a single thesis "
+                   "across unrelated signals.\nPICKED SIGNALS (with why-they-belong-together):\n"
+                   + "\n".join(
+                       f"- {p.get('signal', p) if isinstance(p, dict) else p}"
+                       + (f" — {p.get('why')}" if isinstance(p, dict) and p.get('why') else "")
+                       for p in (research.get("picked") or [])) + "\n")
     if rejects:
         header += "\nRECENT EDITOR REJECTS — do not repeat these fault classes:\n" + "\n".join(
             f"- REJECTED ({rj.get('score')}/14) {rj.get('title', '?')}: {rj.get('reason', '')[:200]}\n  fixes: {'; '.join((rj.get('fixes') or [])[:4])}" for rj in rejects)
-    return header + "\nEVIDENCE BRIEF (absence of an excerpt means the claim is not fully evidenced):\n" + "\n".join(lines)
+    return header + "\nFINDINGS — STRUCTURED EVIDENCE BRIEF (absence of an excerpt means the claim is not fully evidenced):\n" + "\n".join(lines)
 
 
 def build_revise_input(draft, judgment, max_fixes=3):
