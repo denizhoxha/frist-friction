@@ -70,6 +70,7 @@ single-instance locking, skip decisions, and recovery/resume behavior.
 - **`content/published/`** — drafts that passed verification.
 - **`content/quarantine/`** — drafts that failed deterministic verification.
 - **`content/rejected/`** — drafts rejected by the editorial process.
+- **`content/pending-review/`** — drafts preserved after transient Writer/Editor failures and retried on a later matching cycle.
 - **`data/cycle-events.jsonl`** — stage-transition event trail, including
   artifact identity used when deciding whether research can be resumed.
 - **`data/draft-events.jsonl`** — compact model-call diagnostics: elapsed time,
@@ -86,12 +87,9 @@ locking, API calls, timeouts, retry limits, recovery, verification, and
 publishing integrations. Keep durable state in SQLite. Use filesystem artifacts
 for inspectable handoffs between stages.
 
-Agent instructions and task inputs/outputs should have explicit contracts:
-each stage should state what it consumes, what it must produce, and how failure
-is represented. This keeps the pipeline understandable and makes it compatible
-with a future ICM-style workspace or task/artifact layer without introducing a
-second workflow orchestrator. There is currently no ICM runtime dependency;
-Python remains the single execution authority.
+The ICM-inspired contract layer lives in `stages/` and `_shared/`: each stage declares inputs, process, outputs, and failure semantics; stable cross-stage rules have one canonical home. This is documentation/context organization, not an execution runtime. There is no ICM runtime dependency or second orchestrator: Python owns execution, routing, retries, and recovery; SQLite owns durable state; filesystem artifacts provide inspectable handoffs.
+
+The Writer receives a structured evidence brief. Source excerpts are included only when present in the research artifact; missing evidence is marked rather than fabricated. Editor output is validated against the single seven-axis, 12/14 contract. Transient API failures, malformed JSON, and revision failures are retried and preserved under `content/pending-review/`; matching later cycles resume those drafts. They are not mislabeled as editorial rejections. See [`stages/README.md`](stages/README.md).
 
 ## Delivery
 

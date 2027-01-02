@@ -478,7 +478,7 @@ def stage_judge(markdown_text, out, ledger, max_tokens=4096, tier="free"):
     The writer persona produced the prose; the editor decides whether it is
     worth publishing as written. Scores the 7 axes (0-2 each); publishes only
     at 12/14+. tier="paid" tells the judge to score 'value' as
-    worth-paying-for. Unparseable = reject (strict)."""
+    worth-paying-for. Invalid or unavailable responses raise an execution error; they are not editorial rejections."""
     judge = uc.persona_description(uc.PERSONA_EDITOR)
     tier_line = ""
     if tier == "paid":
@@ -494,9 +494,22 @@ def stage_judge(markdown_text, out, ledger, max_tokens=4096, tier="free"):
             "in your instructions.")
     reply = uc.chat(judge, user, max_tokens=max_tokens)
     data = extract_json(reply)
-    if not data:
-        log(f"judge reply unparseable; rejecting:\n{reply[:300]}")
-        return None
+    if not isinstance(data, dict):
+        raise ValueError(f"editor response was not parseable JSON: {(reply or '')[:240]}")
+    axes = data.get("axis_scores")
+    required = ("news", "correlation", "value", "freshness", "prose", "claims", "clarity")
+    if not isinstance(axes, dict) or any(not isinstance(axes.get(a), int) or axes[a] not in (0, 1, 2) for a in required):
+        raise ValueError("editor JSON missing valid seven-axis scores")
+    score = data.get("score")
+    verdict = (data.get("verdict") or "").lower()
+    if not isinstance(score, int) or not 0 <= score <= 14:
+        raise ValueError("editor JSON score must be an integer from 0 to 14")
+    if verdict not in ("publish", "reject"):
+        raise ValueError(f"editor JSON has invalid verdict: {verdict!r}")
+    if score != sum(axes[a] for a in required):
+        raise ValueError("editor score does not equal the sum of its seven axis scores")
+    if (verdict == "publish") != (score >= 12):
+        raise ValueError("editor verdict conflicts with the 12/14 publication threshold")
     return data
 
 

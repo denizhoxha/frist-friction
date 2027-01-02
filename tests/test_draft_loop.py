@@ -27,8 +27,16 @@ RESEARCH = {"verdict": "story", "kind": "new", "title": "Test story headline",
 
 
 def judge_json(score, verdict, reason="r", fixes=None, title=None):
+    score = min(14, score)
+    remaining = score
+    axes = {}
+    for axis in ("news", "correlation", "value", "freshness",
+                 "prose", "claims", "clarity"):
+        axes[axis] = min(2, remaining)
+        remaining -= axes[axis]
+    verdict = "publish" if score >= 12 else "reject"
     return json.dumps({"score": score, "verdict": verdict, "reason": reason,
-                       "axis_scores": {}, "fixes": fixes or [],
+                       "axis_scores": axes, "fixes": fixes or [],
                        "title": title})
 
 

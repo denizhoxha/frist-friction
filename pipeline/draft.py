@@ -20,8 +20,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 DRAFTS = ROOT / "content" / "drafts"
 REJECTED = ROOT / "content" / "rejected"
+PENDING_REVIEW = ROOT / "content" / "pending-review"
 REJECTED.mkdir(parents=True, exist_ok=True)
 DRAFTS.mkdir(parents=True, exist_ok=True)
+PENDING_REVIEW.mkdir(parents=True, exist_ok=True)
 
 MAX_REVISE_ROUNDS = 2   # writer gets this many judge->revise->judge loops
 
@@ -42,17 +44,22 @@ def _trace(event, **fields):
 
 
 def build_writer_input(research, findings, rejects=None):
-    """Numbered findings + thesis + recent-reject constraints for the
-    writer persona. `rejects` are recent editor rejections (with their
-    fix-lists) — the writer must not repeat their fault classes."""
+    """Build a source-linked evidence brief; never invent missing excerpts."""
+    sources = research.get("sources") or []
+    by_url = {s.get("url", "").strip(): s for s in sources
+              if isinstance(s, dict) and s.get("url")}
     lines = []
     for i, f in enumerate(findings, 1):
         claim = (f.get("claim") or "").strip()
         url = (f.get("url") or "").strip()
-        lines.append(f"[{i}] {claim} — source: {url}")
+        source = by_url.get(url, {})
+        title = (source.get("title") or f.get("source_title") or "").strip()
+        excerpt = (source.get("snippet") or source.get("excerpt") or source.get("description") or f.get("excerpt") or "").strip()
+        supports = (f.get("supports") or f.get("evidence") or "").strip()
+        limits = (f.get("limitations") or f.get("does_not_establish") or "").strip()
+        lines.append(f"[{i}] CLAIM: {claim}\n    SOURCE TITLE: {title or '(not supplied)'}\n    PRIMARY URL: {url or '(missing)'}\n    SOURCE EXCERPT: {excerpt or '(no excerpt supplied in research artifact)'}\n    WHAT IT SUPPORTS: {supports or '(not separately specified; infer only from the excerpt)'}\n    LIMITS / NOT ESTABLISHED: {limits or '(not specified; do not infer beyond source text)'}")
     kind = research.get("kind") or "new"
-    header = f"TITLE (proposed, may be improved): {research.get('title')}\n"
-    header += f"KIND: {kind}"
+    header = f"TITLE (proposed, may be improved): {research.get('title')}\nKIND: {kind}"
     if kind == "continue" and research.get("continues"):
         header += f" (continues friction {int(research['continues']):03d})"
     header += "\n"
@@ -60,29 +67,18 @@ def build_writer_input(research, findings, rejects=None):
         header += f"DELTA (what changed vs the prior dispatch): {research['delta']}\n"
     header += f"\nTHESIS: {research.get('thesis')}\n"
     if research.get("verdict") == "digest":
-        # multi-signal dispatch: the shape contract for the writer
-        header += ("\nSHAPE: DIGEST — this dispatch covers SEVERAL independent "
-                   "signals, not one story. Structure: one short section per "
-                   "picked signal (## heading naming the signal, its own "
-                   "receipted facts, its own citation), then ONE closing "
-                   "paragraph with the connective judgment — what these "
-                   "signals add up to together. Each section must stand alone "
-                   "with its own primary-source receipts; do NOT force a "
-                   "single thesis across unrelated signals.\n"
-                   "PICKED SIGNALS (with why-they-belong-together):\n"
+        header += ("\nSHAPE: DIGEST — this dispatch covers SEVERAL independent signals, not one story. "
+                   "Structure: one short section per picked signal, each with its own primary-source receipts, "
+                   "then ONE closing paragraph with the connective judgment. Do NOT force a single thesis "
+                   "across unrelated signals.\nPICKED SIGNALS (with why-they-belong-together):\n"
                    + "\n".join(
                        f"- {p.get('signal', p) if isinstance(p, dict) else p}"
                        + (f" — {p.get('why')}" if isinstance(p, dict) and p.get('why') else "")
                        for p in (research.get("picked") or [])) + "\n")
     if rejects:
-        rlines = []
-        for rj in rejects:
-            fixes = "; ".join((rj.get("fixes") or [])[:4])
-            rlines.append(f"- REJECTED ({rj.get('score')}/14) \"{rj.get('title', '?')}\": {rj.get('reason', '')[:200]}\n  fixes: {fixes}")
-        header += ("\nRECENT EDITOR REJECTS — do not repeat these fault "
-                   "classes or re-tell these stories without a real delta:\n"
-                   + "\n".join(rlines) + "\n")
-    return header + "\nFINDINGS:\n" + "\n".join(lines)
+        header += "\nRECENT EDITOR REJECTS — do not repeat these fault classes:\n" + "\n".join(
+            f"- REJECTED ({rj.get('score')}/14) {rj.get('title', '?')}: {rj.get('reason', '')[:200]}\n  fixes: {'; '.join((rj.get('fixes') or [])[:4])}" for rj in rejects)
+    return header + "\nFINDINGS:\nSTRUCTURED EVIDENCE BRIEF (absence of an excerpt means the claim is not fully evidenced):\n" + "\n".join(lines)
 
 
 def build_revise_input(draft, judgment, max_fixes=3):
@@ -337,35 +333,30 @@ def write_with_writer(research, findings, tier="free", rejects=None,
     return ""
 
 
-def revise_with_writer(draft, judgment, tier="free"):
-    """One judge->revise round: hand the draft + fixes back to the writer.
-    Returns revised markdown or '' when the writer is unavailable."""
+def revise_with_writer(draft, judgment, tier="free", attempts=2):
+    """Retry transient revision failures; raise instead of silently ending."""
     import time
-    started = time.monotonic()
-    _trace("revision_start", tier=tier)
-    try:
-        import unsloth_client as uc
-        persona = (uc.PERSONA_CORRELATIONS_WRITER if tier == "paid"
-                   else uc.PERSONA_WRITER)
-        writer = uc.persona_description(persona)
-        reply = uc.chat(writer, build_revise_input(draft, judgment)
-                        + FORMAT_CONTRACT,
-                        max_tokens=30000, temperature=0.4)
-    except Exception as e:
-        _trace("revision_error", tier=tier,
-               elapsed_ms=int((time.monotonic()-started)*1000), error=str(e)[:500])
-        print(f"[draft] writer unavailable for revise: {e}")
-        return ""
-    cleaned = _clean_writer_reply(reply)
-    _trace("revision_complete", tier=tier,
-           elapsed_ms=int((time.monotonic()-started)*1000),
-           chars=len(reply or ""), parsed=bool(cleaned))
-    if cleaned and _is_truncated(cleaned):
-        print("[draft] revision truncated; completing in a fresh "
-              "continuation call")
-        cleaned = complete_truncated(writer, cleaned, None, None, None,
-                                     tier=tier) or cleaned
-    return cleaned
+    import unsloth_client as uc
+    persona = (uc.PERSONA_CORRELATIONS_WRITER if tier == "paid" else uc.PERSONA_WRITER)
+    writer = uc.persona_description(persona)
+    last_error = "malformed revision response"
+    for attempt in range(1, attempts + 1):
+        started = time.monotonic()
+        _trace("revision_start", tier=tier, attempt=attempt)
+        try:
+            reply = uc.chat(writer, build_revise_input(draft, judgment) + FORMAT_CONTRACT, max_tokens=30000, temperature=0.4)
+            cleaned = _clean_writer_reply(reply)
+            if cleaned:
+                _trace("revision_complete", tier=tier, attempt=attempt, elapsed_ms=int((time.monotonic()-started)*1000), chars=len(reply or ""), parsed=True)
+                if _is_truncated(cleaned):
+                    cleaned = complete_truncated(writer, cleaned, None, None, None, tier=tier) or cleaned
+                return cleaned
+            last_error = "malformed response: no markdown H1"
+        except Exception as exc:
+            last_error = f"{type(exc).__name__}: {exc}"
+        _trace("revision_error", tier=tier, attempt=attempt, elapsed_ms=int((time.monotonic()-started)*1000), error=last_error[:500])
+        print(f"[draft] revision attempt {attempt}/{attempts} failed: {last_error}")
+    raise RuntimeError(f"revision failed after {attempts} attempts: {last_error}")
 
 
 def front_matter(num, research, tier="free"):
@@ -385,26 +376,31 @@ def front_matter(num, research, tier="free"):
     ])
 
 
-def judge_dispatch(markdown_text, research, tier="free"):
-    """Run the Editor persona over the written dispatch (tier-aware)."""
+def judge_dispatch(markdown_text, research, tier="free", attempts=2):
+    """Run the Editor; transient and malformed responses are not rejections."""
     import time
-    started = time.monotonic()
-    _trace("editor_start", tier=tier, chars=len(markdown_text))
-    try:
-        import research as R
-        ledger = json.loads((DATA / "story-ledger.json").read_text())
-        result = R.stage_judge(markdown_text, research, ledger,
-                               max_tokens=16000, tier=tier)
-        _trace("editor_complete", tier=tier,
-               elapsed_ms=int((time.monotonic()-started)*1000),
-               parsed=bool(result), verdict=(result or {}).get("verdict"),
-               score=(result or {}).get("score"))
-        return result
-    except Exception as e:
-        _trace("editor_error", tier=tier,
-               elapsed_ms=int((time.monotonic()-started)*1000), error=str(e)[:500])
-        print(f"[draft] judge unavailable: {e}")
-        return None
+    last_error = "unknown editor failure"
+    for attempt in range(1, attempts + 1):
+        started = time.monotonic()
+        _trace("editor_start", tier=tier, chars=len(markdown_text), attempt=attempt)
+        try:
+            import research as R
+            ledger_path = DATA / "story-ledger.json"
+            ledger = json.loads(ledger_path.read_text()) if ledger_path.exists() else {"stories": []}
+            result = R.stage_judge(markdown_text, research, ledger,
+                                   max_tokens=16000, tier=tier)
+            _trace("editor_complete", tier=tier, attempt=attempt,
+                   elapsed_ms=int((time.monotonic()-started)*1000),
+                   parsed=True, verdict=result.get("verdict"),
+                   score=result.get("score"))
+            return result
+        except Exception as exc:
+            last_error = f"{type(exc).__name__}: {exc}"
+            _trace("editor_error", tier=tier, attempt=attempt,
+                   elapsed_ms=int((time.monotonic()-started)*1000),
+                   error=last_error[:500])
+            print(f"[draft] editor attempt {attempt}/{attempts} failed: {last_error}")
+    return {"_status": "error", "error": last_error}
 
 
 def _record(con, run_id, score, verdict, reason, axes, fixes, *,
@@ -613,6 +609,19 @@ def main():
     slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:48] or "story"
     out = DRAFTS / f"{num:03d}-{slug}.md"
 
+    # Resume a draft whose previous Writer/Editor call failed.
+    pending_resume_path = None
+    pending_body = None
+    for candidate in sorted(PENDING_REVIEW.glob(f"*-{slug}.md")):
+        raw = candidate.read_text()
+        candidate_body = re.sub(r"\A---\n.*?\n---\n\n", "", raw,
+                                count=1, flags=re.S)
+        candidate_title = re.search(r"^#\s+(.+)$", candidate_body, re.M)
+        if candidate_title and _same_story(candidate_title.group(1), title):
+            pending_resume_path, pending_body = candidate, candidate_body
+            print(f"[draft] resuming pending draft -> {candidate}")
+            break
+
     # mechanical duplicate guard: persona dedup is advisory. A story already
     # published under a similar title ships ONLY as CONTINUE — and only when
     # the CONTINUE carries a real delta and the story is not already exhausted
@@ -658,12 +667,15 @@ def main():
     # fix-list instead of re-rolling the writer from scratch. The deep
     # research cost is already paid; the fixes are the map.
     prior = None
+    pre_judgment = None
     for rj in rejects:
         if (rj.get("draft_path") and pathlib.Path(rj["draft_path"]).exists()
                 and _same_story(rj.get("title", ""), title)):
             prior = rj
             break
-    if prior:
+    if pending_body:
+        body = pending_body
+    elif prior:
         body = pathlib.Path(prior["draft_path"]).read_text()
         print(f"[draft] continuing rejected draft {prior['draft_path']} "
               f"({prior.get('score')}/14) with its fix-list")
@@ -684,10 +696,16 @@ def main():
     # point-4: when the two-shot pick already produced a judgment, reuse it
     # as round 1 instead of re-judging the same text.
     round_no = 1
-    judgment = pre_judgment if 'pre_judgment' in dir() else None
+    judgment = pre_judgment
     while True:
         if judgment is None:
             judgment = judge_dispatch(body, research, tier=args.tier)
+        if judgment and judgment.get("_status") == "error":
+            pending = pending_resume_path or (PENDING_REVIEW / f"{num:03d}-{slug}.md")
+            pending.write_text(front_matter(num, research, tier=args.tier) + body + "\n")
+            _trace("dispatch_pending", tier=args.tier, reason="editor_error", path=str(pending), error=judgment.get("error", "")[:500])
+            print(f"[draft] editor unavailable; preserved draft for retry -> {pending}")
+            return
         pub = bool(judgment) and (judgment.get("verdict") or "").lower() == "publish"
         if pub:
             break
@@ -700,10 +718,14 @@ def main():
         if round_no > MAX_REVISE_ROUNDS:
             print(f"[draft] revise budget exhausted after {round_no} round(s)")
             break
-        revised = revise_with_writer(body, judgment or {}, tier=args.tier)
-        if not revised:
-            print("[draft] revise unavailable; stopping the loop")
-            break
+        try:
+            revised = revise_with_writer(body, judgment or {}, tier=args.tier)
+        except Exception as exc:
+            pending = pending_resume_path or (PENDING_REVIEW / f"{num:03d}-{slug}.md")
+            pending.write_text(front_matter(num, research, tier=args.tier) + body + "\n")
+            _trace("dispatch_pending", tier=args.tier, reason="revision_error", path=str(pending), error=str(exc)[:500])
+            print(f"[draft] revision failed; preserved current draft -> {pending}")
+            return
         round_no += 1
         print(f"[draft] revise round {round_no - 1} applied; re-judging")
         body = revised
@@ -711,6 +733,8 @@ def main():
                           # the loop re-prints the stale pre-revision judgment
 
     if not (judgment and (judgment.get("verdict") or "").lower() == "publish"):
+        if pending_resume_path and pending_resume_path.exists():
+            pending_resume_path.unlink()
         score = (judgment or {}).get("score", "?")
         reason = (judgment or {}).get("reason", "judge unparseable")
         fixes = judgment.get("fixes") if judgment else []
@@ -743,6 +767,8 @@ def main():
         body = re.sub(r"^# .+$", "# " + judgment["title"], body, count=1,
                       flags=re.M)
     out.write_text(front_matter(num, research, tier=args.tier) + body + "\n")
+    if pending_resume_path and pending_resume_path.exists():
+        pending_resume_path.unlink()
     research["judge"] = judgment
     research_path.write_text(
         json.dumps(research, indent=1))
