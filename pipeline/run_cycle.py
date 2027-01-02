@@ -88,14 +88,20 @@ def run_script(script, *args):
     return r.stdout
 
 
-def _research_done_for_today(tier):
-    """True when today's cycle-events trail already shows research done for
-    this tier (i.e. a previous attempt of the same cycle completed it before
-    the orchestrator was killed)."""
+def research_snapshot_path(tier, root=ROOT):
+    """Return the isolated research snapshot for one publication tier."""
+    return pathlib.Path(root) / "data" / f"research-{tier}-latest.json"
+
+
+def _research_done_for_today(tier, events_path=None, now=None):
+    """Reuse research only when today's completion event names this tier's
+    snapshot. Legacy events without an artifact identity are not resumable."""
     import datetime as _dt
-    today = _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%d")
+    today = (now or _dt.datetime.now(_dt.timezone.utc)).strftime("%Y-%m-%d")
+    events = pathlib.Path(events_path) if events_path else ROOT / "data" / "cycle-events.jsonl"
+    expected = str(research_snapshot_path(tier))
     try:
-        with open(ROOT / "data" / "cycle-events.jsonl") as f:
+        with events.open() as f:
             for line in f:
                 try:
                     ev = json.loads(line)
@@ -103,11 +109,18 @@ def _research_done_for_today(tier):
                     continue
                 if (ev.get("stage") == "research" and ev.get("to") == "done"
                         and ev.get("cycle") == tier
-                        and str(ev.get("ts", "")).startswith(today)):
+                        and str(ev.get("ts", "")).startswith(today)
+                        and ev.get("research_file") == expected
+                        and research_snapshot_path(tier).is_file()):
                     return True
     except OSError:
         pass
     return False
+
+
+def should_draft(verdict, dry=False):
+    """Both single-story and multi-signal digest verdicts are writer inputs."""
+    return not dry and verdict in ("story", "digest")
 
 
 def main():
@@ -165,14 +178,15 @@ def _run(args):
             logline("[cycle] research already done this cycle; reusing verdict")
         else:
             run_script("research.py", "--tier", c.tier)
-        vpath = ROOT / "data" / "research-latest.json"
+        vpath = research_snapshot_path(c.tier)
         verdict = "none"
         title = None
         if vpath.exists():
             d = json.loads(vpath.read_text())
             verdict = d.get("verdict") or "none"
             title = d.get("title")
-        return {"info": {"verdict": verdict, "title": title},
+        return {"info": {"verdict": verdict, "title": title,
+                         "research_file": str(vpath)},
                 "state": {"verdict": verdict}}
 
     @cyc.stage("correlate")
@@ -182,9 +196,10 @@ def _run(args):
 
     @cyc.stage("draft")
     def s_draft(c):
-        if dry or c.state.get("verdict") != "story":
+        if not should_draft(c.state.get("verdict"), dry=dry):
             return "SKIP"
-        run_script("draft.py", "--tier", c.tier)
+        run_script("draft.py", "--tier", c.tier,
+                   "--verdict", str(research_snapshot_path(c.tier)))
         return {}
 
     @cyc.stage("gate")
