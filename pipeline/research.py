@@ -478,7 +478,7 @@ def stage_judge(markdown_text, out, ledger, max_tokens=4096, tier="free"):
     The writer persona produced the prose; the editor decides whether it is
     worth publishing as written. Scores the 7 axes (0-2 each); publishes only
     at 12/14+. tier="paid" tells the judge to score 'value' as
-    worth-paying-for. Unparseable = reject (strict)."""
+    worth-paying-for. Invalid or unavailable responses raise an execution error; they are not editorial rejections."""
     judge = uc.persona_description(uc.PERSONA_EDITOR)
     tier_line = ""
     if tier == "paid":
