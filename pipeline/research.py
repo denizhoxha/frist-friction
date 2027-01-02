@@ -36,7 +36,7 @@ import db
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 LEDGER = DATA / "story-ledger.json"
-OUT = DATA / "research-latest.json"
+OUT = DATA / "research-latest.json"  # compatibility alias; main selects tier output
 THREAD_ID_PREFIX = "ff-research-"   # one thread per cycle; a thread hosts
                                     # at most ONE research run ever (409 after),
                                     # so each cycle gets a dated thread id
@@ -505,6 +505,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tier", choices=("free", "paid"), default="free")
     args = ap.parse_args()
+    global OUT
+    OUT = DATA / f"research-{args.tier}-latest.json"
 
     # SQLite is the truth; candidates.json is a derived export of it
     con = db.connect()
