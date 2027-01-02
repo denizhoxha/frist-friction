@@ -26,6 +26,21 @@ DRAFTS.mkdir(parents=True, exist_ok=True)
 MAX_REVISE_ROUNDS = 2   # writer gets this many judge->revise->judge loops
 
 
+def _trace(event, **fields):
+    """Append compact model-call diagnostics without storing prompts or prose."""
+    record = {
+        "ts": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+        "event": event,
+        **fields,
+    }
+    try:
+        with (DATA / "draft-events.jsonl").open("a") as f:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    except OSError as e:
+        print(f"[draft] trace write failed: {e}")
+
+
+
 def build_writer_input(research, findings, rejects=None):
     """Numbered findings + thesis + recent-reject constraints for the
     writer persona. `rejects` are recent editor rejections (with their
@@ -231,15 +246,24 @@ def write_two_shots(research, findings, tier="free", rejects=None):
     writer = uc.persona_description(persona)
     drafts = []
     for i, temp in enumerate((0.5, 0.8), 1):
+        import time
+        started = time.monotonic()
+        _trace("writer_start", tier=tier, mode="independent", draw=i, temperature=temp)
         try:
             reply = uc.chat(writer,
                             build_writer_input(research, findings, rejects)
                             + FORMAT_CONTRACT,
                             max_tokens=30000, temperature=temp)
         except Exception as e:
+            _trace("writer_error", tier=tier, mode="independent", draw=i,
+                   elapsed_ms=int((time.monotonic()-started)*1000), error=str(e)[:500])
             print(f"[draft] two-shot: draw {i} unreachable: {e}")
             continue
         cleaned = _clean_writer_reply(reply)
+        _trace("writer_complete", tier=tier, mode="independent", draw=i,
+               elapsed_ms=int((time.monotonic()-started)*1000),
+               chars=len(reply or ""), parsed=bool(cleaned),
+               truncated=bool(cleaned and _is_truncated(cleaned)))
         if cleaned:
             if _is_truncated(cleaned):
                 # fresh-session continuation: finish the piece from exactly
@@ -316,6 +340,9 @@ def write_with_writer(research, findings, tier="free", rejects=None,
 def revise_with_writer(draft, judgment, tier="free"):
     """One judge->revise round: hand the draft + fixes back to the writer.
     Returns revised markdown or '' when the writer is unavailable."""
+    import time
+    started = time.monotonic()
+    _trace("revision_start", tier=tier)
     try:
         import unsloth_client as uc
         persona = (uc.PERSONA_CORRELATIONS_WRITER if tier == "paid"
@@ -325,9 +352,14 @@ def revise_with_writer(draft, judgment, tier="free"):
                         + FORMAT_CONTRACT,
                         max_tokens=30000, temperature=0.4)
     except Exception as e:
+        _trace("revision_error", tier=tier,
+               elapsed_ms=int((time.monotonic()-started)*1000), error=str(e)[:500])
         print(f"[draft] writer unavailable for revise: {e}")
         return ""
     cleaned = _clean_writer_reply(reply)
+    _trace("revision_complete", tier=tier,
+           elapsed_ms=int((time.monotonic()-started)*1000),
+           chars=len(reply or ""), parsed=bool(cleaned))
     if cleaned and _is_truncated(cleaned):
         print("[draft] revision truncated; completing in a fresh "
               "continuation call")
@@ -355,12 +387,22 @@ def front_matter(num, research, tier="free"):
 
 def judge_dispatch(markdown_text, research, tier="free"):
     """Run the Editor persona over the written dispatch (tier-aware)."""
+    import time
+    started = time.monotonic()
+    _trace("editor_start", tier=tier, chars=len(markdown_text))
     try:
         import research as R
         ledger = json.loads((DATA / "story-ledger.json").read_text())
-        return R.stage_judge(markdown_text, research, ledger,
-                             max_tokens=16000, tier=tier)
+        result = R.stage_judge(markdown_text, research, ledger,
+                               max_tokens=16000, tier=tier)
+        _trace("editor_complete", tier=tier,
+               elapsed_ms=int((time.monotonic()-started)*1000),
+               parsed=bool(result), verdict=(result or {}).get("verdict"),
+               score=(result or {}).get("score"))
+        return result
     except Exception as e:
+        _trace("editor_error", tier=tier,
+               elapsed_ms=int((time.monotonic()-started)*1000), error=str(e)[:500])
         print(f"[draft] judge unavailable: {e}")
         return None
 
@@ -522,7 +564,10 @@ def main():
 
     con = db.connect()
     research_path = (pathlib.Path(args.verdict) if args.verdict
-                     else DATA / "research-latest.json")
+                     else DATA / f"research-{args.tier}-latest.json")
+    # Backward compatibility for manually-created legacy runs.
+    if not research_path.exists() and not args.verdict:
+        research_path = DATA / "research-latest.json"
     if not research_path.exists():
         print(f"[draft] no research verdict at {research_path}; nothing to draft")
         return
@@ -549,7 +594,7 @@ def main():
                   "sources — recovering findings from the run's sources")
             findings = recovered
             research["findings"] = recovered
-            (DATA / "research-latest.json").write_text(
+            research_path.write_text(
                 json.dumps(research, indent=1))
         else:
             print("[draft] story verdict but zero findings and no fetchable "
@@ -602,7 +647,7 @@ def main():
             research["reason_if_none"] = (
                 f"duplicate of published dispatch {dup.get('dispatch')}: "
                 f"{dup.get('title')} ({'; '.join(why)})")
-            (DATA / "research-latest.json").write_text(
+            research_path.write_text(
                 json.dumps(research, indent=1))
             return
 
@@ -684,7 +729,7 @@ def main():
         research["verdict"] = "none"
         research["judge"] = judgment
         research["reason_if_none"] = f"editor reject: {reason}"
-        (DATA / "research-latest.json").write_text(
+        research_path.write_text(
             json.dumps(research, indent=1))
         try:
             shown = rej_path.relative_to(ROOT)
@@ -699,7 +744,7 @@ def main():
                       flags=re.M)
     out.write_text(front_matter(num, research, tier=args.tier) + body + "\n")
     research["judge"] = judgment
-    (DATA / "research-latest.json").write_text(
+    research_path.write_text(
         json.dumps(research, indent=1))
     _record(con, args.run_id, judgment.get("score"), "publish",
             judgment.get("reason", ""), judgment.get("axis_scores") or {},
