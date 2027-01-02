@@ -48,6 +48,7 @@ def test_editor_schema_rejects_score_axis_mismatch(stub_client):
 def test_editor_transport_error_is_not_an_editorial_reject(
         sandbox, stub_client, monkeypatch):
     import draft
+    monkeypatch.setattr(draft, "DATA", sandbox["tmp"])
     fake_research = types.SimpleNamespace(
         stage_judge=lambda *a, **k: (_ for _ in ()).throw(TimeoutError("timeout")))
     monkeypatch.setitem(sys.modules, "research", fake_research)
