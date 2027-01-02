@@ -53,3 +53,9 @@ RECEIPT DISCIPLINE — the single biggest cause of editor rejection:
   claim through a primary-looking citation.
 - Before finishing: reread every load-bearing sentence and name the
   source that carries it. If you cannot, the sentence is cut.
+
+EVIDENCE-BRIEF RULES (hard):
+- Treat each numbered finding as a claim to verify against its attached source, not as proof by itself.
+- If an excerpt is absent or too thin to support a detail, omit that detail or narrow the claim. Never fill gaps from model memory.
+- Keep facts and your own judgment distinct. Every factual sentence must stay within the source's demonstrated scope.
+- Do not cite a source merely because its URL is present; cite it only for a sentence it actually supports.
