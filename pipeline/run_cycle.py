@@ -88,6 +88,28 @@ def run_script(script, *args):
     return r.stdout
 
 
+def _research_done_for_today(tier):
+    """True when today's cycle-events trail already shows research done for
+    this tier (i.e. a previous attempt of the same cycle completed it before
+    the orchestrator was killed)."""
+    import datetime as _dt
+    today = _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%d")
+    try:
+        with open(ROOT / "data" / "cycle-events.jsonl") as f:
+            for line in f:
+                try:
+                    ev = json.loads(line)
+                except Exception:
+                    continue
+                if (ev.get("stage") == "research" and ev.get("to") == "done"
+                        and ev.get("cycle") == tier
+                        and str(ev.get("ts", "")).startswith(today)):
+                    return True
+    except OSError:
+        pass
+    return False
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("tier", nargs="?", choices=("free", "paid"), default="free")
@@ -136,7 +158,13 @@ def _run(args):
     def s_research(c):
         if dry:
             return "SKIP"
-        run_script("research.py", "--tier", c.tier)
+        # Resume-aware: if a prior attempt of THIS cycle already finished the
+        # research stage (event trail says so), reuse its verdict instead of
+        # re-running the deep-research run.
+        if _research_done_for_today(c.tier):
+            logline("[cycle] research already done this cycle; reusing verdict")
+        else:
+            run_script("research.py", "--tier", c.tier)
         vpath = ROOT / "data" / "research-latest.json"
         verdict = "none"
         title = None
