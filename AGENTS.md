@@ -54,7 +54,7 @@ in `agents/PERSONA-NOTES.md`)
 | `first-friction-correlator` | NEW / CONTINUE / NONE; a CONTINUE names the prior dispatch + delta |
 | `first-friction-writer` | Writes the FREE dispatch prose (daily signals story): numbered citations `[n]` matching a numbered Sources list, one source per claim, no meta-commentary, no filler, no trust-me disclaimers; markdown only |
 | `first-friction-correlations-writer` | Writes the PAID dispatch prose (DAILY Correlations): macro dot-connecting across the AI space — technology, economics, geopolitics, compute supply chains (war -> chips -> compute prices -> open-weight models -> geopolitics). A popular news story is GOOD material as the entry point — never as a recap; the value is the connection the reader did not see. Quiet weeks connect the background instead. Same citation/style rules; never re-announces |
-| `first-friction-editor` | Publish judge over the **written** text: news/receipts/correlation/value/freshness/prose/claims/**clarity** (0-2 each, 8 axes); publish only at 14/16+; returns a concrete `fixes[]` on reject; unparseable = reject. `tier=paid` tells it to score 'value' as worth-paying-for |
+| `first-friction-editor` | Publish judge over the **written** text: news/correlation/value/freshness/prose/claims/clarity (7 axes, 0-2 each); publish at 12/14+; returns concrete `fixes[]` on reject. API errors, malformed JSON, and invalid score contracts are execution errors—not editorial rejections. `tier=paid` tells it to score 'value' as worth-paying-for |
 
 Deep research itself runs as a research-run (not a persona chat) on the
 external Splash model the UI uses — never a local GGUF load. One thread hosts
@@ -156,8 +156,8 @@ The 2h cycle does NOT publish "whatever arrived in the last 2 hours".
 2. **Cherry-pick**: deep research selects the 6-10 signals that carry value and
    explicitly discards the routine ones with reasons.
 3. **Writer -> Editor loop**: the writer persona drafts the prose from the
-   verdict; the editor judge scores the WRITTEN text on 8 axes (0-2 each) and
-   publishes only at 14/16+. A reject flips the verdict to none for that
+   verdict; the editor judge scores the WRITTEN text on seven axes (0-2 each) and
+   publishes only at 12/14+. A reject flips the verdict to none for that
    cycle and logs the fixes — the editor's reject is final, not argued in chat.
 4. **Ledger**: published stories land in `data/story-ledger.json`; a story only
    re-ships as a CONTINUE when there is a real delta (UPDATE/EXTENSION).
@@ -173,7 +173,7 @@ The 2h cycle does NOT publish "whatever arrived in the last 2 hours".
 7. **Reader perspective (both tiers).** The average reader is a busy
    practitioner without deep specialist knowledge of the subfield a story
    touches: every term glossed on first use, the 'why it matters' stated,
-   and the editor's `clarity` axis (8th, 0-2) enforces it — publish at 14/16.
+   and the editor's `clarity` axis (one of seven, 0-2) enforces it — publish at 12/14.
 
 ## Workflow
 
@@ -238,3 +238,8 @@ via the symlink target elsewhere.
 
 If user instructions conflict with a rule here, ask for explicit confirmation
 before overriding. Only then execute.
+
+
+## ICM-inspired stage contracts
+
+`stages/` documents each production stage's inputs, process, outputs, and checks. `_shared/` holds stable cross-stage contracts. These files organize agent context and artifacts; they do not execute work or own state. `pipeline/run_cycle.py` remains the single orchestrator and SQLite remains authoritative. See [`stages/README.md`](stages/README.md).
