@@ -1,0 +1,326 @@
+{
+  "generated_at": "2027-01-02T17:00:08.959390+00:00",
+  "count": 25,
+  "items": [
+    {
+      "title": "Agentic Resource Discovery 1.0 and Banyan: Connecting Agents to the World's Open Data",
+      "link": "https://huggingface.co/blog/agentic-resource-discovery",
+      "summary": "",
+      "published": "Thu, 31 Dec 2026 00:00:00 GMT",
+      "source": "Hugging Face Blog",
+      "themes": [
+        "agents"
+      ],
+      "tier": 1,
+      "age_hours": 65.00248871944444,
+      "key": "f6045916d4869127584d00d7e33b09caa435b061"
+    },
+    {
+      "title": "Sharing our current approach to aligning Claude",
+      "link": "https://www.anthropic.com/research/aligning-claude",
+      "summary": "",
+      "published": "",
+      "source": "Anthropic News",
+      "themes": [],
+      "tier": 1,
+      "age_hours": null,
+      "key": "b36911b7ab0cb51fb27fd62b4b1752cd97de9d34"
+    },
+    {
+      "title": "60 of our biggest announcements in 2026",
+      "link": "https://blog.google/innovation-and-ai/technology/ai/google-announcements-recap-2026/",
+      "summary": "A month-by-month timeline of 60 of our top Google AI launches in 2026, including Gemini 4, Gemini Omni, Pixel 11, and more.",
+      "published": "Tue, 29 Dec 2026 15:00:00 +0000",
+      "source": "Google AI Blog",
+      "themes": [],
+      "tier": 1,
+      "age_hours": 98.00248871944444,
+      "key": "3da8c31838e6e15f82af9b0883da63acef9143e3"
+    },
+    {
+      "title": "The latest AI news we announced in December 2026",
+      "link": "https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-december-2026/",
+      "summary": "Here are Google\u2019s latest AI updates from December 2026",
+      "published": "Tue, 29 Dec 2026 15:00:00 +0000",
+      "source": "Google AI Blog",
+      "themes": [],
+      "tier": 1,
+      "age_hours": 98.00248871944444,
+      "key": "5799487d99d772b3acfd49504d7b712562a4c526"
+    },
+    {
+      "title": "Republicans slow to back new Iran strikes as Democrats set to lead Congress",
+      "link": "https://www.aljazeera.com/news/2027/1/2/republicans-slow-to-back-new-iran-strikes-as-democrats-set-to-lead-congress?traffic_source=rss",
+      "summary": "Trump&#039;s party increasingly divided over renewed strikes as Democrats pledge to challenge president&#039;s military campaign.",
+      "published": "Sat, 02 Jan 2027 16:47:11 +0000",
+      "source": "Al Jazeera",
+      "themes": [],
+      "tier": 2,
+      "age_hours": 0.21609983055555554,
+      "key": "fc0dff90ccc57e3c20362db221582dc11e87502b"
+    },
+    {
+      "title": "Trump says war only ends when US has 'destroyed Iran's war machine'",
+      "link": "https://www.france24.com/en/trump-says-war-only-ends-when-us-has-destroyed-iran-s-war-machine-1",
+      "summary": "David Smith gives us his\u00a0analysis.",
+      "published": "Sat, 02 Jan 2027 16:31:46 GMT",
+      "source": "France24",
+      "themes": [],
+      "tier": 2,
+      "age_hours": 0.473044275,
+      "key": "8cc6f57785e7c0c949cceeb2292aa58cc211eb2e"
+    },
+    {
+      "title": "Iran: Trump vows to continue Iran war despite Democrats\u2019 gains",
+      "link": "https://www.france24.com/en/video/20270102-iran-trump-vows-to-continue-iran-war-despite-democrats-gains",
+      "summary": "During a press conference at Palm Beach in Florida, US President Donald Trump vowed not to \"abandon any war\" following the resumption of strikes on Iran, ahead of the inauguration of the new Democrat-controlled US Congress, scheduled for Sunday, January 3.\n \nTrump said the US and Israel will continue strikes on Iran until they achieve \u201ctotal victory\u201d. Iran\u2019s health ministry says more than 160 peop",
+      "published": "Sat, 02 Jan 2027 16:31:16 GMT",
+      "source": "France24",
+      "themes": [],
+      "tier": 2,
+      "age_hours": 0.4813776083333333,
+      "key": "bbead5d5018d85f56d0a96e57f635ad6336ea0d4"
+    },
+    {
+      "title": "Attacks across Iraq kill at least 42 as US-Israeli war on Iran resumes",
+      "link": "https://www.aljazeera.com/news/2027/1/2/attacks-across-iraq-kill-at-least-42-as-us-israeli-war-on-iran-resumes?traffic_source=rss",
+      "summary": "Civilians and security personnel were among the casualties of attacks in 10 provinces, Iraqi army said.",
+      "published": "Sat, 02 Jan 2027 16:28:14 +0000",
+      "source": "Al Jazeera",
+      "themes": [],
+      "tier": 2,
+      "age_hours": 0.5319331638888889,
+      "key": "4c81ff8e87c15f1c53cb4f60001b8e993611e0f6"
+    },
+    {
+      "title": "What we know about US and Israel's latest strikes on Iran",
+      "link": "https://www.bbc.co.uk/news/articles/ck9ddqxx042do?at_medium=RSS&at_campaign=rss",
+      "summary": "US says it dropped the 'Mother of All Bombs' on Iran, reported to be their most powerful non-nuclear munition.",
+      "published": "Sat, 02 Jan 2027 16:21:30 GMT",
+      "source": "BBC World",
+      "themes": [],
+      "tier": 2,
+      "age_hours": 0.6441553861111111,
+      "key": "5d971b7c37b4d06bd1599b7eedfc9d0d8109fbae"
+    },
+    {
+      "title": "Press\u00a0Secretary\u00a0Mike\u00a0Waltz\u00a0says US suffered no casualties in Iran attacks",
+      "link": "https://www.france24.com/en/press-secretary-mike-waltz-says-us-suffered-no-casualties-in-iran-attacks",
+      "summary": "US forces have experienced no casualties in the latest wave of fighting with Iran, new White House Press Secretary Mike Waltz told a press briefing on Saturday.",
+      "published": "Sat, 02 Jan 2027 16:11:16 GMT",
+      "source": "France24",
+      "themes": [],
+      "tier": 2,
+      "age_hours": 0.8147109416666667,
+      "key": "d1f807c4e5415ca150de50c975c3a27621d696a0"
+    },
+    {
+      "title": "Why has Trump reignited the war on Iran now?",
+      "link": "https://www.aljazeera.com/video/newsfeed/2027/1/2/why-has-trump-reignited-the-war-on-iran-now?traffic_source=rss",
+      "summary": "Researcher Ali Akbar Dareini breaks down the four reasons behind the timing of the renewed US-Israeli strikes on Iran.",
+      "published": "Sat, 02 Jan 2027 16:06:00 +0000",
+      "source": "Al Jazeera",
+      "themes": [],
+      "tier": 2,
+      "age_hours": 0.9024887194444444,
+      "key": "dd8cd0645d5a9c851fb354194ad16118ac63a20f"
+    },
+    {
+      "title": "Ligue 1: Marseille kick off 2027 in Brest",
+      "link": "https://www.france24.com/en/tv-shows/sports/20270102-ligue-1-marseille-kick-off-2027-in-brest",
+      "summary": "After a three-week break, Ligue 1 returns on Saturday. Marseille kick off Matchday 15 with a trip to Brest. Second in the table, Olympique de Marseille (OM) will be looking to secure a sixth consecutive away win in Brittany.",
+      "published": "Sat, 02 Jan 2027 16:05:28 GMT",
+      "source": "France24",
+      "themes": [],
+      "tier": 2,
+      "age_hours": 0.9113776083333334,
+      "key": "3b871c7b0d3ab4ea91bb834cefd8a12610fdefb4"
+    },
+    {
+      "title": "Best AI PDF Readers in 2027: 6 Tools for Research, Scans, and Document Analysis",
+      "link": "gws:message-id:1a2d6c87caa3eeb0",
+      "summary": "Newsletter email from \"Humai.blog - AI Insights, Tools & Productivity Workflows\" <noreply@humai.blog> \u2014 read via gws for grounding.",
+      "published": "Sat, 02 Jan 2027 14:23:12 +0000",
+      "source": "email",
+      "themes": [
+        "agents"
+      ],
+      "tier": 2,
+      "age_hours": 2.615822052777778,
+      "key": "6d217e6da9017b9b170b87b9a726ce7725b62b19"
+    },
+    {
+      "title": "SLMCoach: Context-Adaptive LM-Head Caching with Cross-Turn Reuse for Efficient Small Language Model Inference",
+      "link": "https://arxiv.org/abs/2612.49216",
+      "summary": "arXiv:2612.49216v1 Announce Type: new \nAbstract: Small language models (SLMs) have emerged as a promising solution for privacy-preserving, low-latency artificial intelligence on edge devices. However, SLM inference remains constrained by memory footprint and data-movement overhead, with the vocabulary-dependent language modeling head (LM-head) constituting a substantial bottleneck. Existing vocabu",
+      "published": "Sat, 02 Jan 2027 00:00:00 -0500",
+      "source": "arXiv cs.AI (new)",
+      "themes": [
+        "models",
+        "research"
+      ],
+      "tier": 3,
+      "age_hours": 12.002488719444445,
+      "key": "f0b03478f2ad7071f7999e29e25c9f099c890270"
+    },
+    {
+      "title": "An Agent-Native Compliance Database: Verifiable Records, Erasure and Oversight for AI Agents under the EU AI Act, DORA and GDPR",
+      "link": "https://arxiv.org/abs/2612.49247",
+      "summary": "arXiv:2612.49247v1 Announce Type: new \nAbstract: Organisations that run AI agents in regulated work must keep automatic records of what the agents did (EU AI Act Art. 12), protect them against tampering and deletion (DORA), erase personal data on request (GDPR Art. 17), keep people in control of the agents (AI Act Art. 14), and report incidents on fixed clocks. This paper evaluates every core feat",
+      "published": "Sat, 02 Jan 2027 00:00:00 -0500",
+      "source": "arXiv cs.AI (new)",
+      "themes": [
+        "agents",
+        "research"
+      ],
+      "tier": 3,
+      "age_hours": 12.002488719444445,
+      "key": "1c4dbeb95aca51937d1e8f2bdad0fca91cc4fcaf"
+    },
+    {
+      "title": "Akili: Recognition of Prior Exposure Under Bounded Language Model Memory",
+      "link": "https://arxiv.org/abs/2612.49257",
+      "summary": "arXiv:2612.49257v1 Announce Type: new \nAbstract: When a language model cannot reproduce a fact, should it search its history or report that the user never supplied it? We formalize prior exposure as membership of an address in a context and separate it from exact recall of the associated value. We derive a storage comparison for idealized addresses and a break-even condition for retrieval under fa",
+      "published": "Sat, 02 Jan 2027 00:00:00 -0500",
+      "source": "arXiv cs.AI (new)",
+      "themes": [
+        "models",
+        "research"
+      ],
+      "tier": 3,
+      "age_hours": 12.002488719444445,
+      "key": "26e8151ce3cc96d18be69848c708b5fbf952c8cb"
+    },
+    {
+      "title": "Model-dependent effects of scientific investigation protocols on large language model agents evaluating fungal electrical patterns",
+      "link": "https://arxiv.org/abs/2612.49295",
+      "summary": "arXiv:2612.49295v1 Announce Type: new \nAbstract: Recurrent electrical waveforms in fungal mycelia can resemble control signals or recording artifacts. We used this ambiguity to test how language model agents gather evidence before reaching a conclusion. We identified 69 source patterns across four recordings and compared each pattern with the other three recordings, yielding 207 cases. For each ca",
+      "published": "Sat, 02 Jan 2027 00:00:00 -0500",
+      "source": "arXiv cs.AI (new)",
+      "themes": [
+        "agents",
+        "models",
+        "research"
+      ],
+      "tier": 3,
+      "age_hours": 12.002488719444445,
+      "key": "567ac47ec51e513495fdc41be0bdd5e6a752cc46"
+    },
+    {
+      "title": "On the reliability of introspective self-reports in language models",
+      "link": "https://arxiv.org/abs/2612.49305",
+      "summary": "arXiv:2612.49305v1 Announce Type: new \nAbstract: Language models can report on their internal states, but it is unclear whether these reports reflect internal representations, or expectations communicated via the prompt. This study evaluates the validity of these reports by comparing contrastive activation addition with norm-matched orthogonal sham interventions, and by independently manipulating ",
+      "published": "Sat, 02 Jan 2027 00:00:00 -0500",
+      "source": "arXiv cs.AI (new)",
+      "themes": [
+        "models",
+        "research"
+      ],
+      "tier": 3,
+      "age_hours": 12.002488719444445,
+      "key": "9bb19eba51803be75b7d3d81772444f6781de721"
+    },
+    {
+      "title": "Artifact-Driven Metadata Schema Development: A Human-in-the-Loop Methodology with Multimodal LLMs",
+      "link": "https://arxiv.org/abs/2612.49306",
+      "summary": "arXiv:2612.49306v1 Announce Type: new \nAbstract: Institutional documents present data in tables, charts, maps, and dashboards. In the absence of a suitable metadata schema for these data artifacts, systematic metadata extraction faces a bootstrapping problem: the descriptive fields must first be established by discovering and reconciling concepts across heterogeneous artifacts without a predefined",
+      "published": "Sat, 02 Jan 2027 00:00:00 -0500",
+      "source": "arXiv cs.AI (new)",
+      "themes": [
+        "models",
+        "research"
+      ],
+      "tier": 3,
+      "age_hours": 12.002488719444445,
+      "key": "3518d5241d783778227275d2a6318f220ee0b82d"
+    },
+    {
+      "title": "Rigorous Knowledge and Efficient Queries for Trustworthy AI, Proceedings of the 5th Workshop on Logic and Practice of Programming (LPOP)",
+      "link": "https://arxiv.org/abs/2612.49312",
+      "summary": "arXiv:2612.49312v1 Announce Type: new \nAbstract: This proceedings contains abstracts and position papers for the work presented at the fifth Logic and Practice of Programming (LPOP) Workshop. The workshop was held in Lisbon, Portugal, on July 25, 2026, in conjunction with the Federated Logic Conference (FLOC). The focus of this workshop is Rigorous Knowledge and Efficient Queries for Trustworthy A",
+      "published": "Sat, 02 Jan 2027 00:00:00 -0500",
+      "source": "arXiv cs.AI (new)",
+      "themes": [
+        "research"
+      ],
+      "tier": 3,
+      "age_hours": 12.002488719444445,
+      "key": "de2eff5f818df422db43d9cecafb6d258cd85616"
+    },
+    {
+      "title": "Assayer: Aggressive Compilation, Conservative Release for Tool-Using LLM Agents on Edge Devices",
+      "link": "https://arxiv.org/abs/2612.49335",
+      "summary": "arXiv:2612.49335v1 Announce Type: new \nAbstract: Deploying a tool-using LLM agent on an edge device means lossy cuts at every layer, from control flow and prompts to weights, reasoning, model and decoder, and the losses are behavioral: an unrequested write or a wrong recipient is invisible to perplexity, throughput and often aggregate accuracy. We present Assayer, an agent compiler whose passes sp",
+      "published": "Sat, 02 Jan 2027 00:00:00 -0500",
+      "source": "arXiv cs.AI (new)",
+      "themes": [
+        "agents",
+        "models",
+        "research"
+      ],
+      "tier": 3,
+      "age_hours": 12.002488719444445,
+      "key": "a64fa0656e1e487f77895259022a8fae6e3a555b"
+    },
+    {
+      "title": "Does a Benchmark Auditor Beat Flagging Everything? Pricing Defects in Evaluation Environments by Expected Loss",
+      "link": "https://arxiv.org/abs/2612.49351",
+      "summary": "arXiv:2612.49351v1 Announce Type: new \nAbstract: Benchmark auditors are usually judged by what they find. We judge one by whether running it beats a policy that ignores its input, and report its evidence at four levels of independence. Assay is a battery of eleven probe families over 16 defect classes that executes an environment and prices missed defects and false alarms on one expected-loss scal",
+      "published": "Sat, 02 Jan 2027 00:00:00 -0500",
+      "source": "arXiv cs.AI (new)",
+      "themes": [
+        "models",
+        "research",
+        "policy"
+      ],
+      "tier": 3,
+      "age_hours": 12.002488719444445,
+      "key": "5483c5378ef0f1ab724d50768e7171c03e725fa6"
+    },
+    {
+      "title": "Discovering Covert Group-Conditional Behavior in LLMs",
+      "link": "https://arxiv.org/abs/2612.49353",
+      "summary": "arXiv:2612.49353v1 Announce Type: new \nAbstract: Mass manipulation can be instrumental in achieving ambitious goals, such as gaining power. A misaligned or misused AI may attempt to manipulate a population by covertly treating certain user groups differently. In this work, we present a pipeline to discover covert group-conditional behavior introduced by fine-tuning or prompting. Our pipeline uses ",
+      "published": "Sat, 02 Jan 2027 00:00:00 -0500",
+      "source": "arXiv cs.AI (new)",
+      "themes": [
+        "models",
+        "research"
+      ],
+      "tier": 3,
+      "age_hours": 12.002488719444445,
+      "key": "aa292910af67a220603f85c6e9a73be026e6c305"
+    },
+    {
+      "title": "Bridging Theory and Practice through LLM-Driven Knowledge Graph Construction",
+      "link": "https://arxiv.org/abs/2612.49363",
+      "summary": "arXiv:2612.49363v1 Announce Type: new \nAbstract: Scholarly research and professional practice often describe related phenomena using different vocabularies, limiting knowledge transfer between the two communities. We introduce AlignKG, an ontology-guided framework for constructing and integrating scholarly and practitioner knowledge graphs (KGs). Using marketing as a testbed, AlignKG combines onto",
+      "published": "Sat, 02 Jan 2027 00:00:00 -0500",
+      "source": "arXiv cs.AI (new)",
+      "themes": [
+        "models",
+        "research"
+      ],
+      "tier": 3,
+      "age_hours": 12.002488719444445,
+      "key": "0ab68abc0941be9cda94358300526e6a03a7427c"
+    },
+    {
+      "title": "Imitating Human Mouse Movement with Diffusion Models, Action Chunking and Noise Control",
+      "link": "https://arxiv.org/abs/2612.49391",
+      "summary": "arXiv:2612.49391v1 Announce Type: new \nAbstract: Research has shown that diffusion models make strong behavior-cloning policies because they keep the variety of human behavior. We re-implement their method in a new domain, human mouse movement, using the SapiMouse dataset and closed-loop point-and-click play. Our reproduction confirms their finding: a 20-step diffusion policy reaches 98.7 percent ",
+      "published": "Sat, 02 Jan 2027 00:00:00 -0500",
+      "source": "arXiv cs.AI (new)",
+      "themes": [
+        "models",
+        "research",
+        "policy"
+      ],
+      "tier": 3,
+      "age_hours": 12.002488719444445,
+      "key": "46273b7881bf818fa10d5db05212ba72975c4559"
+    }
+  ],
+  "window_hours": 72,
+  "harvested": 2403
+}

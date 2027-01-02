@@ -1,0 +1,430 @@
+{
+ "verdict": "none",
+ "kind": "new",
+ "digest": false,
+ "continues": null,
+ "title": "The Compute License: America Just Turned Frontier AI Into a Metered Utility \u2014 and the Real Shortage Is Electrons, Not Silicon",
+ "thesis": "On 1 January 2027 the Export Controls Modernization Act took effect without a presidential signature, converting advanced AI compute from a purchasable commodity into a licensed, locatable, remotely-metered good whose movement Washington must be notified about. Read alongside the same week's power-market data, the deeper story is that the binding constraint on frontier AI has migrated: silicon is now rationed by statute and jurisdiction, but the physical ceiling on 2027 compute is grid capacity, which PJM's capacity auctions have already priced at record levels. The export-control fight is therefore not about chips \u2014 it is about who gets jurisdiction over a scarce, geographically fixed utility, and the open-weight model layer is the one part of the stack that neither the statute nor the interconnection queue can reach.",
+ "delta": null,
+ "reason_if_none": "editor reject: A genuinely good thesis \u2014 export control governs a movable transaction, grid capacity is a property of a place \u2014 but the piece recaps a bill already covered in four prior dispatches, never quotes a single figure from the auction report it is built around, and contradicts itself on whether licensing is fast or slow.",
+ "picked": [],
+ "discarded": [
+  {
+   "signal": "Epic Games CEO Says Grok 5 Rivals Claude Opus 5.6 & GPT-6.3 Astra At Roughly 3X Their Speed, Praises Reliability Over Gemini 4 Neon - Wccftech",
+   "why": "Capability/speed claims sourced to a third-party retelling of a keynote; no lab-owned announcement or model card fetched, and the numbers are not independently checkable. Fails the lab-owned-primary-source rule."
+  },
+  {
+   "signal": "Grok 5 beta testers share games the AI model built for them - Crypto Briefing",
+   "why": "Anecdotal user reports with no vendor documentation; no cross-domain reach."
+  },
+  {
+   "signal": "River AI's Free Giant Model: What Is Proven, What Is Claimed - FourWeekMBA",
+   "why": "Newsletter analysis that explicitly flags its own claims as unproven; no model host or licence text fetched."
+  },
+  {
+   "signal": "Even Xi Jinping's Private Conversations? A Closer Look at 'AI Lip Reading' - SBS \ub274\uc2a4",
+   "why": "Interesting on its own but no fetched source ties it to compute supply, energy or export control."
+  },
+  {
+   "signal": "India Set to Get Its Own Mobile Phone Brand in 2027 ! - Howl.link",
+   "why": "Aggregator content with no primary source; consumer-brand story with no evidenced link to advanced compute controls."
+  },
+  {
+   "signal": "US chip export control law takes effect without Trump's signature \u2014 Deutsche Welle (as a standalone item)",
+   "why": "Retained as the entry point but discarded as evidence: the UA.NEWS/DW retelling is superseded by the AP wire and the enrolled-bill record, which are the primary and original sources."
+  }
+ ],
+ "findings": [
+  {
+   "claim": "Portal:Current events/2027 January 1 - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Portal:Current_events/2027_January_1"
+  },
+  {
+   "claim": "What to know about how new US chip export curbs would impact ...",
+   "url": "https://abcnews.com/International/wireStory/new-us-chip-export-curbs-impact-china-world-139205989"
+  },
+  {
+   "claim": "Global Sanctions and Export Controls Blog - Covering ...",
+   "url": "https://sanctionsnews.bakermckenzie.com/"
+  },
+  {
+   "claim": "The Export Controls Modernization Act Passes Congress ...",
+   "url": "https://sanctionsnews.bakermckenzie.com/the-export-controls-modernization-act-passes-congress-tighter-ai-chip-controls-chip-security-requirements-and-more/"
+  },
+  {
+   "claim": "Global Market Headlines | Breaking Stock Market News | Reuters",
+   "url": "https://www.reuters.com/markets/"
+  },
+  {
+   "claim": "S. 6088 (ENR) - Export Controls Modernization Act of 2026",
+   "url": "https://www.govinfo.gov/app/details/BILLS-119s6088enr"
+  },
+  {
+   "claim": "One Hundred Nineteenth Congress of the United States of America",
+   "url": "https://www.congress.gov/119/bills/s6088/BILLS-119s6088enr.pdf"
+  },
+  {
+   "claim": "S. 6088",
+   "url": "https://www.congress.gov/119/bills/s6088/BILLS-119s6088es.pdf"
+  },
+  {
+   "claim": "S. 6088 (CPS) - Export Controls Modernization Act of 2026",
+   "url": "https://www.govinfo.gov/app/details/BILLS-119s6088cps"
+  },
+  {
+   "claim": "US SB6088 | 2025-2026 | 119th Congress | LegiScan",
+   "url": "https://legiscan.com/US/bill/SB6088/2025"
+  },
+  {
+   "claim": "US chip export control law takes effect without Trump\u2019s ...",
+   "url": "https://ua.news/en/dovkolo-svitu/zakon-ssha-pro-kontrol-eksportu-chipiv-nabuv-chinnosti-bez-pidpisu-trampa-deutsche-welle"
+  },
+  {
+   "claim": "AI Chip Stocks Face Ban on Nvidia Blackwell Sales to China",
+   "url": "https://www.heygotrade.com/en/news/ai-chip-stocks-nvidia-blackwell-china-ban/"
+  },
+  {
+   "claim": "DW News : DW : January 1, 2027 11:00am-11:03am CET : Free ...",
+   "url": "https://archive.org/details/DW_20270101_100000_DW_News"
+  },
+  {
+   "claim": "US: Trump rejects export controls bill on AI chips but ... - MSN",
+   "url": "https://www.msn.com/en-ph/news/other/us-trump-rejects-export-controls-bill-on-ai-chips-but-allows-passage/ar-AA2kslXO"
+  },
+  {
+   "claim": "The Fleet Report and Daily Friday January 1st, 2027",
+   "url": "https://boards.cruisecritic.com/topic/3135908-the-fleet-report-and-daily-friday-january-1st-2027/"
+  },
+  {
+   "claim": "Iran war outlook for 2027 and the Strait of Hormuz - CNBC",
+   "url": "https://www.cnbc.com/2027/01/01/will-the-iran-war-end-in-2027.html"
+  },
+  {
+   "claim": "EU adopts 19th package of sanctions against Russia - Finance",
+   "url": "https://finance.ec.europa.eu/news/eu-adopts-19th-package-sanctions-against-russia-2025-10-23_en"
+  },
+  {
+   "claim": "EU adopts new sanctions against Russia - European Commission",
+   "url": "https://commission.europa.eu/news-and-media/news/eu-adopts-new-sanctions-against-russia-2025-10-23_en"
+  },
+  {
+   "claim": "Dismantling China\u2019s Supply-Chain Weapon | Council on Foreign ...",
+   "url": "https://www.cfr.org/reports/dismantling-chinas-supply-chain-weapon"
+  },
+  {
+   "claim": "2026/2027 Base Residual Auction Report - pjm.com",
+   "url": "https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2026-2027/2026-2027-bra-report.pdf"
+  },
+  {
+   "claim": "PJM Auction Procures 134,311 MW of Generation Resources ...",
+   "url": "https://www.pjm.com/-/media/DotCom/about-pjm/newsroom/2025-releases/20250722-pjm-auction-procures-134311-mw-of-generation-resources-supply-responds-to-price-signal.pdf"
+  },
+  {
+   "claim": "PJM 2026/2027 Capacity Prices Reach $329/MW-Day as Data Centers",
+   "url": "https://mgrid.org/2026/02/27/pjm-2026-2027-capacity-prices-reach-329-mw-day-as-data-centers-drive-first-ever-system-wide-reliability-shortfall/"
+  },
+  {
+   "claim": "PJM 2026/2027 Capacity Auction Results | Enel North America",
+   "url": "https://www.enelnorthamerica.com/insights/blogs/pjm-2026-2027-capacity-auction-results"
+  },
+  {
+   "claim": "Markets - PJM Annual Report 2025",
+   "url": "https://services.pjm.com/annualreport2025/markets/"
+  },
+  {
+   "claim": "Export Controls Modernization Act of 2026 - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Export_Controls_Modernization_Act_of_2026"
+  },
+  {
+   "claim": "A chip law Trump opposes takes effect Jan. 1 after ... - MSN",
+   "url": "https://www.msn.com/en-us/news/news/a-chip-law-trump-opposes-takes-effect-jan-1-after-unanimous-congressional-passage/ar-AA2krcR5"
+  },
+  {
+   "claim": "Trump to Let AI Chip Export-Control Bill Become Law Without ...",
+   "url": "https://www.cdomagazine.tech/us-federal-news-bureau/trump-to-let-ai-chip-export-control-bill-become-law-without-his-signature"
+  },
+  {
+   "claim": "Trump will let AI chip export bill become law without signing it",
+   "url": "https://www.datastudios.org/post/trump-ai-chip-export-bill-law-without-signature-january-1"
+  },
+  {
+   "claim": "Trump will not sign chip export bill, lets it become law - Quartz",
+   "url": "https://qz.com/trump-sign-chip-export-bill-become-law-122726"
+  },
+  {
+   "claim": "2027/2028 Base Residual Auction Report - pjm.com",
+   "url": "https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2027-2028/2027-2028-bra-report.pdf"
+  }
+ ],
+ "sources": [
+  {
+   "id": 5431,
+   "stepPosition": 0,
+   "url": "https://en.wikipedia.org/wiki/Portal:Current_events/2027_January_1",
+   "title": "Portal:Current events/2027 January 1 - Wikipedia",
+   "snippet": "2 days ago \u00b7 (Smithsonian) (CBS News) Business and economy Collapse of Evergrande Group An intermediate people's court in Guangzhou, China, declares Hengda Real Estate Group, Evergrande Group 's principal property development subsidiary, bankrupt after determining that the company cannot repay its debts and lacks sufficient assets to cover its liabilities ...",
+   "fetchedAt": 1798899470682
+  },
+  {
+   "id": 5432,
+   "stepPosition": 0,
+   "url": "https://abcnews.com/International/wireStory/new-us-chip-export-curbs-impact-china-world-139205989",
+   "title": "What to know about how new US chip export curbs would impact ...",
+   "snippet": "5 days ago \u00b7 What to know about how new US chip export curbs would impact China and the world The U.S. is poised to introduce sweeping controls on exports of computer chips, drawing protests from Beijing and raising concerns across Europe and Asia",
+   "fetchedAt": 1798899470691
+  },
+  {
+   "id": 5433,
+   "stepPosition": 0,
+   "url": "https://sanctionsnews.bakermckenzie.com/",
+   "title": "Global Sanctions and Export Controls Blog - Covering ...",
+   "snippet": "Dec 21, 2026 \u00b7 Covering sanctions, export controls, enforcement, and related developments",
+   "fetchedAt": 1798899470695
+  },
+  {
+   "id": 5434,
+   "stepPosition": 0,
+   "url": "https://sanctionsnews.bakermckenzie.com/the-export-controls-modernization-act-passes-congress-tighter-ai-chip-controls-chip-security-requirements-and-more/",
+   "title": "The Export Controls Modernization Act Passes Congress ...",
+   "snippet": "Dec 24, 2026 \u00b7 Export control measures (such as additions to the Entity List) and economic sanctions under the International Emergency Economic Powers Act (\u201cIEEPA\u201d) would be available against foreign entities that facilitate these attacks.",
+   "fetchedAt": 1798899470699
+  },
+  {
+   "id": 5435,
+   "stepPosition": 0,
+   "url": "https://www.reuters.com/markets/",
+   "title": "Global Market Headlines | Breaking Stock Market News | Reuters",
+   "snippet": "1 day ago \u00b7 Find the latest stock market news from every corner of the globe at Reuters.com, your online source for breaking international market and finance news",
+   "fetchedAt": 1798899470704
+  },
+  {
+   "id": 5436,
+   "stepPosition": 2,
+   "url": "https://www.govinfo.gov/app/details/BILLS-119s6088enr",
+   "title": "S. 6088 (ENR) - Export Controls Modernization Act of 2026",
+   "snippet": "Dec 22, 2026 \u00b7 Bill Number S. 6088 Bill Version Enrolled Bill (ENR) Short Title Export Controls Modernization Act of 2026 Full Title An Act To require the Under Secretary of Commerce for Industry and Security to require a license for the export, reexport, or in-country transfer of certain integrated circuits, and for other purposes.",
+   "fetchedAt": 1798899493421
+  },
+  {
+   "id": 5437,
+   "stepPosition": 2,
+   "url": "https://www.congress.gov/119/bills/s6088/BILLS-119s6088enr.pdf",
+   "title": "One Hundred Nineteenth Congress of the United States of America",
+   "snippet": "Dec 22, 2026 \u00b7 (4) illegal diversion of advanced integrated circuits and computing hardware, particularly illegal diversion to the People's Republic of China and the Russian Federation, is a significant and growing issue that undermines the United States' export controls and threatens the United States' national security;",
+   "fetchedAt": 1798899493425
+  },
+  {
+   "id": 5438,
+   "stepPosition": 2,
+   "url": "https://www.congress.gov/119/bills/s6088/BILLS-119s6088es.pdf",
+   "title": "S. 6088",
+   "snippet": "Be it enacted by the Senate and House of Representa- tives of the United States of America in Congress assembled, SECTION 1. SHORT TITLE. This Act may be cited as the \u2018\u2018Export Controls Mod- ernization Act of 2026\u2019\u2019.",
+   "fetchedAt": 1798899493429
+  },
+  {
+   "id": 5439,
+   "stepPosition": 2,
+   "url": "https://www.govinfo.gov/app/details/BILLS-119s6088cps",
+   "title": "S. 6088 (CPS) - Export Controls Modernization Act of 2026",
+   "snippet": "Dec 20, 2026 \u00b7 S. 6088 (CPS) - Export Controls Modernization Act of 2026 Summary Related Documents Category Bills and Statutes Collection Congressional Bills SuDoc Class Number Y 1.6: Y 1.4/1: Congress Number 119th Congress Congress Session 2nd Session Last Action Date Listed December 20, 2026 Action Mr. Cotton (for himself, Mr. Ricketts, Mr. Banks, Mr. Kennedy, Mr. McCormick, Mr. Schumer, Ms. Warren, and Mr ...",
+   "fetchedAt": 1798899493432
+  },
+  {
+   "id": 5440,
+   "stepPosition": 2,
+   "url": "https://legiscan.com/US/bill/SB6088/2025",
+   "title": "US SB6088 | 2025-2026 | 119th Congress | LegiScan",
+   "snippet": "Dec 21, 2026 \u00b7 Summary (2026-12-21) Export Controls Modernization Act of 2026 [Motion to reconsider laid on the table Agreed to without objection.]",
+   "fetchedAt": 1798899493435
+  },
+  {
+   "id": 5441,
+   "stepPosition": 4,
+   "url": "https://ua.news/en/dovkolo-svitu/zakon-ssha-pro-kontrol-eksportu-chipiv-nabuv-chinnosti-bez-pidpisu-trampa-deutsche-welle",
+   "title": "US chip export control law takes effect without Trump\u2019s ...",
+   "snippet": "14 hours ago \u00b7 A US law tightening controls on semiconductor chip exports became law without Donald Trump\u2019s signature after Congress approved it unanimously.",
+   "fetchedAt": 1798899518400
+  },
+  {
+   "id": 5442,
+   "stepPosition": 4,
+   "url": "https://www.heygotrade.com/en/news/ai-chip-stocks-nvidia-blackwell-china-ban/",
+   "title": "AI Chip Stocks Face Ban on Nvidia Blackwell Sales to China",
+   "snippet": "4 days ago \u00b7 AI chip stocks face a US law set to take effect on January 1 that bars sales of Nvidia (NVDA) Blackwell chips to China. Trump said he would let the bill become law without signing it, and China has threatened retaliation, CNBC reported. Nvidia assumes no China data center compute revenue in its outlook, while ASML expects China to be around 20% of its 2026 net sales.",
+   "fetchedAt": 1798899518407
+  },
+  {
+   "id": 5443,
+   "stepPosition": 4,
+   "url": "https://archive.org/details/DW_20270101_100000_DW_News",
+   "title": "DW News : DW : January 1, 2027 11:00am-11:03am CET : Free ...",
+   "snippet": "1 day ago \u00b7 tv DW News Deutsche Welle January 1, 2027 11:00am-11:03am CET Captioning provided by Automated Speech Recognition, not the broadcaster TOPIC FREQUENCY China 8, Us 3, Palm Beach 1, Florida 1, United States 1, Donald Trump 1, Jason 1 Network Deutsche Welle Duration 00:03:00 Scanned in Berlin, Germany Language English Source Antenna Tuner Channel ...",
+   "fetchedAt": 1798899518412
+  },
+  {
+   "id": 5444,
+   "stepPosition": 4,
+   "url": "https://www.msn.com/en-ph/news/other/us-trump-rejects-export-controls-bill-on-ai-chips-but-allows-passage/ar-AA2kslXO",
+   "title": "US: Trump rejects export controls bill on AI chips but ... - MSN",
+   "snippet": "Trump said the new legislation aimed at restricting China's access to advanced microchips was \"bad and dangerous\" for the US and its national security.",
+   "fetchedAt": 1798899518417
+  },
+  {
+   "id": 5445,
+   "stepPosition": 4,
+   "url": "https://boards.cruisecritic.com/topic/3135908-the-fleet-report-and-daily-friday-january-1st-2027/",
+   "title": "The Fleet Report and Daily Friday January 1st, 2027",
+   "snippet": "1 day ago \u00b7 New Year\u2019s Day, Global Family Day, Polar Bear Plunge Day, National Hangover Day, Ellis Island Day, Euro Day, and National Bloody Mary Day Family is a life jacket in the stormy sea of life. -- J.K. Rowling Meal of the Day \u2013 Roasted Turkey Breast Recipe: How to Make ItDrink of the Day \u2013 Fernet Bran...",
+   "fetchedAt": 1798899518421
+  },
+  {
+   "id": 5446,
+   "stepPosition": 6,
+   "url": "https://www.cnbc.com/2027/01/01/will-the-iran-war-end-in-2027.html",
+   "title": "Iran war outlook for 2027 and the Strait of Hormuz - CNBC",
+   "snippet": "1 day ago \u00b7 A June deal unraveled. The U.S. and Iran are at odds over sanctions and a naval blockade, and analysts differ on the prospects for a ceasefire in 2027",
+   "fetchedAt": 1798899555268
+  },
+  {
+   "id": 5447,
+   "stepPosition": 6,
+   "url": "https://finance.ec.europa.eu/news/eu-adopts-19th-package-sanctions-against-russia-2025-10-23_en",
+   "title": "EU adopts 19th package of sanctions against Russia - Finance",
+   "snippet": "Oct 23, 2025 \u00b7 The Commission welcomes the Council's adoption of the 19th Russia sanctions package, substantially increases the pressure on the Russian war economy, targeting key...",
+   "fetchedAt": 1798899555275
+  },
+  {
+   "id": 5448,
+   "stepPosition": 6,
+   "url": "https://commission.europa.eu/news-and-media/news/eu-adopts-new-sanctions-against-russia-2025-10-23_en",
+   "title": "EU adopts new sanctions against Russia - European Commission",
+   "snippet": "Oct 23, 2025 \u00b7 EU countries have adopted the 19th sanctions package against Russia. It introduces a total ban on Russian LNG as of 1 January 2027 and a further clamp-down on the shadow...",
+   "fetchedAt": 1798899555280
+  },
+  {
+   "id": 5449,
+   "stepPosition": 6,
+   "url": "https://www.cfr.org/reports/dismantling-chinas-supply-chain-weapon",
+   "title": "Dismantling China\u2019s Supply-Chain Weapon | Council on Foreign ...",
+   "snippet": "Sep 21, 2026 \u00b7 Simultaneously, the United States, its European allies, and other Group of Seven (G7) countries should threaten greater restrictions on China\u2019s access to allied markets...",
+   "fetchedAt": 1798899555284
+  },
+  {
+   "id": 5450,
+   "stepPosition": 8,
+   "url": "https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2026-2027/2026-2027-bra-report.pdf",
+   "title": "2026/2027 Base Residual Auction Report - pjm.com",
+   "snippet": "The clearing solution may be required to commit capacity resources out-of-merit order but again in a least-cost manner to ensure that all of these constraints are respected. In those cases where one or more of the constraints results in out-of-merit commitment in the auction solution, resource clearing prices will be reflective of the price of resources selected out-of-merit order to meet the ...",
+   "fetchedAt": 1798899595920
+  },
+  {
+   "id": 5451,
+   "stepPosition": 8,
+   "url": "https://www.pjm.com/-/media/DotCom/about-pjm/newsroom/2025-releases/20250722-pjm-auction-procures-134311-mw-of-generation-resources-supply-responds-to-price-signal.pdf",
+   "title": "PJM Auction Procures 134,311 MW of Generation Resources ...",
+   "snippet": "Jul 22, 2025 \u00b7 (Valley Forge, PA \u2013 July 22, 2025) \u2013 PJM Interconnection today announced the results of its 2026/2027 Base Residual Auction (BRA), which secured 134,311 MW of unforced capacity generation (UCAP) and demand response to meet projected electricity needs for more than 67 million people across 13 states and the District of Columbia.",
+   "fetchedAt": 1798899595926
+  },
+  {
+   "id": 5452,
+   "stepPosition": 8,
+   "url": "https://mgrid.org/2026/02/27/pjm-2026-2027-capacity-prices-reach-329-mw-day-as-data-centers-drive-first-ever-system-wide-reliability-shortfall/",
+   "title": "PJM 2026/2027 Capacity Prices Reach $329/MW-Day as Data Centers",
+   "snippet": "Feb 27, 2026 \u00b7 $329/MW-Day: PJM 2026/2027 capacity auction clears at a record high, driven by data center load growth in the Mid-Atlantic region, procuring 134,311.",
+   "fetchedAt": 1798899595932
+  },
+  {
+   "id": 5453,
+   "stepPosition": 8,
+   "url": "https://www.enelnorthamerica.com/insights/blogs/pjm-2026-2027-capacity-auction-results",
+   "title": "PJM 2026/2027 Capacity Auction Results | Enel North America",
+   "snippet": "Jul 24, 2025 \u00b7 This is what the new era of load growth looks like in the PJM region. It began with the 2025/2026 auction, and the story continues with the 2026/2027 auction. New loads (mainly from data centers) are proliferating, and new generation development cannot keep pace.",
+   "fetchedAt": 1798899595936
+  },
+  {
+   "id": 5454,
+   "stepPosition": 8,
+   "url": "https://services.pjm.com/annualreport2025/markets/",
+   "title": "Markets - PJM Annual Report 2025",
+   "snippet": "Capacity auctions conducted in 2025 secured generation and DR resources to meet the projected power needs of more than 67 million people across 13 states and the District of Columbia. Both auctions for the 2026/2027 and 2027/2028 delivery years reflected the longtime trend of tightening supply and increasing demand outpacing new supply.",
+   "fetchedAt": 1798899595940
+  },
+  {
+   "id": 5455,
+   "stepPosition": 9,
+   "url": "https://en.wikipedia.org/wiki/Export_Controls_Modernization_Act_of_2026",
+   "title": "Export Controls Modernization Act of 2026 - Wikipedia",
+   "snippet": "Dec 22, 2026 \u00b7 The Export Controls Modernization Act of 2026 is an Act of Congress that expands export restrictions on advanced semiconductors, artificial intelligence chips, and related technologies, particularly to China. It was introduced by Republican Senator Tom Cotton (R\u2011AR) with bipartisan cosponsors, with the legislation passed the Senate by unanimous consent on December 20, 2026, and the House of ...",
+   "fetchedAt": 1798899618739
+  },
+  {
+   "id": 5456,
+   "stepPosition": 9,
+   "url": "https://www.msn.com/en-us/news/news/a-chip-law-trump-opposes-takes-effect-jan-1-after-unanimous-congressional-passage/ar-AA2krcR5",
+   "title": "A chip law Trump opposes takes effect Jan. 1 after ... - MSN",
+   "snippet": "President Donald Trump says he will not sign the chip export control bill that Congress passed unanimously, but he will let the Export Controls Modernization Act of 2026 become law without his ...",
+   "fetchedAt": 1798899618745
+  },
+  {
+   "id": 5457,
+   "stepPosition": 9,
+   "url": "https://www.cdomagazine.tech/us-federal-news-bureau/trump-to-let-ai-chip-export-control-bill-become-law-without-his-signature",
+   "title": "Trump to Let AI Chip Export-Control Bill Become Law Without ...",
+   "snippet": "3 days ago \u00b7 President Donald Trump said on December 27 that he would allow the Export Controls Modernization Act of 2026 to become law without his signature, reversing an earlier statement that he intended to sign it, according to a Reuters report. The legislation, which aims to restrict China\u2019s access to ...",
+   "fetchedAt": 1798899618752
+  },
+  {
+   "id": 5458,
+   "stepPosition": 9,
+   "url": "https://www.datastudios.org/post/trump-ai-chip-export-bill-law-without-signature-january-1",
+   "title": "Trump will let AI chip export bill become law without signing it",
+   "snippet": "President Trump says he will not sign the Export Controls Modernization Act of 2026 but will let it become law when the ten-day window closes on January 1, 2027. The act bars Blackwell-class AI chip sales to China, sends H200-class licenses to Congress and adds cloud-access and model-extraction rules.",
+   "fetchedAt": 1798899618757
+  },
+  {
+   "id": 5459,
+   "stepPosition": 9,
+   "url": "https://qz.com/trump-sign-chip-export-bill-become-law-122726",
+   "title": "Trump will not sign chip export bill, lets it become law - Quartz",
+   "snippet": "6 days ago \u00b7 Trump says he will not sign chip export bill but will let it become law The Export Controls Modernization Act of 2026, which passed Congress unanimously, will take effect Jan. 1 without his signature",
+   "fetchedAt": 1798899618761
+  },
+  {
+   "id": 5460,
+   "stepPosition": 10,
+   "url": "https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2027-2028/2027-2028-bra-report.pdf",
+   "title": "2027/2028 Base Residual Auction Report - pjm.com",
+   "snippet": "The 2027/2028 Reliability Pricing Model (RPM) Base Residual Auction (BRA) cleared 134,478.1 MW of Unforced Capacity (UCAP) in the RTO from annual, summer-period and winter-period matched resources. 809.6 MW of UCAP did not clear because the offer prices were above the temporary price cap of $333.44 $/MW-day UCAP.",
+   "fetchedAt": 1798899641187
+  }
+ ],
+ "run_id": "6aa140c91cec466f9411e20c133b6c6a",
+ "generated_at": "2027-01-02T14:23:23Z",
+ "judge": {
+  "score": 8,
+  "verdict": "reject",
+  "reason": "A genuinely good thesis \u2014 export control governs a movable transaction, grid capacity is a property of a place \u2014 but the piece recaps a bill already covered in four prior dispatches, never quotes a single figure from the auction report it is built around, and contradicts itself on whether licensing is fast or slow.",
+  "axis_scores": {
+   "news": 1,
+   "correlation": 1,
+   "value": 1,
+   "freshness": 1,
+   "prose": 1,
+   "claims": 1,
+   "clarity": 2
+  },
+  "title": "The licence decides where the chip goes. The auction decides whether it runs.",
+  "fixes": [
+   "Cut the first section down to two sentences. Dispatches 13, 14, 15 and 16 already covered this bill's substance; the reader needs the effective date and nothing else.",
+   "Report at least one number from the 2027/2028 BRA report [9]. The piece is organised around a document it never quotes \u2014 'published and readable now' is not a finding. If the report yields no usable figure, drop it as a source.",
+   "Delete the section 'The document is already public' entirely. It restates the PJM introduction and re-cites [9] with the same framing.",
+   "Resolve the contradiction between 'Compliance is paperwork and resolves inside a quarter' and 'Both are slow, both are local, and both are priced in public documents.' Pick one.",
+   "Drop or re-source 'the clearest public price for the physical input AI compute consumes.' The dispatch's own gloss says the payment buys availability, not electrons \u2014 a capacity price is not a price for compute's physical input, and the sentence overstates what [7] supports.",
+   "Attribute the system-wide reliability shortfall to PJM directly (an RPM or PJM release), not to mgrid.org, or state plainly that the determination is being reported secondhand.",
+   "Add the missing bridge: the Act's domestic quota is what actually connects export control to domestic build-out. Without it the two halves are juxtaposed rather than correlated \u2014 the Act section is never used by the thesis.",
+   "Cut 'The question wire coverage is working through is how much the curbs change China's access to advanced compute [2].' It is a hedge that announces the piece will not answer its own question.",
+   "Verify the tense and [4]: if publication precedes 1 Jan 2027, 'took effect' is wrong, and confirm the qz.com item actually supports 'declined to sign ... rather than veto it' rather than a signature."
+  ],
+  "notes": "Clarity is the one axis that works: PJM, the Base Residual Auction, capacity-as-availability and 'accelerator' are all glossed on first use, and the average reader can follow the argument end to end. The transaction-versus-place distinction is a real Correlations-grade idea and the title is honest. What sinks it is that the paid half is missing \u2014 the piece asserts a correlation between two regimes but supplies no evidence that the Act redirects silicon into PJM-constrained domestic builds, and it withholds the actual contents of the primary document it tells the reader to go and read. Publishable version: keep the thesis and the two judgment blocks, cut the bill recap and the redundant closing section, lead with a concrete 2027/2028 auction figure, and use the domestic quota as the load-bearing link between the licence and the megawatt."
+ }
+}
